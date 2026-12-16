@@ -178,7 +178,7 @@ try {
       const mobile = width <= 768
       const context = await browser.newContext({ viewport: { width, height }, isMobile: mobile, hasTouch: mobile, userAgent: mobile ? ANDROID : undefined, locale: 'es-AR' })
       context.setDefaultTimeout(8000)
-      await installMock(context, { who: persona.who, mutate: persona.mutate, v70: true, v71: true, v73: true, mapRls: true })
+      await installMock(context, { who: persona.who, mutate: persona.mutate, alerts: persona.alerts, v70: true, v71: true, v73: true, v80: true, mapRls: true })
       await context.addInitScript(({ s, theme }) => {
         try {
           localStorage.setItem('sb-mock-auth-token', JSON.stringify(s))
@@ -190,7 +190,7 @@ try {
       const page = await context.newPage()
       page.on('dialog', (d) => (d.type() === 'beforeunload' ? d.accept() : d.dismiss()).catch(() => undefined))
       const found = []
-      for (const [name, path] of routes) {
+      for (const [name, path] of persona.routes ? routes.filter(([n]) => persona.routes.some((r) => n === r || (r.endsWith('*') && n.startsWith(r.slice(0, -1))))) : routes) {
         const where = `${pid} · ${name} · ${width}px · ${theme}`
         views++
         try {

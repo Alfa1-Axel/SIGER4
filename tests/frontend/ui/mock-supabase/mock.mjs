@@ -3,6 +3,7 @@
 import { AUTH, DEP, PROF, RPC, ST, buildTables } from './fixtures.mjs'
 import { addFixtures70, createMock70 } from './mock70.mjs'
 import { addFixtures71, createMock71 } from './mock71.mjs'
+import { createMock80 } from './mock80.mjs'
 
 const MOCK_HOST = 'mock.supabase.local'
 
@@ -202,6 +203,9 @@ export async function installMock(context, opts = {}) {
   context.mock70 = m70
   const m71 = opts.v71 ? createMock71({ tables, opts, applyFilters }) : null
   context.mock71 = m71
+  // Alertas Regionales (0123 a 0129): solo contesta las funciones regional_alert_*; el resto de la aplicación no cambia.
+  const m80 = opts.v80 ? createMock80({ tables, opts }) : null
+  context.mock80 = m80
   context.tables70 = tables
   // Tablas pedidas a la API (para comprobar que una pantalla no consulta lo que su rol no usa).
   const restCalls = []
@@ -220,6 +224,11 @@ export async function installMock(context, opts = {}) {
     }
     if (path.startsWith('/auth/v1/user')) return json(sessionFor(opts.who ?? 'admin').user)
     if (path.startsWith('/auth/v1/')) return json({})
+    if (m80) {
+      const handled80 = await m80.handle({ route, request, url, path, json })
+      await m80.flush()
+      if (handled80) return
+    }
     if (m71) {
       const handled71 = await m71.handle({ route, request, url, path, json, bodyOverrides })
       await m71.flush()

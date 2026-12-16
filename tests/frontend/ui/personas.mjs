@@ -4,6 +4,7 @@
 import { AUTH, ST, DEP, PROF, buildTables } from './mock-supabase/fixtures.mjs'
 import { addFixtures70 } from './mock-supabase/mock70.mjs'
 import { addFixtures71 } from './mock-supabase/mock71.mjs'
+import { AL } from './mock-supabase/mock80.mjs'
 
 // ---------- Personas: los 14 roles, varios roles y sin rol ----------
 const REGION = '11111111-1111-4111-8111-111111111111'
@@ -35,6 +36,11 @@ export const PERSONAS = {
   miembro_depto: { who: 'mfuego', mutate: asRoles('mfuego', ['miembro_departamento'], { region: true }) },
   varios_roles: { who: 'jefe' },
   sin_rol: { who: 'exm', mutate: asRoles('exm', [], { station: null }) },
+  // Alertas Regionales: coordinación (consola completa) y las dos formas de recibir el aviso (amarilla y roja directa). Solo recorren
+  // las pantallas donde el módulo cambia lo que ven; el resto de la aplicación ya lo cubren las demás variantes.
+  coordinador_regional: { who: 'exm', mutate: asRoles('exm', ['coordinador_regional'], { region: true }), routes: ['panel', 'notificaciones', 'ajustes', 'alerta*', 'alertas*'] },
+  receptor_alerta: { who: 'exm', alerts: 'receptor', mutate: asRoles('exm', ['usuario_carga_cuartel'], { station: ST[0] }), routes: ['panel', 'notificaciones', 'ajustes', 'alertas', 'alertas-historial', 'alerta', 'alerta-cuartel', 'alerta-simulacro', 'alertas-informes', 'alerta-nueva', 'alertas-configuracion'] },
+  receptor_roja: { who: 'exm', alerts: 'receptor_roja', mutate: asRoles('exm', ['usuario_carga_cuartel'], { station: ST[0] }), routes: ['panel', 'notificaciones', 'alerta'] },
 }
 
 // ---------- Rutas con ids reales del backend simulado ----------
@@ -66,6 +72,11 @@ export const ROUTES = [
   ['inventario', '/inventario'], ['inventario-nuevo', '/inventario/nuevo'], ['inventario-item', `/inventario/${ID.inv}`], ['inventario-editar', `/inventario/${ID.inv}/editar`], ['solicitudes', '/inventario/solicitudes'], ['solicitud', `/inventario/solicitudes/${ID.loan}`], ['solicitud-nueva', `/inventario/${ID.inv}/solicitudes/nueva`],
   ['reportes', '/reportes'], ['usuarios', '/usuarios'], ['usuario-nuevo', '/usuarios/nuevo'], ['usuario', `/usuarios/${ID.user}`], ['auditoria', '/auditoria'],
   ['notificaciones', '/notificaciones'], ['notificacion-nueva', '/notificaciones/nueva'], ['ajustes', '/ajustes'],
+  ['alertas', '/alertas-regionales'], ['alertas-historial', '/alertas-regionales?ver=historial'], ['alertas-simulacros', '/alertas-regionales?ver=simulacros'],
+  ['alerta-nueva', '/alertas-regionales/nueva'], ['alerta-simulacro-nuevo', '/alertas-regionales/nueva?tipo=simulacro'],
+  ['alertas-configuracion', '/alertas-regionales/configuracion'], ['alertas-informes', '/alertas-regionales/informes'],
+  ['alerta', `/alertas-regionales/${AL.real}`], ['alerta-cuartel', `/alertas-regionales/${AL.real}?cuartel=${AL.sPend}`], ['alerta-simulacro', `/alertas-regionales/${AL.simulacro}`],
+  ['alerta-cerrada', `/alertas-regionales/${AL.cerrada}`], ['alerta-informe', `/alertas-regionales/${AL.cerrada}/informe`],
   ['ruta-inexistente', '/esta-ruta-no-existe'],
 ]
 

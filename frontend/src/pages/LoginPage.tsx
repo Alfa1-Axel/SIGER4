@@ -5,6 +5,7 @@ import { useAuth } from '../hooks/useAuth'
 import { Footer } from '../components/layout/Footer'
 import { SupportContact } from '../components/SupportContact'
 import { Icon } from '../components/ui/Icon'
+import { internalPath } from '../lib/pushOpen'
 import {
   describePasskeyError,
   describeSignInError,
@@ -24,6 +25,8 @@ export function LoginPage() {
   const { session, loading, signIn } = useAuth()
   const location = useLocation()
   const redirectMessage = (location.state as { message?: string } | null)?.message ?? null
+  // Si la persona venía de otra pantalla (el aviso de una convocatoria, por ejemplo), vuelve a ella; solo rutas internas.
+  const returnPath = internalPath((location.state as { from?: string } | null)?.from, window.location.origin)
   const [rememberedEmail] = useState(readRememberedEmail)
   const [email, setEmail] = useState(rememberedEmail)
   const [password, setPassword] = useState('')
@@ -36,7 +39,7 @@ export function LoginPage() {
   const showPasskey = passkeysAvailable()
 
   if (!loading && session) {
-    return <Navigate to="/panel" replace />
+    return <Navigate to={returnPath ?? '/panel'} replace />
   }
 
   async function handleSubmit(event: FormEvent) {

@@ -90,6 +90,13 @@
   --color-on-accent: #ffffff;
   --color-on-danger: #ffffff;
 
+  /* Alertas Regionales: la roja y la amarilla se reconocen a primera vista en ambos temas. El texto sobre cada fondo cumple 4.5:1
+     (blanco sobre rojo 5.9:1, oscuro sobre amarillo 9:1). Son colores de alerta: no se usan como decoración. */
+  --alert-red: #c62818;
+  --alert-on-red: #ffffff;
+  --alert-yellow: #f2b01e;
+  --alert-on-yellow: #2a1c00;
+
   /* Mapa: colores categóricos de puntos de referencia. Son fijos en ambos
      temas porque se dibujan sobre las teselas del mapa, que siempre son
      claras. Apagados, pero distinguibles entre sí. */
@@ -184,6 +191,8 @@
   --color-focus-ring-soft: rgba(127, 166, 220, 0.3);
   --color-disabled-bg: #1f252e;
   --color-overlay: rgba(0, 0, 0, 0.6);
+  --alert-red: #d63a2c;
+  --alert-yellow: #e9ad27;
   --select-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%238f99a6' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
 
   --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.3);
@@ -291,6 +300,7 @@ h3 {
 .app-shell {
   display: flex;
   height: 100vh;
+  height: 100dvh;
   width: 100%;
   overflow: hidden;
 }
@@ -307,6 +317,7 @@ h3 {
   display: flex;
   flex-direction: column;
   height: 100vh;
+  height: 100dvh;
   padding: 16px 12px;
   transition: transform 0.2s ease;
 }
@@ -320,6 +331,7 @@ h3 {
   display: flex;
   flex-direction: column;
   height: 100vh;
+  height: 100dvh;
 }
 
 .app-header {
@@ -3457,6 +3469,7 @@ kbd {
   width: 100%;
   max-width: 480px;
   max-height: calc(100vh - 32px);
+  max-height: calc(100dvh - 32px);
   overflow-y: auto;
   background: var(--color-surface);
   border: 1px solid var(--color-border);
@@ -3505,6 +3518,7 @@ kbd {
   .modal {
     max-width: none;
     max-height: 90vh;
+    max-height: 90dvh;
     border-radius: var(--radius-lg) var(--radius-lg) 0 0;
     padding-bottom: calc(20px + env(safe-area-inset-bottom));
   }
@@ -4807,73 +4821,100 @@ p.ra-muted {
 }
 
 /* ---- Aviso a pantalla completa ---- */
+/* Ocupa todo el viewport (inset:0 sigue a la parte visible aunque la barra del navegador suba o baje), respeta las zonas seguras
+   y deja la acción principal fija abajo: se alcanza sin desplazarse aunque el texto sea largo. */
 
 .ra-overlay {
   position: fixed;
   inset: 0;
   z-index: 10030;
   display: flex;
-  align-items: center;
   justify-content: center;
-  padding: 16px;
-  overflow-y: auto;
-  background: var(--color-overlay-strong);
-}
-
-.ra-overlay-red {
-  background: var(--color-danger-fill);
-  align-items: flex-start;
-  padding: 0;
-}
-
-.ra-overlay-card {
-  width: 100%;
-  max-width: 640px;
-  max-height: 100vh;
-  max-height: 100dvh;
-  overflow-y: auto;
-  padding: 16px;
-  background: var(--color-surface);
+  background: var(--alert-red);
   color: var(--color-text-primary);
-  border: 6px solid var(--color-warning);
-  border-radius: var(--radius-lg);
-  box-shadow: var(--shadow-lg);
-  overflow-wrap: anywhere;
+  overscroll-behavior: contain;
 }
 
-.ra-overlay-red .ra-overlay-card {
-  max-width: none;
-  min-height: 100vh;
-  min-height: 100dvh;
-  max-height: none;
-  border: 8px solid var(--color-danger-fill);
-  border-radius: 0;
-  padding: 16px 16px calc(24px + env(safe-area-inset-bottom));
+.ra-overlay-yellow {
+  background: var(--alert-yellow);
 }
 
-.ra-overlay-return .ra-overlay-card {
-  border-color: var(--color-info);
+.ra-overlay-return {
+  background: var(--color-primary);
 }
 
-.ra-overlay-head {
+.ra-ov-frame {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  max-width: 720px;
+  height: 100%;
+  min-height: 0;
+  background: var(--color-surface);
+}
+
+.ra-ov-head {
+  flex-shrink: 0;
   display: flex;
   align-items: center;
   gap: 12px;
-  margin: -4px -4px 10px;
-  padding: 12px;
-  border-radius: var(--radius-md);
-  background: var(--color-warning-soft);
-  color: var(--color-warning);
+  padding: calc(12px + env(safe-area-inset-top)) calc(16px + env(safe-area-inset-right)) 12px calc(16px + env(safe-area-inset-left));
+  background: var(--alert-red);
+  color: var(--alert-on-red);
 }
 
-.ra-overlay-red .ra-overlay-head {
-  background: var(--color-danger-fill);
-  color: var(--color-on-danger);
+.ra-overlay-yellow .ra-ov-head {
+  background: var(--alert-yellow);
+  color: var(--alert-on-yellow);
 }
 
-.ra-overlay-return .ra-overlay-head {
-  background: var(--color-info-soft);
-  color: var(--color-info);
+.ra-overlay-return .ra-ov-head {
+  background: var(--color-primary);
+  color: var(--color-on-primary);
+}
+
+.ra-ov-heads {
+  flex: 1;
+  min-width: 0;
+}
+
+.ra-ov-count {
+  flex-shrink: 0;
+  min-width: 44px;
+  padding: 4px 10px;
+  border-radius: var(--radius-full);
+  background: var(--alert-on-red);
+  color: var(--alert-red);
+  font-size: 15px;
+  font-weight: 800;
+  text-align: center;
+}
+
+.ra-overlay-yellow .ra-ov-count {
+  background: var(--alert-on-yellow);
+  color: var(--alert-yellow);
+}
+
+.ra-overlay-return .ra-ov-count {
+  background: var(--color-on-primary);
+  color: var(--color-primary);
+}
+
+.ra-ov-drill {
+  flex-shrink: 0;
+  margin: 0;
+  border-width: 3px 0;
+  border-radius: 0;
+}
+
+.ra-ov-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 14px calc(16px + env(safe-area-inset-right)) 16px calc(16px + env(safe-area-inset-left));
+  overflow-wrap: anywhere;
 }
 
 .ra-overlay-icon {
@@ -4895,6 +4936,7 @@ p.ra-muted {
   line-height: 1.1;
   font-weight: 800;
   letter-spacing: 0.02em;
+  overflow-wrap: anywhere;
 }
 
 .ra-overlay-sub {
@@ -4905,7 +4947,7 @@ p.ra-muted {
 }
 
 .ra-overlay-meta {
-  margin: 0 0 10px;
+  margin: 0 0 6px;
   color: var(--color-text-secondary);
   font-size: 14px;
 }
@@ -4919,42 +4961,102 @@ p.ra-muted {
   font-size: 13px;
 }
 
-.ra-overlay-actions {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-  margin-top: 14px;
-}
-
 .ra-overlay-foot {
   margin: 12px 0 0;
   color: var(--color-text-muted);
   font-size: 12px;
 }
 
-@media (prefers-reduced-motion: no-preference) {
-  .ra-overlay-red .ra-overlay-card {
-    animation: ra-pulse 1.6s ease-in-out infinite;
-  }
-  @keyframes ra-pulse {
-    0%,
-    100% {
-      border-color: var(--color-danger-fill);
-    }
-    50% {
-      border-color: var(--color-danger-hover);
-    }
-  }
+.ra-ov-actions {
+  flex-shrink: 0;
+  display: grid;
+  gap: 8px;
+  padding: 10px calc(16px + env(safe-area-inset-right)) calc(10px + env(safe-area-inset-bottom)) calc(16px + env(safe-area-inset-left));
+  background: var(--color-surface);
+  border-top: 3px solid var(--alert-red);
 }
 
-@media (min-width: 720px) {
-  .ra-overlay-actions {
-    flex-direction: row;
-    flex-wrap: wrap;
+.ra-overlay-yellow .ra-ov-actions {
+  border-top-color: var(--alert-yellow);
+}
+
+.ra-overlay-return .ra-ov-actions {
+  border-top-color: var(--color-primary);
+}
+
+.ra-ov-error {
+  margin: 0;
+}
+
+.ra-ov-primary {
+  min-height: 56px;
+}
+
+.ra-ov-secondary {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.ra-ov-secondary .btn {
+  flex: 1 1 140px;
+  min-height: 44px;
+  white-space: normal;
+}
+
+.ra-ov-others-title {
+  margin: 14px 0 6px;
+  font-size: 14px;
+}
+
+.ra-ov-others ul {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ra-ov-other {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  width: 100%;
+  min-height: 48px;
+  padding: 8px 12px;
+  border: 1px solid var(--color-border-strong);
+  border-left: 6px solid var(--alert-red);
+  border-radius: var(--radius-md);
+  background: var(--color-surface-subtle);
+  color: var(--color-text-primary);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.ra-ov-other.is-yellow {
+  border-left-color: var(--alert-yellow);
+}
+
+.ra-ov-other.is-return {
+  border-left-color: var(--color-primary);
+}
+
+.ra-ov-other span {
+  color: var(--color-text-secondary);
+  font-size: 13px;
+}
+
+@media (max-height: 520px) {
+  .ra-overlay-title {
+    font-size: 22px;
   }
-  .ra-overlay-actions .ra-big {
-    width: auto;
-    flex: 1 1 220px;
+  .ra-overlay-sub {
+    font-size: 16px;
+  }
+  .ra-ov-head {
+    padding-top: calc(6px + env(safe-area-inset-top));
+    padding-bottom: 6px;
   }
 }
 
@@ -5031,8 +5133,17 @@ p.ra-muted {
   color: var(--color-danger);
 }
 
-.ra-facts-coords {
-  color: var(--color-text-secondary);
+.ra-facts-place {
+  display: block;
+  margin-bottom: 8px;
+}
+
+.ra-map-btn {
+  width: 100%;
+  min-height: 48px;
+  justify-content: center;
+  white-space: normal;
+  text-align: center;
 }
 
 .ra-facts-link {
@@ -5629,5 +5740,178 @@ p.ra-muted {
   .app-sidebar,
   .app-header {
     display: none;
+  }
+}
+
+/* ============================================================
+   Formulario de pantalla completa (FormSheet)
+   ============================================================
+   En el celular ocupa toda la parte visible de la pantalla: encabezado con el título y el botón de cerrar, contenido que se
+   desplaza por dentro y acciones fijas abajo. FormSheet.tsx le fija la altura a la parte que deja libre el teclado; sin esa
+   información (navegadores viejos) vale inset:0, que sigue a la ventana visible. En la computadora es un panel ancho centrado. */
+
+.form-sheet-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 9800;
+  display: flex;
+  justify-content: center;
+  background: var(--color-bg-app);
+  overscroll-behavior: contain;
+}
+
+.form-sheet {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  min-height: 0;
+  background: var(--color-bg-app);
+  color: var(--color-text-primary);
+}
+
+.form-sheet-head {
+  flex-shrink: 0;
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: calc(10px + env(safe-area-inset-top)) calc(8px + env(safe-area-inset-right)) 10px calc(16px + env(safe-area-inset-left));
+  background: var(--color-surface);
+  border-bottom: 1px solid var(--color-border);
+}
+
+.form-sheet-titles {
+  flex: 1;
+  min-width: 0;
+  padding-top: 8px;
+}
+
+.form-sheet-title {
+  margin: 0;
+  font-size: 18px;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}
+
+.form-sheet-subtitle {
+  margin: 2px 0 0;
+  color: var(--color-text-secondary);
+  font-size: 13px;
+  line-height: 1.35;
+}
+
+.form-sheet-close {
+  flex-shrink: 0;
+  width: 44px;
+  height: 44px;
+  min-width: 44px;
+}
+
+.form-sheet-banner {
+  flex-shrink: 0;
+  padding: 8px calc(16px + env(safe-area-inset-right)) 0 calc(16px + env(safe-area-inset-left));
+}
+
+.form-sheet-banner .ra-drill-banner {
+  margin: 0;
+}
+
+.form-sheet-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+  padding: 16px calc(16px + env(safe-area-inset-right)) 24px calc(16px + env(safe-area-inset-left));
+  overflow-wrap: anywhere;
+}
+
+.form-sheet-foot {
+  flex-shrink: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 10px calc(16px + env(safe-area-inset-right)) calc(10px + env(safe-area-inset-bottom)) calc(16px + env(safe-area-inset-left));
+  background: var(--color-surface);
+  border-top: 1px solid var(--color-border);
+}
+
+.form-sheet-foot .btn {
+  min-height: 48px;
+}
+
+.form-sheet-foot .grow {
+  flex: 1 1 150px;
+}
+
+.ra-form {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+}
+
+.ra-more {
+  margin: 4px 0 12px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+}
+
+.ra-more > summary {
+  display: flex;
+  align-items: center;
+  min-height: 48px;
+  padding: 0 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.ra-more[open] > summary {
+  border-bottom: 1px solid var(--color-border);
+}
+
+.ra-more > .field {
+  margin: 12px;
+}
+
+@media (min-width: 720px) {
+  .form-sheet-overlay {
+    align-items: center;
+    padding: 24px;
+    background: var(--color-overlay);
+  }
+  .form-sheet {
+    width: min(720px, 100%);
+    max-height: 100%;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+    box-shadow: var(--shadow-lg);
+  }
+  .form-sheet-head {
+    padding-top: 10px;
+  }
+}
+
+/* Pantallas bajas (teléfono apaisado o con el teclado abierto): el encabezado y las acciones se compactan para dejar lugar a los campos. */
+@media (max-height: 520px) {
+  .form-sheet-subtitle {
+    display: none;
+  }
+  .form-sheet-titles {
+    padding-top: 2px;
+  }
+  .form-sheet-head {
+    padding-top: calc(4px + env(safe-area-inset-top));
+    padding-bottom: 4px;
+  }
+  .form-sheet-title {
+    font-size: 16px;
+  }
+  .form-sheet-foot {
+    padding-top: 6px;
+    padding-bottom: calc(6px + env(safe-area-inset-bottom));
+  }
+  .form-sheet-foot .btn {
+    min-height: 44px;
   }
 }

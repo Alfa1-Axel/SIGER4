@@ -86,6 +86,9 @@ export const VIBRATE_INFO = [200, 100, 200]
 
 const MAX_TEXT = 110
 
+// Leyenda obligatoria de todo simulacro (la misma que muestra la aplicación).
+export const DRILL_LEGEND = 'SIMULACRO — NO MOVILIZAR RECURSOS'
+
 export function clip(text: string | null | undefined, max = MAX_TEXT): string {
   const clean = (text ?? '').replace(/\s+/g, ' ').trim()
   return clean.length > max ? `${clean.slice(0, max - 1).trimEnd()}…` : clean
@@ -134,10 +137,15 @@ export function buildAlertPush(item: ClaimedAttempt, ackUrl: string | null): { p
   const stationName = station?.name ?? 'el cuartel'
   const level = item.level ?? station?.level ?? null
   const lw = levelWord(level)
+  // Título corto y reconocible a primera vista (en la barra del teléfono se corta cerca de los 40 caracteres): primero si es
+  // simulacro, después el nivel. El cuerpo empieza por lo que más importa y termina con lo que hay que hacer.
   const prefix = drill ? 'SIMULACRO · ' : ''
-  const drillNote = drill ? ' SIMULACRO: NO MOVILIZAR RECURSOS.' : ''
-  const need = clip(item.alert.collaboration_needed || item.alert.description)
+  const drillLead = drill ? `${DRILL_LEGEND}. ` : ''
+  const what = clip(item.alert.description || item.alert.collaboration_needed, 100).replace(/[.\s]+$/, '')
+  const place = clip(item.alert.reference_point, 60).replace(/[.\s]+$/, '')
+  const where = place ? ` Lugar: ${place}.` : ''
   const from = clip(item.alert.requesting_station_name, 60) || 'Un cuartel'
+  const open = 'Tocá para abrir y confirmar.'
 
   let title: string
   let body: string
@@ -152,11 +160,9 @@ export function buildAlertPush(item: ClaimedAttempt, ackUrl: string | null): { p
     case 'receptor_agregado':
     case 'actualizacion': {
       const red = level === 'roja'
-      title = `${prefix}ALERTA ${red ? 'ROJA' : 'AMARILLA'} · ${code}`
-      body = red
-        ? `MOVILIZACIÓN. ${from} necesita colaboración${need ? `: ${need}` : ''}. Abrí la alerta y confirmá la recepción.${drillNote}`
-        : `${from} necesita colaboración${need ? `: ${need}` : ''}. Abrí la alerta y confirmá la recepción para preparar recursos.${drillNote}`
-      if (kind === 'actualizacion') body = `Se actualizó la convocatoria. ${body}`
+      title = `${prefix}ALERTA ${red ? 'ROJA' : 'AMARILLA'}`
+      const lead = red ? 'Movilización.' : 'Preparación.'
+      body = `${drillLead}${kind === 'actualizacion' ? 'Se actualizó la convocatoria. ' : ''}${lead} ${from} solicita colaboración${what ? `: ${what}` : ''}.${where} ${open}`
       vibrate = red ? VIBRATE_RED : VIBRATE_YELLOW
       requireInteraction = true
       renotify = true
@@ -164,31 +170,31 @@ export function buildAlertPush(item: ClaimedAttempt, ackUrl: string | null): { p
     }
     case 'repeticion': {
       const red = level === 'roja'
-      title = `${prefix}ALERTA ${red ? 'ROJA' : 'AMARILLA'} SIN CONFIRMAR · ${code}`
-      body = `Nadie de ${stationName} confirmó la recepción todavía. Abrí la alerta y confirmala.${drillNote}`
+      title = `${prefix}ALERTA ${red ? 'ROJA' : 'AMARILLA'} SIN CONFIRMAR`
+      body = `${drillLead}Nadie de ${stationName} confirmó la recepción todavía.${what ? ` ${what}.` : ''}${where} ${open}`
       vibrate = red ? VIBRATE_RED : VIBRATE_YELLOW
       requireInteraction = true
       renotify = true
       break
     }
     case 'escalada': {
-      title = `${prefix}AHORA ALERTA ROJA · ${code}`
+      title = `${prefix}AHORA ES ALERTA ROJA`
       const extra = clip(station?.red_instructions, 140)
-      body = `${stationName} pasó de amarilla a roja: hay que movilizarse.${extra ? ` ${extra}` : ''} Abrí la alerta y confirmá la recepción.${drillNote}`
+      body = `${drillLead}${stationName} pasó de amarilla a roja: hay que movilizarse.${extra ? ` ${extra}` : ''}${where} ${open}`
       vibrate = VIBRATE_RED
       requireInteraction = true
       renotify = true
       break
     }
     case 'confirmada': {
-      title = `${prefix}Alerta ${lw} recibida · ${code}`.replace('  ', ' ')
+      title = `${prefix}Alerta ${lw} recibida`.replace('  ', ' ')
       body = `${clip(station?.responsible_name, 60) || 'Otra persona'} confirmó la recepción por ${stationName}. No hace falta que respondas.`
       silent = true
       closeAfterMs = 6000
       break
     }
     case 'levantada': {
-      title = `${prefix}CONVOCATORIA LEVANTADA · ${code}`
+      title = `${prefix}CONVOCATORIA LEVANTADA`
       if (station?.moving) {
         body = 'Convocatoria levantada. Confirme retorno a su jurisdicción.'
         requireInteraction = true
@@ -199,42 +205,42 @@ export function buildAlertPush(item: ClaimedAttempt, ackUrl: string | null): { p
       } else {
         body = 'La convocatoria se levantó por completo.'
       }
-      if (drill) body = `${body}${drillNote}`
+      if (drill) body = `${drillLead}${body}`
       vibrate = VIBRATE_LIFTED
       renotify = true
       break
     }
     case 'sin_respuesta': {
-      title = `${prefix}SIN RESPUESTA · ${stationName}`
-      body = `${stationName} no confirmó la alerta ${lw || ''} en 5 minutos (${code}). Llamá al responsable y registrá el contacto.`.replace('  ', ' ')
+      title = `${prefix}SIN RESPUESTA · ${clip(stationName, 20)}`
+      body = `${drillLead}${stationName} no confirmó la alerta ${lw || ''} en 5 minutos (${code}). Llamá al responsable y registrá el contacto.`.replace('  ', ' ')
       vibrate = VIBRATE_RED
       requireInteraction = true
       renotify = true
       break
     }
     case 'movilizacion': {
-      title = `${prefix}Unidad desplazándose · ${stationName}`
-      body = `${stationName} confirmó la salida (${code}).${drillNote}`
+      title = `${prefix}Unidad desplazándose`
+      body = `${drillLead}${stationName} confirmó la salida (${code}).`
       break
     }
     case 'retorno': {
-      title = `${prefix}Retornó a su jurisdicción · ${stationName}`
+      title = `${prefix}Retornó a su jurisdicción`
       body = `${stationName} confirmó el retorno (${code}).`
       break
     }
     case 'ficha_modificada': {
-      title = `${prefix}Ficha de recursos modificada · ${code}`
-      body = 'La Coordinación modificó la ficha de recursos de tu cuartel. Revisala.'
+      title = `${prefix}Ficha de recursos modificada`
+      body = `La Coordinación modificó la ficha de recursos de tu cuartel (${code}). Revisala.`
       break
     }
     case 'ficha_reabierta': {
-      title = `${prefix}Ficha de recursos reabierta · ${code}`
-      body = 'La Coordinación reabrió la ficha de recursos de tu cuartel. Corregila y volvé a enviarla.'
+      title = `${prefix}Ficha de recursos reabierta`
+      body = `La Coordinación reabrió la ficha de recursos de tu cuartel (${code}). Corregila y volvé a enviarla.`
       break
     }
     default: {
-      title = `${prefix}Alertas Regionales · ${code}`
-      body = 'Hay novedades en la convocatoria.'
+      title = `${prefix}Alertas Regionales`
+      body = `Hay novedades en la convocatoria (${code}).`
     }
   }
 

@@ -7,6 +7,7 @@ import type { ControlSummary, RegionalAlertsContextValue } from '../../hooks/reg
 import { NO_ALERT_ACCESS, fetchAlertAccess, fetchAlerts, fetchMyActiveAlerts } from '../../lib/api/regionalAlerts'
 import type { ActiveAlertItem, AlertListItem, RegionalAlertAccess } from '../../lib/api/regionalAlerts'
 import { postgrestCode } from '../../lib/api/errors'
+import { closeStaleAlertNotifications } from '../../lib/alertNotifications'
 
 // Estado de Alertas Regionales para toda la aplicación: qué puede hacer la persona (para el menú) y qué alertas tiene que
 // atender ahora (para el aviso a pantalla completa, el indicador del encabezado y el bloque del Inicio).
@@ -75,6 +76,9 @@ export function RegionalAlertsProvider({ children }: { children: ReactNode }) {
       }
       const signature = items.map((i) => `${i.alert_station_id}:${i.state}:${i.level}:${i.lifted_at ?? ''}:${i.sheet_status}`).join('|')
       setActive(items)
+      // Un aviso del sistema que pide confirmar no debe quedar en la barra del teléfono cuando ya no hay nada que confirmar (lo
+      // confirmó otra persona del cuartel, se levantó la convocatoria). Solo con una consulta que salió bien: sin red no se sabe.
+      void closeStaleAlertNotifications(new Set(items.filter(needsAttention).map((item) => item.alert_station_id)))
       if (signature !== lastSignature.current) {
         lastSignature.current = signature
         setVersion((v) => v + 1)

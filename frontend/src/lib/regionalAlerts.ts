@@ -140,6 +140,14 @@ export function formatTime(iso: string | null | undefined): string {
   return date.toLocaleTimeString('es-AR', { hour: '2-digit', minute: '2-digit', second: '2-digit' })
 }
 
+// Hora del día sin segundos ("19:36"): para el aviso en pantalla.
+export function formatClock(iso: string | null | undefined): string {
+  if (!iso) return '—'
+  const date = new Date(iso)
+  if (Number.isNaN(date.getTime())) return '—'
+  return date.toLocaleTimeString('es-AR', { hour: '2-digit', minute: '2-digit', hour12: false })
+}
+
 // "hace 4 min 12 s". El tiempo corre desde la hora del servidor de la convocatoria, no desde el reloj del aparato más allá de la
 // diferencia con ahora.
 export function formatElapsed(fromIso: string | null | undefined, nowMs: number): string {

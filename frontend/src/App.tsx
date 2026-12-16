@@ -4,6 +4,7 @@ import { AuthProvider } from './hooks/useAuth'
 import { RegionalAlertsProvider } from './components/regionalAlerts/RegionalAlertsProvider'
 import { AlertOverlay } from './components/regionalAlerts/AlertOverlay'
 import { NotificationPushBridge } from './components/NotificationPushBridge'
+import { PushNavigationBridge } from './components/PushNavigationBridge'
 import { SwUpdateBanner } from './components/SwUpdateBanner'
 import { ConfirmProvider } from './components/ui/ConfirmDialog'
 import { ErrorBoundary } from './components/ErrorBoundary'
@@ -102,6 +103,7 @@ export default function App() {
         <ConfirmProvider>
         <RegionalAlertsProvider>
         <NotificationPushBridge />
+        <PushNavigationBridge />
         {/* Aviso de alerta por encima de todo mientras haya una convocatoria sin confirmar. */}
         <AlertOverlay />
       <RoutedErrorBoundary>

@@ -3,10 +3,11 @@
 | Carpeta | Comando | Qué prueba | Contra qué | Necesita | Dura |
 |---|---|---|---|---|---|
 | `frontend/ui/` | `npm run test:frontend` (= `test:ui`) | Cada variante de rol en cada pantalla, en celular y escritorio, claro y oscuro: que abra, sin desborde, accesibilidad (axe), un título, controles táctiles de 40 px | La interfaz real con un Supabase **simulado** dentro del navegador | Chrome | ~20 min el recorrido corto; `-- --full`, horas |
-| `backend/release/` | `npm run test:release` | Contrato del anuncio de versiones, que coincida con la migración 0122, la Edge Function `announce-release` real y el comando `release:announce` de punta a punta | Node, con Supabase y producción **simulados**; sin red ni base | Node 22.18+ | segundos |
+| `frontend/ui/alerts-flow.mjs` | `npm run test:alerts` | Recorridos de **Alertas Regionales**: aviso amarillo y rojo a pantalla completa, ficha, salida y retorno, consola con llamada, WhatsApp y registro de contacto, simulacro y rol sin acceso | La interfaz real con el Supabase **simulado** (`mock-supabase/mock80.mjs`) | Chrome | ~2 min |
+| `backend/release/` | `npm run test:release` | Contrato del anuncio de versiones, que coincida con la migración 0122, la Edge Function `announce-release` real y el comando `release:announce` de punta a punta; y el contrato de los avisos de Alertas Regionales, la Edge Function `dispatch-regional-alerts` real (reclamo sin duplicados, reintentos, acuse) y su lista de módulos | Node, con Supabase y producción **simulados**; sin red ni base | Node 22.18+ | segundos |
 | `backend/db/` | `npm run test:db` | Todas las migraciones desde una base vacía, las suites SQL (permisos por rol y alcance, avisos), la reaplicación de las migraciones idempotentes y que `security_audit.sql` corra sin errores | **Base local**: PostgreSQL 16 en este equipo | PostgreSQL 16 | ~15 s |
 
-`npm run test:backend` corre `test:release` y `test:db`; `npm test` corre el backend y después las pantallas.
+`npm run test:backend` corre `test:release` y `test:db`; `npm test` corre el backend, después las pantallas y por último `test:alerts`.
 `npm run security:check` no es una suite pero corre en cada revisión: dependencias, secretos en el árbol y en el historial,
 código del navegador, separación frontend/backend, encabezados de `vercel.json`, migraciones y el build compilado.
 
@@ -37,7 +38,7 @@ llamarse `test_<algo>.sql` para que `test:db` la corra.
   falta Supabase local completo (Docker), que el proyecto no usa. Por eso `npm run test:integration` no existe. Esa parte se
   verifica a mano en el preview de Vercel o en producción, con una cuenta de prueba, siguiendo las listas de DEPLOYMENT.md
   (sección 2.6 y la de cada versión).
-- **Edge Functions en Deno.** Solo `announce-release` se prueba, y en Node con un Deno mínimo. Las demás funciones no tienen
+- **Edge Functions en Deno.** Solo `announce-release` y `dispatch-regional-alerts` se prueban, y en Node con un Deno mínimo. Las demás funciones no tienen
   prueba automática.
 - **Celular real, Safari o iOS y lectores de pantalla reales.** Las pruebas de pantalla emulan un Android en Chrome de
   escritorio.

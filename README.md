@@ -42,8 +42,9 @@ Todos se corren desde la raíz.
 | `npm run build` | Compila la interfaz para producción en `frontend/dist` (lo mismo que corre Vercel) |
 | `npm run preview` | Sirve en local el build de producción |
 | `npm run lint` | Revisa la interfaz con ESLint |
-| `npm test` | Todas las pruebas: primero las del backend, después las de pantalla |
+| `npm test` | Todas las pruebas: primero las del backend, después las de pantalla y los recorridos de Alertas Regionales |
 | `npm run test:frontend` | Pruebas de pantalla por rol, ancho y tema, con Supabase simulado (es `test:ui`) |
+| `npm run test:alerts` | Recorridos de Alertas Regionales en el navegador (aviso, ficha, consola, simulacro), con Supabase simulado |
 | `npm run test:backend` | `test:release` y `test:db` |
 | `npm run test:release` | Contrato, Edge Function y comando de anuncio de versiones, sin red ni base |
 | `npm run test:db` | Todas las migraciones desde una base vacía, suites SQL y auditoría, contra un PostgreSQL 16 local |

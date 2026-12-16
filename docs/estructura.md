@@ -20,7 +20,7 @@ SIGER4/
 │   ├── scripts/                 security-check.mjs (npm run security:check) y announce-release.mjs (npm run release:announce)
 │   └── README.md                cómo trabajar con la CLI de Supabase
 ├── tests/
-│   ├── frontend/ui/             pruebas de pantalla (Chrome + Supabase simulado en mock-supabase/)
+│   ├── frontend/ui/             pruebas de pantalla y recorridos de Alertas Regionales (Chrome + Supabase simulado en mock-supabase/)
 │   ├── backend/db/              migraciones y permisos contra PostgreSQL local
 │   ├── backend/release/         anuncio de versiones: contrato, Edge Function y comando, con servidores simulados
 │   └── README.md

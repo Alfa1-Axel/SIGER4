@@ -51,6 +51,7 @@ Cada una se despliega desde `backend/` con el comando que indica DEPLOYMENT.md:
 | `send-push-system` | Push de las notificaciones que crea la base | `supabase functions deploy send-push-system --no-verify-jwt` |
 | `purge-documents` | Borrado definitivo de la papelera de Documentos (30 días) | `supabase functions deploy purge-documents` |
 | `announce-release` | Aviso de "Nueva actualización" (lo llama solo `release:announce`) | `supabase functions deploy announce-release --no-verify-jwt` |
+| `dispatch-regional-alerts` | Avisos push de Alertas Regionales (repetición, falta de respuesta, acuse del dispositivo); la despierta la base con `pg_cron`/`pg_net` | `supabase functions deploy dispatch-regional-alerts --no-verify-jwt` |
 | `analyze-report` | No se usa ni hace falta desplegarla (DEPLOYMENT.md, sección 1.7) | — |
 
 `_shared/` es código que comparten las funciones (y el comando de publicación): un cambio ahí obliga a desplegar de nuevo cada

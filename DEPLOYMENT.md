@@ -22,6 +22,8 @@ matriz de permisos final y checklist de prueba manual.**
 
 > **Nota (sección 77):** **Bomberos Nivel 4 ya no existe** como categoría de efectivos (versión 1.20.0): no se carga, no se muestra y no figura en los reportes. Lo que dicen de esa categoría las secciones 65, 67 y 72 (y la nota de la 72, más arriba) queda como historial. La base conserva lo cargado antes, sin uso y sin sumar al total; no hubo migración.
 
+> **Nota (sección 78):** nuevo módulo **Alertas Regionales** (versión 1.21.0, migraciones **0123 a 0129**, Edge Function `dispatch-regional-alerts`, rol `coordinador_regional`). El orden obligatorio es **migraciones (0123 sola y primero) → Edge Functions → aplicación**; los pasos, secretos, comprobaciones y el checklist de producción están en la sección 78 y el detalle funcional en `docs/alertas-regionales.md`. Las pruebas en teléfonos físicos todavía no se hicieron.
+
 ## 0. Checklist rápido antes de desplegar
 
 Si ya tenés un proyecto de Supabase funcionando y solo querés confirmar que está todo al día antes
@@ -11590,7 +11592,7 @@ Bomberos Nivel 4 dejó de existir como categoría. Desde esta versión no se car
 - La base conserva la columna `bomberos_nivel_4` (en `station_staffing` y en `station_staffing_history`) con lo que se cargó antes. No se ve en ninguna pantalla ni reporte y no suma al total. La aplicación ya no la envía al guardar, así que ese valor no cambia.
 - Un cuartel que solo tenía Bomberos Nivel 4 cargados queda con total 0, igual que antes, y Asistencia le pide cargar los efectivos.
 - Si las personas que estaban en Nivel 4 pasaron a otra categoría, cada cuartel lo actualiza en sus efectivos.
-- Borrar la columna de la base es opcional y sería una migración nueva (0123): **borra para siempre** esos valores y su historial, y se corre recién después de publicar esta versión de la aplicación (la anterior todavía la usa).
+- Borrar la columna de la base es opcional y sería una migración nueva (con el número siguiente al último; el 0123 ya lo usa la sección 78): **borra para siempre** esos valores y su historial, y se corre recién después de publicar esta versión de la aplicación (la anterior todavía la usa).
 
 ### 77.3 Archivos tocados
 
@@ -11618,3 +11620,186 @@ Bomberos Nivel 4 dejó de existir como categoría. Desde esta versión no se car
 ### 77.6 Si algo sale mal
 
 - **Volver atrás:** publicar la versión anterior (revertir el merge). Como no se borró nada, el Nivel 4 vuelve a verse con lo que tenía cargado cada cuartel.
+
+## 78. Alertas Regionales: alerta y movilización de cuarteles (2026-12-16) — versión 1.21.0, migraciones 0123 a 0129
+
+Módulo nuevo: la Coordinación Regional convoca a cuarteles por **alerta amarilla** (prepararse e informar recursos) o **alerta roja** (movilizarse); cada cuartel confirma, informa sus recursos y marca salida y retorno; todo queda registrado y la convocatoria termina en un informe que no se borra. Siete migraciones, una Edge Function nueva (`dispatch-regional-alerts`), un rol nuevo (`coordinador_regional`), cambios en `admin-create-user` y `admin-update-user` y la interfaz del módulo. **No se modificó ninguna migración ya aplicada, ni `send-push-system`, ni los permisos de ningún otro módulo.** El detalle funcional y técnico (roles, estados, avisos, límites, pruebas) está en `docs/alertas-regionales.md`; esta sección es lo que hay que **correr y en qué orden**.
+
+> **Atención con lo que ya decía la sección 77.2:** allí se mencionó una migración opcional "0123" para borrar la columna `bomberos_nivel_4`. **El número 0123 ya es de este módulo.** Si alguna vez se decide borrar esa columna, será la migración con el **número siguiente al último** que exista en `backend/supabase/migrations/` (hoy, 0130).
+
+### 78.1 Qué cambia, en lenguaje de todos los días
+
+- Aparece **Alertas Regionales** en el menú, **solo** para Informática y Estadística, el Coordinador Regional, sus delegados y las personas que reciben el aviso de un cuartel con una convocatoria activa. Nadie más lo ve ni lo alcanza.
+- Un aviso **a pantalla completa** (con sonido, con la aplicación abierta) y una **notificación push** que **se repite cada 60 segundos** hasta que alguien del cuartel confirma. No existe un botón de "no puedo": el cuartel convocado está obligado a responder.
+- A los **5 minutos sin confirmar** el cuartel pasa a **"Sin respuesta"**, se avisa a la Coordinación y se muestran los botones para **llamar y escribir por WhatsApp**, con un registro obligatorio del contacto.
+- Ficha de recursos por unidad (móviles reales, efectivos, agua que copia el servidor del móvil, equipamiento, responsable), bloqueada al enviar.
+- **Simulacros** con la leyenda permanente "SIMULACRO — NO MOVILIZAR RECURSOS".
+- Informe de cada convocatoria (PDF y CSV), permisos temporales de 24 horas para los cuarteles, y movimientos del módulo en la Auditoría (que solo ve `informatica_r4`).
+- **No hay GPS ni seguimiento de personas.**
+
+### 78.2 Roles
+
+| Rol | Cómo se obtiene | Autoridad en el módulo |
+|---|---|---|
+| `informatica_r4` | ya existe | Máxima: todo, más Auditoría y permisos de informe |
+| `coordinador_regional` (**nuevo**, "Coordinador Regional") | lo asigna **solo** Informática desde *Usuarios y roles*, una vez desplegadas las funciones de usuarios (78.5) | Crea, administra, levanta y finaliza convocatorias; configura receptores y delegados; simulacros; informes |
+| Delegado | lo autoriza el Coordinador (o Informática) en *Configuración*; vale hasta que se revoca | Crea, administra y levanta convocatorias; informes de las que creó |
+| Receptor | lo configura la Coordinación por cuartel | Responde por **su** cuartel en **esa** convocatoria |
+
+No se reutilizaron Secretario Regional ni Director de Escuela para no darles sin querer autoridad de movilización.
+
+### 78.3 Lo que hay que tener ANTES de empezar
+
+1. **Extensiones `pg_cron` y `pg_net` habilitadas** (Supabase → Database → Extensions). Ya lo están si el recordatorio semanal funciona (sección 6.3). Sin `pg_cron` las repeticiones y la falta de respuesta **no corren**; sin `pg_net` el despachador no se despierta solo.
+2. **`system_settings` con `project_url` y `cron_shared_secret`** cargados (los mismos de `send-push-system`, secciones 6.3 y 33). Comprobación en el SQL Editor, sin mostrar el secreto:
+
+   ```sql
+   select get_system_setting('project_url') is not null as project_url_ok,
+          get_system_setting('cron_shared_secret') is not null as secreto_ok;
+   ```
+
+   Las dos columnas tienen que dar `true`.
+3. **Secretos de las Edge Functions** (los mismos que ya usa `send-push-system`): `CRON_SHARED_SECRET`, `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY` y, opcional, `VAPID_SUBJECT`. `SUPABASE_URL` y `SUPABASE_SERVICE_ROLE_KEY` los pone Supabase solo. Para ver cuáles hay (solo nombres, no valores), desde `backend/`:
+
+   ```
+   supabase secrets list
+   ```
+
+   **El valor de `CRON_SHARED_SECRET` tiene que ser el mismo que `cron_shared_secret` en `system_settings`.** Si falta alguno: `supabase secrets set NOMBRE=valor` (nunca escribir un secreto en un archivo del repositorio, en un commit ni en un mensaje).
+4. **`VITE_VAPID_PUBLIC_KEY`** en Vercel, igual que hoy (la misma clave pública que las demás notificaciones).
+5. Las **migraciones 0001 a 0122 ya corridas** (la última, 0122, es la de los avisos de actualización).
+
+### 78.4 Migraciones, en este orden exacto
+
+Cada una **como una consulta propia** en el SQL Editor de Supabase (nunca pegadas todas juntas). Son idempotentes: si una se corta, se vuelve a correr entera.
+
+| Orden | Archivo (`backend/supabase/migrations/`) | Qué hace |
+|---|---|---|
+| 1 | `0123_regional_alerts_role.sql` | Agrega el rol `coordinador_regional` al enum. **Va sola y primero**: Postgres no deja usar un valor nuevo de un enum en la misma transacción en que se agrega. |
+| 2 | `0124_regional_alerts_core.sql` | Tablas, RLS de solo lectura, historial inmutable, Realtime |
+| 3 | `0125_regional_alerts_access.sql` | Acceso, receptores, delegados, lectura |
+| 4 | `0126_regional_alerts_convocatorias.sql` | Crear, emitir, escalar, confirmar |
+| 5 | `0127_regional_alerts_respuesta.sql` | Ficha, desplazamiento, retorno, levantar, finalizar |
+| 6 | `0128_regional_alerts_reports.sql` | Informes y permisos temporales |
+| 7 | `0129_regional_alerts_dispatcher.sql` | Repeticiones, falta de respuesta, tarea de `pg_cron`, módulo en `release_modules()` |
+
+Después de la 0129, comprobar en el SQL Editor:
+
+```sql
+-- el rol existe
+select enumlabel from pg_enum e join pg_type t on t.oid = e.enumtypid
+ where t.typname = 'role_key' and enumlabel = 'coordinador_regional';
+
+-- las 11 tablas existen, todas con RLS
+select tablename, rowsecurity from pg_tables
+ where schemaname = 'public' and tablename like 'regional_alert%' order by 1;
+
+-- ninguna política deja escribir directo (tiene que dar 0)
+select count(*) from pg_policies
+ where schemaname = 'public' and tablename like 'regional_alert%' and cmd <> 'SELECT';
+
+-- la tarea programada existe y está activa
+select jobname, schedule, active from cron.job where jobname = 'siger4-regional-alerts';
+```
+
+`schedule` es `15 seconds`; si esa versión de `pg_cron` no entiende segundos, la migración la deja en `* * * * *` (cada minuto) y las repeticiones salen con hasta 60 segundos de demora (queda documentado, no es un error).
+
+### 78.5 Edge Functions: desplegar en este orden
+
+Desde `backend/` (o con `--workdir backend` desde la raíz), con la sesión y el proyecto ya vinculados (`supabase login`, `supabase link --project-ref <ref>`):
+
+```
+supabase functions deploy dispatch-regional-alerts --no-verify-jwt
+supabase functions deploy admin-create-user
+supabase functions deploy admin-update-user
+```
+
+> **`dispatch-regional-alerts` SIEMPRE con `--no-verify-jwt`**, por la misma razón que `send-push-system` (sección 6.2): la llama `pg_net` con `x-cron-secret`, nunca con un JWT, y sin el flag el gateway la rechaza con 401 antes de que corra su código. La autorización real es la comparación de `x-cron-secret` contra `CRON_SHARED_SECRET`. **No se vuelve a activar la verificación de JWT en ninguna de las dos.** `send-push-system` **no se redespliega ni se modifica.**
+
+`admin-create-user` y `admin-update-user` se redespliegan porque ahora aceptan el rol `coordinador_regional`. Hacerlo **antes** de asignar el rol desde la aplicación, y después de la migración 0123 (si no, el alta con ese rol falla).
+
+Comprobación de la función (el secreto sale de una variable de entorno de tu terminal; no lo pegues en un chat ni en un archivo):
+
+```
+# sin el encabezado: tiene que dar 401
+curl -i -X POST "https://<ref>.supabase.co/functions/v1/dispatch-regional-alerts" -H "Content-Type: application/json" -d "{}"
+
+# con el encabezado: tiene que dar 200 con un resumen de cantidades
+curl -i -X POST "https://<ref>.supabase.co/functions/v1/dispatch-regional-alerts" -H "Content-Type: application/json" -H "x-cron-secret: $CRON_SHARED_SECRET" -d "{\"source\":\"manual\"}"
+```
+
+### 78.6 Publicar la aplicación
+
+Merge a `main` (Vercel publica producción). Si la aplicación se publicara **antes** de las migraciones, la pantalla del módulo muestra *"Alertas Regionales todavía no está disponible: falta aplicar las actualizaciones de la base de datos"* y no rompe nada más; igual, el orden correcto es **migraciones → Edge Functions → aplicación**. Comprobar que `https://<sitio>/version.json` muestre **1.21.0**. Los usuarios con la aplicación instalada reciben el service worker nuevo (que muestra los avisos de alerta) en la próxima actualización de la PWA.
+
+### 78.7 Puesta en marcha con datos
+
+1. Con una cuenta de Informática: *Usuarios y roles* → asignar **Coordinador Regional** a la persona que corresponda.
+2. Como Coordinador: *Alertas Regionales → Configuración* → cargar los **receptores de cada cuartel** (y los delegados, si hay).
+3. Cada receptor: en **Mi perfil y ajustes**, activar las notificaciones en su teléfono (sin eso no recibe el push, solo ve la alerta al abrir la aplicación).
+4. **Hacer un simulacro** antes de depender del módulo: *Nueva convocatoria → Simulacro*, con uno o dos cuarteles; confirmar, completar la ficha, probar la roja y el levantamiento; finalizar y revisar el informe.
+5. Revisar *Auditoría* (solo Informática): deben figurar los movimientos del simulacro.
+
+### 78.8 Aviso de actualización a las personas usuarias
+
+**No se publicó ningún aviso.** `npm run release:announce` necesita los secretos de producción y verificar el sitio publicado, que no están disponibles al preparar esta versión, y todavía no hay infraestructura aplicada ni comprobada. El módulo ya figura en la lista cerrada de módulos nombrables (`release_modules()`, 0129, ruta `/alertas-regionales`), así que, **una vez aplicado y funcionando todo lo anterior**, el procedimiento es el de la sección 75:
+
+```
+npm run release:announce -- --version 1.21.0 --modules "Alertas Regionales" --dry-run
+npm run release:announce -- --version 1.21.0 --modules "Alertas Regionales"
+```
+
+**Decisión que le toca a la persona responsable (no del código):** el aviso de actualización le llega a **todas las personas con cuenta activa**, no solo a quienes ven el módulo, y su botón *Abrir* lleva a `/alertas-regionales`, donde quien no tiene acceso ve un mensaje de que la sección no es para su rol. Como el módulo es de acceso acotado, puede ser preferible **no** anunciarlo a toda la Regional y avisar directamente a la Coordinación y a los receptores (por ejemplo con una notificación dirigida desde *Notificaciones → Nueva*).
+
+### 78.9 Límites de una PWA (decirlo a las personas usuarias)
+
+- No puede saltarse el modo silencio, "No molestar" ni el ahorro de batería del teléfono.
+- No se abre sola ni fuerza la pantalla completa con la aplicación cerrada o el teléfono bloqueado: aparece la notificación y hay que tocarla.
+- El sonido de sirena y la pantalla completa son de la aplicación **abierta** y requieren un toque previo en la pantalla (los navegadores bloquean el audio sin una acción de la persona). Cerrada, suena el sonido de notificación del sistema.
+- iPhone: el push solo funciona con la aplicación instalada en la pantalla de inicio y con las limitaciones de Apple.
+- Por eso la **confirmación de una persona** (no el envío del push) es lo que cuenta, y a los 5 minutos sin confirmar la Coordinación recibe la orden de llamar.
+
+### 78.10 Archivos tocados
+
+- **Base:** `backend/supabase/migrations/0123` a `0129`. `backend/supabase/security_audit.sql` **sin cambios** (se corrió completo contra la base local con el módulo aplicado y pasó).
+- **Edge Functions:** `backend/supabase/functions/dispatch-regional-alerts/index.ts` (nueva), `_shared/regionalAlertPayload.ts` (nuevo), `_shared/releaseAnnouncement.ts` (módulo en la lista), `admin-create-user/index.ts` y `admin-update-user/index.ts` (rol nuevo).
+- **Interfaz:** `frontend/src/components/regionalAlerts/` (aviso a pantalla completa, consola, ficha, modales, línea de tiempo, indicador, bloque de Inicio), `frontend/src/pages/Alerta*Page.tsx` y `AlertasRegionalesPage.tsx`, `frontend/src/lib/api/regionalAlerts.ts`, `lib/regionalAlerts.ts`, `lib/regionalAlertForms.ts`, `lib/regionalAlertReportFiles.ts`, `lib/pdf/regionalAlertReportPdf.ts`, `lib/alertSound.ts`, `hooks/` (contexto, `useRegionalAlerts`, `useAlertLive`), `sw.ts` (avisos de alerta y acuse), `App.tsx`, menú lateral, encabezado, Inicio, `moduleAccess.ts`, `types/roles.ts`, `lib/audit/humanize.ts`, `components/ui/Icon.tsx`, `styles.css`.
+- **Pruebas:** `tests/backend/db/` (`test_0124_regional_alerts.sql`, `fixture124.sql`, `concurrency.mjs`, `concurrency_setup.sql`, `run.mjs`, `test_0122_release_announcements.sql` con 19 módulos), `tests/backend/release/` (`alerts-check.mjs`, simuladores de Web Push y Supabase, `function-harness.mjs`), `tests/frontend/ui/` (`mock-supabase/mock80.mjs`, `alerts-flow.mjs`, personas y rutas del módulo).
+- **Documentación:** `docs/alertas-regionales.md`, esta sección, `README.md`, `docs/estructura.md`, `tests/README.md`, `tests/frontend/ui/README.md`.
+- `package.json` y `package-lock.json`: versión 1.21.0 y el comando `test:alerts`.
+
+### 78.11 Pruebas, por tipo de evidencia
+
+- **Base local PostgreSQL 16 (`npm run test:db`):** todas las migraciones desde cero, 219 comprobaciones del módulo (permisos por rol, estados, reglas de ficha, repeticiones, falta de respuesta, escalada, levantamiento, informes, permisos de 24 horas, auditoría, reaplicación), `security_audit.sql` y **51 comprobaciones de concurrencia** (dos personas confirmando, editando y levantando a la vez; el primero gana y el segundo ve el estado ya cambiado).
+- **Código sin servidor real (`npm run test:release`):** contrato del push y despachador contra un Web Push y un Supabase simulados (88 comprobaciones: reclamo sin duplicados, reintentos, acuse, no se registran claves) y coincidencia de la lista de módulos con la base (122).
+- **Servidor simulado en navegador (Chrome de escritorio y emulación de celular a 320, 360 y 1366 px, claro y oscuro):** `npm run test:ui` (todas las pantallas del módulo y las variantes de rol: sin desborde, accesibilidad axe, un `<h1>`, controles de 40 px) y `npm run test:alerts` (recorridos del aviso amarillo y rojo, consola, simulacro, rol sin acceso).
+- **Build, lint y auditoría:** `npm run build`, `npm run lint`, `npm run security:check`.
+- **NO verificado:** producción; un **teléfono físico** (sonido, vibración, pantalla bloqueada, "No molestar", aplicación cerrada: ver la lista de pendientes en `docs/alertas-regionales.md`, sección 11); el runtime real de Deno de la Edge Function (se probó su lógica en Node con simuladores); un iPhone; el envío real de push por los servicios de Google/Apple.
+
+### 78.12 Checklist manual de producción
+
+- [ ] Migraciones 0123 a 0129 corridas en orden, cada una como consulta propia, sin errores.
+- [ ] Las cuatro comprobaciones SQL de 78.4 dan lo esperado (rol, 11 tablas con RLS, 0 políticas de escritura, tarea `siger4-regional-alerts` activa).
+- [ ] `get_system_setting('project_url')` y `('cron_shared_secret')` no son nulos; `CRON_SHARED_SECRET` de la Edge Function es el mismo valor.
+- [ ] `dispatch-regional-alerts` desplegada con `--no-verify-jwt`; `curl` sin encabezado da 401 y con `x-cron-secret` da 200.
+- [ ] `admin-create-user` y `admin-update-user` redesplegadas; se puede asignar **Coordinador Regional** a un usuario de prueba.
+- [ ] `send-push-system` sigue funcionando (el recordatorio semanal o una notificación de prueba llega).
+- [ ] `version.json` muestra 1.21.0; el service worker nuevo está activo (cerrar y volver a abrir la PWA).
+- [ ] Una persona **sin** rol del módulo no ve "Alertas Regionales" en el menú y `/alertas-regionales` le dice que no es para su rol.
+- [ ] Simulacro de punta a punta con 2 cuarteles: emitir → llega push → pantalla completa → "Recibir y preparar recursos" → ficha → enviar → pasar a roja → salida → retorno → finalizar → informe PDF y CSV.
+- [ ] Aviso repetido cada 60 s hasta confirmar (probar con el segundo teléfono del mismo cuartel: al confirmar uno, el otro deja de recibir).
+- [ ] "Sin respuesta" a los 5 minutos: aparece la advertencia, los botones de llamada y WhatsApp, y el registro de contacto la resuelve.
+- [ ] Alerta roja directa: no se puede marcar la salida sin ficha.
+- [ ] El simulacro muestra "SIMULACRO — NO MOVILIZAR RECURSOS" en el aviso, la notificación, la consola y el informe.
+- [ ] Permiso temporal de 24 horas: un cuartel pide el informe, la Coordinación lo otorga (solo ver / solo descargar / ambos) y a las 24 horas deja de verlo.
+- [ ] *Auditoría* (solo Informática) muestra los movimientos y ninguna otra persona la ve.
+- [ ] Pruebas físicas en Android (lista de `docs/alertas-regionales.md`, sección 11): **todavía no realizadas**.
+- [ ] Decidir si se anuncia el módulo (78.8) y a quién.
+
+### 78.13 Si algo sale mal
+
+- **No llegan los avisos push:** revisar `cron.job` (tarea activa), `cron.job_run_details` (errores de la tarea), `get_system_setting(...)`, los secretos de la función y la tabla `regional_alert_push_attempts` (`status` y `error_message`: solo códigos HTTP y cantidades, nunca claves). Un 401 del gateway significa que se desplegó sin `--no-verify-jwt`.
+- **Detener los avisos de inmediato (sin borrar nada):** `select cron.unschedule('siger4-regional-alerts');` pausa las repeticiones y la falta de respuesta. Para reanudar, volver a correr la sección 3 de la migración 0129 (es idempotente). Las convocatorias en curso no se pierden.
+- **Volver atrás la aplicación:** revertir el merge. Las tablas y funciones nuevas quedan sin uso, sin efecto sobre los demás módulos. **No se borra el módulo de la base**: las convocatorias, los informes y la auditoría son registro y no se descartan.
+- **Quitar el rol a una persona:** desde *Usuarios y roles* (solo Informática). La autorización de un delegado se revoca en *Configuración*.
+- **Un cuartel quedó sin receptor:** la Coordinación puede agregar receptores a la convocatoria en curso (reciben el aviso en el acto) y llamar al cuartel desde la consola.

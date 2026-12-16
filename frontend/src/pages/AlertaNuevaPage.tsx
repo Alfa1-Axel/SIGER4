@@ -1,6 +1,6 @@
 import { AppShell } from '../components/layout/AppShell'
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { useNavigate, useSearchParams } from 'react-router-dom'
+import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import { AccessDenied } from '../components/ui/AccessDenied'
 import { FormSheet } from '../components/ui/FormSheet'
 import { LocationFields } from '../components/regionalAlerts/LocationFields'
@@ -210,7 +210,8 @@ function AlertaNuevaPageContent() {
       )}
       {drill && (
         <p className="ra-muted">
-          Un simulacro recorre el mismo circuito que una convocatoria real, queda registrado y se informa aparte.
+          Un simulacro recorre el mismo circuito que una convocatoria real, queda registrado y se informa aparte.{' '}
+          <Link to={`${ALERTS_PATH}/simulacro-rapido`}>Para probar rápido, usá el simulacro rápido.</Link>
         </p>
       )}
       {restored && (

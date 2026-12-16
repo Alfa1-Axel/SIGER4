@@ -9,11 +9,13 @@ interface LocationFieldsProps {
   disabled?: boolean
   // Motivo por el que el enlace no sirve (lo calcula quien arma el formulario con parseLocationLink).
   urlError?: string | null
+  // Sin el campo de referencia (el simulacro rápido toma la localidad de su escenario).
+  hideReference?: boolean
 }
 
 // Ubicación de una convocatoria: solo un enlace (Google Maps, Apple Maps, Waze u otro) y una referencia en texto libre. Nunca se
 // piden latitud ni longitud; si el enlace las trae se guardan por dentro (ver lib/locationLink.ts).
-export function LocationFields({ url, reference, onUrl, onReference, disabled = false, urlError = null }: LocationFieldsProps) {
+export function LocationFields({ url, reference, onUrl, onReference, disabled = false, urlError = null, hideReference = false }: LocationFieldsProps) {
   const id = useId()
   const parsed = parseLocationLink(url)
   const ok = parsed && parsed.ok ? parsed.value : null
@@ -41,6 +43,7 @@ export function LocationFields({ url, reference, onUrl, onReference, disabled = 
           {urlError ?? (ok ? `Enlace de ${ok.providerLabel} listo. Quien reciba el aviso lo abre con un toque.` : 'Opcional. Sirve el enlace de Google Maps, Apple Maps, Waze u otro mapa. No hace falta cargar coordenadas.')}
         </p>
       </div>
+      {!hideReference && (
       <div className="field">
         <label htmlFor={`${id}-ref`}>Referencia o indicaciones</label>
         <textarea
@@ -54,6 +57,7 @@ export function LocationFields({ url, reference, onUrl, onReference, disabled = 
         />
         <p className="field-help">Opcional. Texto libre para llegar o para ubicar el lugar.</p>
       </div>
+      )}
     </>
   )
 }

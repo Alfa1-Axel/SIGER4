@@ -12,11 +12,14 @@ interface StationSelectorProps {
   disabled?: boolean
   // Cuarteles que no se pueden elegir (ya están en la convocatoria).
   excluded?: Set<string>
+  // Simulacro rápido: el nivel lo define quien arma el simulacro para todos los cuarteles, así que no se elige uno por uno. Un cuartel
+  // sin receptores configurados se convoca entero (todos sus integrantes), que es lo que pide un simulacro.
+  fixedLevel?: AlertLevel
 }
 
 // Elegir los cuarteles de una convocatoria: uno por uno (o todos), cada uno en amarilla o en roja. Un cuartel sin receptores
 // configurados no se puede convocar salvo que se elijan receptores acá (o, en un simulacro, "todo el cuartel").
-export function StationSelector({ stations, value, onChange, drill, disabled = false, excluded }: StationSelectorProps) {
+export function StationSelector({ stations, value, onChange, drill, disabled = false, excluded, fixedLevel }: StationSelectorProps) {
   const [filter, setFilter] = useState('')
   const [picking, setPicking] = useState<StationOverview | null>(null)
 
@@ -28,6 +31,7 @@ export function StationSelector({ stations, value, onChange, drill, disabled = f
   function toggle(station: StationOverview) {
     const next = { ...value }
     if (next[station.id]) delete next[station.id]
+    else if (fixedLevel) next[station.id] = { level: fixedLevel, allMembers: drill && station.receivers.length === 0 ? true : undefined }
     else next[station.id] = { level: 'amarilla' }
     onChange(next)
   }
@@ -42,7 +46,10 @@ export function StationSelector({ stations, value, onChange, drill, disabled = f
       return
     }
     const next: StationChoices = { ...value }
-    for (const station of visible) next[station.id] = { ...(next[station.id] ?? {}), level }
+    for (const station of visible) {
+      const noReceivers = station.receivers.length === 0
+      next[station.id] = { ...(next[station.id] ?? {}), level, ...(fixedLevel && drill && noReceivers && next[station.id]?.allMembers === undefined ? { allMembers: true } : {}) }
+    }
     onChange(next)
   }
 
@@ -56,12 +63,20 @@ export function StationSelector({ stations, value, onChange, drill, disabled = f
           <input id="ra-st-filter" type="search" value={filter} onChange={(event) => setFilter(event.target.value)} autoComplete="off" disabled={disabled} />
         </div>
         <div className="ra-actions-row">
-          <button type="button" className="btn btn-outlined btn-sm" onClick={() => setAll('amarilla')} disabled={disabled}>
-            Todos en amarilla
-          </button>
-          <button type="button" className="btn btn-outlined btn-sm" onClick={() => setAll('roja')} disabled={disabled}>
-            Todos en roja
-          </button>
+          {fixedLevel ? (
+            <button type="button" className="btn btn-outlined btn-sm" onClick={() => setAll(fixedLevel)} disabled={disabled}>
+              Todos los cuarteles
+            </button>
+          ) : (
+            <>
+              <button type="button" className="btn btn-outlined btn-sm" onClick={() => setAll('amarilla')} disabled={disabled}>
+                Todos en amarilla
+              </button>
+              <button type="button" className="btn btn-outlined btn-sm" onClick={() => setAll('roja')} disabled={disabled}>
+                Todos en roja
+              </button>
+            </>
+          )}
           <button type="button" className="btn btn-ghost btn-sm" onClick={() => setAll(null)} disabled={disabled || chosen === 0}>
             Quitar todos
           </button>
@@ -90,6 +105,7 @@ export function StationSelector({ stations, value, onChange, drill, disabled = f
               </label>
               {choice && (
                 <div className="ra-selector-options">
+                  {!fixedLevel && (
                   <div className="ra-level-toggle" role="group" aria-label={`Nivel de ${station.name}`}>
                     <button type="button" className={`btn btn-sm ${choice.level === 'amarilla' ? 'btn-primary' : 'btn-outlined'}`} aria-pressed={choice.level === 'amarilla'} onClick={() => setLevel(station, 'amarilla')} disabled={disabled}>
                       Amarilla
@@ -98,6 +114,7 @@ export function StationSelector({ stations, value, onChange, drill, disabled = f
                       Roja directa
                     </button>
                   </div>
+                  )}
                   <button type="button" className="btn btn-ghost btn-sm" onClick={() => setPicking(station)} disabled={disabled}>
                     <Icon name="users" size={14} /> {custom > 0 ? `${custom} receptores elegidos` : 'Elegir receptores'}
                   </button>

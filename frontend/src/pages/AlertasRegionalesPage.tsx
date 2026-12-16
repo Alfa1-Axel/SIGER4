@@ -155,8 +155,13 @@ function AlertasRegionalesPageContent() {
             <Icon name="plus" size={16} /> Nueva convocatoria
           </Link>
           {canStartDrill && (
-            <Link to={`${ALERTS_PATH}/nueva?tipo=simulacro`} className="btn btn-outlined">
-              Iniciar simulacro
+            <Link to={`${ALERTS_PATH}/simulacro-rapido`} className="btn btn-outlined">
+              Iniciar simulacro rápido
+            </Link>
+          )}
+          {canStartDrill && (
+            <Link to={`${ALERTS_PATH}/nueva?tipo=simulacro`} className="btn btn-ghost">
+              Simulacro personalizado
             </Link>
           )}
           {access.is_authority && (

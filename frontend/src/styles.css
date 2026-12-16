@@ -5915,3 +5915,86 @@ p.ra-muted {
     min-height: 44px;
   }
 }
+
+/* ---- Simulacro rápido ---- */
+
+.ra-level-cards {
+  display: grid;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.ra-level-card {
+  position: relative;
+  display: grid;
+  gap: 2px;
+  padding: 12px 12px 12px 44px;
+  border: 2px solid var(--color-border-strong);
+  border-left-width: 8px;
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  cursor: pointer;
+}
+
+.ra-level-card.is-yellow {
+  border-left-color: var(--alert-yellow);
+}
+
+.ra-level-card.is-red {
+  border-left-color: var(--alert-red);
+}
+
+.ra-level-card.is-picked {
+  border-color: var(--color-primary);
+  border-left-color: inherit;
+  background: var(--color-primary-soft, var(--color-surface-subtle));
+}
+
+.ra-level-card.is-picked.is-yellow {
+  border-left-color: var(--alert-yellow);
+}
+
+.ra-level-card.is-picked.is-red {
+  border-left-color: var(--alert-red);
+}
+
+.ra-level-card input {
+  position: absolute;
+  top: 14px;
+  left: 14px;
+  width: 22px;
+  height: 22px;
+  margin: 0;
+}
+
+.ra-level-card span {
+  color: var(--color-text-secondary);
+  font-size: 13px;
+}
+
+.ra-drill-summary {
+  display: grid;
+  gap: 8px;
+  margin: 0 0 12px;
+}
+
+.ra-drill-summary > div {
+  padding: 10px 12px;
+  border: 1px solid var(--color-border);
+  border-left: 4px solid var(--color-info, var(--color-primary));
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+}
+
+.ra-drill-summary dt {
+  color: var(--color-text-secondary);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.ra-drill-summary dd {
+  margin: 2px 0 0;
+  overflow-wrap: anywhere;
+}

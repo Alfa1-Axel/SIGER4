@@ -62,6 +62,7 @@ type RoleKey =
   | 'secretario_escuela'
   | 'coordinador_departamento_escuela'
   | 'secretario_regional'
+  | 'coordinador_regional'
   | 'coordinador_departamento'
   | 'miembro_departamento'
   | 'presidente_cuartel'
@@ -82,6 +83,7 @@ const ALL_ROLES: RoleKey[] = [
   'secretario_escuela',
   'coordinador_departamento_escuela',
   'secretario_regional',
+  'coordinador_regional',
   'coordinador_departamento',
   'miembro_departamento',
   'presidente_cuartel',
@@ -235,6 +237,8 @@ Deno.serve(async (req: Request) => {
         'director_escuela',
         'instructor',
         'secretario_regional',
+        // Coordinador Regional (0123, Alertas Regionales): convoca y moviliza cuarteles.
+        'coordinador_regional',
         'coordinador_escuela',
         'secretario_escuela',
         // Roles de departamento (0105): dan acceso a los datos de sus

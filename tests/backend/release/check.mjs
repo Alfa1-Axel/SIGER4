@@ -1,13 +1,13 @@
 // Pruebas del aviso de "Nueva actualización" que NO necesitan base de datos ni red (`npm run test:release`):
 //   1. el contrato compartido (backend/supabase/functions/_shared/releaseAnnouncement.ts);
-//   2. que ese contrato y la migración 0122 digan lo mismo (módulos, rutas, texto);
+//   2. que ese contrato y las migraciones digan lo mismo (módulos y rutas: la última que los redefine, hoy 0129; texto: 0122);
 //   3. la Edge Function announce-release REAL, contra un Supabase falso y una producción falsa;
 //   4. el comando backend/scripts/announce-release.mjs REAL, de punta a punta (comando → producción falsa → función → base falsa).
 // La lógica de la base (versión única, permisos, una notificación por perfil, lecturas independientes) se prueba contra
 // PostgreSQL en tests/backend/db/test_0122_release_announcements.sql. Nada de acá toca producción.
 import { register } from 'node:module'
 import { spawnSync } from 'node:child_process'
-import { mkdtempSync, readFileSync, rmSync } from 'node:fs'
+import { mkdtempSync, readdirSync, readFileSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -20,6 +20,10 @@ const { loadFunction } = await import('./function-harness.mjs')
 const root = fileURLToPath(new URL('../../../', import.meta.url))
 const version = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8')).version
 const migration = readFileSync(join(root, 'backend/supabase/migrations/0122_release_announcements.sql'), 'utf8')
+// La lista de módulos y sus rutas viven en la ÚLTIMA migración que redefine release_modules() (hoy 0129): esa es la vigente.
+const migrationsDir = join(root, 'backend/supabase/migrations')
+const modulesFile = readdirSync(migrationsDir).filter((f) => /^\d{4}_.*\.sql$/.test(f)).sort().filter((f) => /function release_modules\(\)/.test(readFileSync(join(migrationsDir, f), 'utf8'))).pop()
+const modulesMigration = readFileSync(join(migrationsDir, modulesFile), 'utf8')
 
 const results = []
 const check = (name, ok, detail = '') => results.push(`${ok ? 'PASS' : 'FAIL'}  ${name}${!ok && detail ? ' — ' + detail : ''}`)
@@ -65,7 +69,7 @@ for (const [name, input] of [
   check(`se rechaza: ${name}`, !parse(input).ok)
 }
 check('el mensaje de rechazo por un módulo largo no repite el texto entero', (() => { const x = parse({ version: '1.18.0', modules: ['Documentos'.repeat(1000)] }); return !x.ok && x.message.length < 150 })())
-check('hay 18 módulos permitidos, sin repetidos, con "Mapa Regional" y ninguno con "Región"', shared.RELEASE_MODULES.length === 18 && new Set(shared.RELEASE_MODULES).size === 18 && shared.RELEASE_MODULES.includes('Mapa Regional') && !shared.RELEASE_MODULES.some((m) => /Región/.test(m)))
+check('hay 19 módulos permitidos, sin repetidos, con "Mapa Regional" y "Alertas Regionales" y ninguno con "Región"', shared.RELEASE_MODULES.length === 19 && new Set(shared.RELEASE_MODULES).size === 19 && shared.RELEASE_MODULES.includes('Mapa Regional') && shared.RELEASE_MODULES.includes('Alertas Regionales') && !shared.RELEASE_MODULES.some((m) => /Región/.test(m)))
 check('el texto con un módulo es el pedido', shared.releaseAnnouncementBody(['Documentos']) === 'Hay una nueva actualización en Documentos.')
 check('el texto con dos módulos usa "y"', shared.releaseAnnouncementBody(['Mapa Regional', 'Documentos']) === 'Hay nuevas actualizaciones en Mapa Regional y Documentos.')
 check('el texto con tres módulos es el del ejemplo', shared.releaseAnnouncementBody(['Usuarios y roles', 'Mapa Regional', 'Documentos']) === 'Hay nuevas actualizaciones en Usuarios y roles, Mapa Regional y Documentos.')
@@ -81,10 +85,10 @@ check('direcciones públicas: http solo en localhost', shared.normalizePublicUrl
 check('direcciones públicas: rechaza rutas, credenciales, esquemas raros y vacíos', [undefined, null, '', 'siger4.com', 'https://a.com/ruta', 'https://user@a.com', 'ftp://a.com', 'javascript:alert(1)', 'https://a.com?x=1'].every((u) => shared.normalizePublicUrl(u) === null))
 
 // ------------------------------------------------------------------ 2. El contrato y la migración dicen lo mismo
-const sqlModules = [...(migration.match(/select array\[([\s\S]*?)\]::text\[\]/)?.[1] ?? '').matchAll(/'([^']+)'/g)].map((m) => m[1])
-check('la lista de módulos de la migración 0122 es la misma que la del contrato (mismo orden)', sqlModules.join('|') === shared.RELEASE_MODULES.join('|'), `${sqlModules.length} en SQL`)
-const sqlRoutes = Object.fromEntries([...(migration.match(/select case p_module([\s\S]*?)end;/)?.[1] ?? '').matchAll(/when '([^']+)' then '([^']+)'/g)].map((m) => [m[1], m[2]]))
-check('todas las rutas de la migración son de módulos permitidos y empiezan con /', Object.entries(sqlRoutes).every(([module, route]) => shared.RELEASE_MODULES.includes(module) && /^\/[a-z/]+$/.test(route)) && Object.keys(sqlRoutes).length >= 10, JSON.stringify(sqlRoutes))
+const sqlModules = [...(modulesMigration.match(/select array\[([\s\S]*?)\]::text\[\]/)?.[1] ?? '').matchAll(/'([^']+)'/g)].map((m) => m[1])
+check(`la lista de módulos de la migración vigente (${modulesFile.slice(0, 4)}) es la misma que la del contrato (mismo orden)`, sqlModules.join('|') === shared.RELEASE_MODULES.join('|'), `${sqlModules.length} en SQL`)
+const sqlRoutes = Object.fromEntries([...(modulesMigration.match(/select case p_module([\s\S]*?)end;/)?.[1] ?? '').matchAll(/when '([^']+)' then '([^']+)'/g)].map((m) => [m[1], m[2]]))
+check('todas las rutas de la migración son de módulos permitidos y empiezan con /', Object.entries(sqlRoutes).every(([module, route]) => shared.RELEASE_MODULES.includes(module) && /^\/[a-z/-]+$/.test(route)) && Object.keys(sqlRoutes).length >= 10 && sqlRoutes['Alertas Regionales'] === '/alertas-regionales', JSON.stringify(sqlRoutes))
 check('la migración usa el mismo título y el mismo texto de uno y varios módulos', migration.includes(`'${shared.ANNOUNCEMENT_TITLE}'`) && migration.includes("'Hay una nueva actualización en '") && migration.includes("'Hay nuevas actualizaciones en '") && migration.includes("' y '"))
 check('la migración usa el mismo formato de versión y de commit', migration.includes('^[0-9]{1,3}\\.[0-9]{1,3}\\.[0-9]{1,4}$') && migration.includes('^[0-9a-f]{7,40}$') && String(shared.VERSION_PATTERN) === '/^[0-9]{1,3}\\.[0-9]{1,3}\\.[0-9]{1,4}$/' && String(shared.COMMIT_PATTERN) === '/^[0-9a-f]{7,40}$/')
 check('el máximo de módulos coincide (6)', shared.MAX_RELEASE_MODULES === 6 && /cardinality\(v_modules\) between 1 and 6|between 1 and 6/.test(migration))

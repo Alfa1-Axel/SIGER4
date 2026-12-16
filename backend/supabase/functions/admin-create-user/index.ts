@@ -18,8 +18,8 @@
 // Matriz de permisos (autorización real, no solo de UI):
 //   - informatica_r4 / integrante_informatica: cualquier rol, cualquier
 //     región/cuartel.
-//   - director_escuela: cualquier rol EXCEPTO informatica_r4/integrante_informatica
-//     y los roles de Avales regionales (coordinador_escuela, secretario_escuela,
+//   - director_escuela: cualquier rol EXCEPTO informatica_r4/integrante_informatica,
+//     coordinador_regional (Alertas Regionales, v1.21.0) y los roles de Avales regionales (coordinador_escuela, secretario_escuela,
 //     coordinador_departamento_escuela), que asigna solo Informática.
 //     Cualquier región/cuartel.
 //   - jefe_cuerpo_activo: solo puede crear usuarios para SU PROPIO cuartel
@@ -86,6 +86,7 @@ type RoleKey =
   | 'secretario_escuela'
   | 'coordinador_departamento_escuela'
   | 'secretario_regional'
+  | 'coordinador_regional'
   | 'coordinador_departamento'
   | 'miembro_departamento'
   | 'presidente_cuartel'
@@ -106,6 +107,7 @@ const ALL_ROLES: RoleKey[] = [
   'secretario_escuela',
   'coordinador_departamento_escuela',
   'secretario_regional',
+  'coordinador_regional',
   'coordinador_departamento',
   'miembro_departamento',
   'presidente_cuartel',
@@ -122,6 +124,9 @@ const INFORMATICA_ROLES: RoleKey[] = ['informatica_r4', 'integrante_informatica'
 // Informática los asigna: director_escuela no figura en la matriz de
 // permisos de Avales, así que tampoco puede repartir ese acceso.
 const SCHOOL_AVALES_ROLES: RoleKey[] = ['coordinador_escuela', 'secretario_escuela', 'coordinador_departamento_escuela']
+
+// Coordinador Regional (0123, Alertas Regionales): convoca y moviliza cuarteles, así que solo Informática asigna este rol.
+const REGIONAL_ALERT_ROLES: RoleKey[] = ['coordinador_regional']
 
 // Roles de departamento (0105/0106): van con sus departamentos, que asigna
 // solo Informática (departments y department_members).
@@ -316,6 +321,9 @@ Deno.serve(async (req: Request) => {
     if (!useDelegatedPath && !isInformatica) {
       if (requestedRoles.some((r) => INFORMATICA_ROLES.includes(r))) {
         return jsonResponse({ error: 'No tenés permiso para asignar roles de Informática.' }, 403)
+      }
+      if (requestedRoles.some((r) => REGIONAL_ALERT_ROLES.includes(r))) {
+        return jsonResponse({ error: 'El rol Coordinador Regional (Alertas Regionales) lo asigna solo Informática.' }, 403)
       }
       if (requestedRoles.some((r) => SCHOOL_AVALES_ROLES.includes(r))) {
         return jsonResponse({ error: 'Los roles de Avales regionales (Coordinador/Secretario de Escuela, Coordinador de departamento interno) los asigna solo Informática.' }, 403)

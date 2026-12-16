@@ -3,7 +3,7 @@
 // probarlas en Node (tests/release/) y usarlas igual en Deno.
 //
 // La lista de módulos y el texto del aviso también están en la base (0122_release_announcements.sql: release_modules() y
-// release_announcement_body()). Si se cambia uno, se cambia el otro: las pruebas de tests/db y tests/release lo comparan.
+// release_announcement_body(); desde 0129 la lista y las rutas vigentes están en esa migración). Si se cambia uno, se cambia el otro: las pruebas de tests/db y tests/release lo comparan.
 
 export const ANNOUNCEMENT_TITLE = 'Nueva actualización'
 
@@ -28,6 +28,7 @@ export const RELEASE_MODULES = [
   'Notificaciones',
   'Mi perfil',
   'Seguridad',
+  'Alertas Regionales',
 ] as const
 
 export const MAX_RELEASE_MODULES = 6

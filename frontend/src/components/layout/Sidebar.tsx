@@ -4,6 +4,7 @@ import { NAV_ITEMS, NAV_SECTIONS, isNavItemVisible, navItemLabel } from './navig
 import type { NavContext } from './navigation'
 import { Icon } from '../ui/Icon'
 import { useAuth } from '../../hooks/useAuth'
+import { useRegionalAlerts } from '../../hooks/useRegionalAlerts'
 import { useDialogFocus } from '../../hooks/useDialogFocus'
 
 function UserAvatar({ avatarUrl }: { avatarUrl: string | null | undefined }) {
@@ -30,7 +31,8 @@ interface SidebarProps {
 export function Sidebar({ open, onClose, modal = false }: SidebarProps) {
   const { profile, signOut, isAdmin, isSuperAdmin, isDepartmentOnly, hasRole, coordinatedDepartmentIds, memberDepartmentIds } = useAuth()
   const departmentCount = new Set([...coordinatedDepartmentIds, ...memberDepartmentIds]).size
-  const navContext: NavContext = { isAdmin, isSuperAdmin, hasRole, hasDepartments: departmentCount > 0, departmentCount, departmentOnly: isDepartmentOnly }
+  const { access: alertsAccess } = useRegionalAlerts()
+  const navContext: NavContext = { isAdmin, isSuperAdmin, hasRole, hasDepartments: departmentCount > 0, departmentCount, departmentOnly: isDepartmentOnly, alertsAccess: alertsAccess.has_access }
   const visibleItems = NAV_ITEMS.filter((item) => isNavItemVisible(item, navContext))
   const navRef = useRef<HTMLElement>(null)
   const asideRef = useRef<HTMLElement>(null)

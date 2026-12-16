@@ -12,6 +12,8 @@ export interface NavContext {
   departmentCount: number
   // Modo departamento: solo tiene roles de departamento (lib/moduleAccess.ts).
   departmentOnly: boolean
+  // La base reconoce a la persona en Alertas Regionales (Coordinación, delegado, Informática o receptor con una alerta activa).
+  alertsAccess: boolean
 }
 
 export type NavSection = 'Gestión' | 'Administración' | 'Cuenta'
@@ -38,6 +40,8 @@ export const NAV_ITEMS: NavItem[] = [
   { to: '/cuarteles', label: 'Cuarteles', icon: 'building', section: 'Gestión', module: 'cuarteles' },
   { to: '/mapa', label: 'Mapa Regional', icon: 'mapPin', section: 'Gestión', module: 'mapa' },
   { to: '/calendario', label: 'Calendario', icon: 'calendar', section: 'Gestión', module: 'calendario' },
+  // Visible solo para quien la base le da acceso (regional_alert_my_access); la ruta y la base vuelven a comprobarlo.
+  { to: '/alertas-regionales', label: 'Alertas Regionales', icon: 'alertTriangle', section: 'Gestión', module: 'alertas', visible: (ctx) => ctx.alertsAccess },
   { to: '/escuela', label: 'Escuela', icon: 'school', section: 'Gestión', module: 'escuela' },
   { to: '/documentos', label: 'Documentos', icon: 'file', section: 'Gestión', module: 'documentos' },
   {

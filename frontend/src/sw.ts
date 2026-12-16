@@ -132,6 +132,67 @@ interface SigerPushPayload {
   tag?: string
   notification_id?: string
   type?: string
+  // Solo los avisos de Alertas Regionales (type 'alerta_regional', armados por dispatch-regional-alerts). Todo es opcional: un
+  // aviso que no los trae se muestra como cualquier otro.
+  alert_kind?: string
+  alert_id?: string
+  alert_station_id?: string | null
+  renotify?: boolean
+  require_interaction?: boolean
+  silent?: boolean
+  vibrate?: number[]
+  close_after_ms?: number | null
+  ack_token?: string
+  ack_url?: string | null
+}
+
+// Tipos de NotificationOptions que la definición de TypeScript no trae pero los navegadores sí aceptan.
+type ExtendedNotificationOptions = NonNullable<Parameters<ServiceWorkerRegistration['showNotification']>[1]> & { renotify?: boolean; vibrate?: number[] }
+
+const REGIONAL_ALERT_TYPE = 'alerta_regional'
+const ALERT_ACK_TIMEOUT_MS = 8000
+
+// Avisa al servidor que ESTE aparato recibió y mostró el aviso (con el token de un solo uso que viene en el propio aviso). Es lo
+// que distingue 'enviado al servicio de notificaciones' de 'procesado por el aparato'; no es la confirmación de la persona.
+// Best-effort: si no hay red o falla, el aviso ya se mostró y no se reintenta desde acá.
+async function acknowledgeAlertPush(payload: SigerPushPayload): Promise<void> {
+  if (typeof payload.ack_url !== 'string' || typeof payload.ack_token !== 'string' || !payload.ack_url.startsWith('https://')) return
+  try {
+    const controller = new AbortController()
+    const timer = setTimeout(() => controller.abort(), ALERT_ACK_TIMEOUT_MS)
+    await fetch(payload.ack_url, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ action: 'ack', token: payload.ack_token }),
+      signal: controller.signal,
+      keepalive: true,
+    })
+    clearTimeout(timer)
+  } catch {
+    // sin red o sin respuesta: el aviso ya está en pantalla
+  }
+}
+
+// Le dice a las ventanas abiertas que llegó un aviso, para que consulten de inmediato en vez de esperar a la próxima consulta.
+async function notifyOpenWindows(payload: SigerPushPayload): Promise<void> {
+  try {
+    const windows = await self.clients.matchAll({ type: 'window', includeUncontrolled: true })
+    for (const client of windows) client.postMessage({ type: 'regional-alert-push', alert_id: payload.alert_id ?? null, alert_kind: payload.alert_kind ?? null })
+  } catch {
+    // ignorar
+  }
+}
+
+// Las confirmaciones ('ya fue recibida por alguien') se cierran solas poco después: son informativas, no hay nada que atender.
+async function closeLater(tag: string | undefined, afterMs: number): Promise<void> {
+  if (!tag) return
+  await new Promise((resolve) => setTimeout(resolve, Math.min(Math.max(afterMs, 0), 10000)))
+  try {
+    const open = await self.registration.getNotifications({ tag })
+    for (const notification of open) notification.close()
+  } catch {
+    // ignorar
+  }
 }
 
 // Diagnostico local del service worker (IndexedDB) -- pedido explicito:
@@ -224,6 +285,21 @@ self.addEventListener('push', (event) => {
   const title = rawTitle || 'SIGER4'
   const body = rawBody || 'Tenés una notificación nueva.'
   const { url, tag, notification_id: notificationId, type } = payload
+  const isRegionalAlert = type === REGIONAL_ALERT_TYPE
+
+  // Un aviso de Alertas Regionales pide atención: no se cierra solo, vuelve a sonar cuando reemplaza a otro del mismo cuartel
+  // (renotify, que exige un tag) y vibra con su propio patrón. Un aviso silencioso (la confirmación) no puede llevar vibración:
+  // el navegador rechaza la combinación y no muestra nada, por eso se arma una u otra, nunca las dos.
+  const alertOptions: ExtendedNotificationOptions = {}
+  if (isRegionalAlert) {
+    alertOptions.requireInteraction = payload.require_interaction === true
+    if (payload.silent === true) {
+      alertOptions.silent = true
+    } else if (Array.isArray(payload.vibrate) && payload.vibrate.every((n) => typeof n === 'number')) {
+      alertOptions.vibrate = payload.vibrate.slice(0, 20)
+    }
+    if (payload.renotify === true && typeof tag === 'string' && tag) alertOptions.renotify = true
+  }
 
   event.waitUntil(
     (async () => {
@@ -249,7 +325,8 @@ self.addEventListener('push', (event) => {
           badge: '/icons/push-badge-192.png',
           tag: tag,
           data: { url: url ?? '/notificaciones' },
-        })
+          ...alertOptions,
+        } as ExtendedNotificationOptions)
         showSucceeded = true
       } catch (err) {
         showError = err instanceof Error ? err.message : String(err)
@@ -267,6 +344,16 @@ self.addEventListener('push', (event) => {
         show_notification_succeeded: showSucceeded,
         show_notification_error: showError,
       })
+
+      // Alertas Regionales: con el aviso ya en pantalla se avisa al servidor (procesado por el aparato), se despierta a las
+      // ventanas abiertas y, si es una confirmación informativa, se cierra sola. Nada de esto puede impedir ni demorar el aviso.
+      if (isRegionalAlert && showSucceeded) {
+        await Promise.allSettled([
+          acknowledgeAlertPush(payload),
+          notifyOpenWindows(payload),
+          typeof payload.close_after_ms === 'number' && payload.close_after_ms > 0 ? closeLater(tag, payload.close_after_ms) : Promise.resolve(),
+        ])
+      }
 
       // Re-lanza el error DESPUES de haber registrado el diagnostico local:
       // el diagnostico nunca debe perderse por esto (por eso va antes), pero

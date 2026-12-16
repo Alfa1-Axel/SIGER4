@@ -2,6 +2,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { Icon } from '../ui/Icon'
 import { GlobalSearch } from '../GlobalSearch'
+import { AlertIndicator } from '../regionalAlerts/AlertIndicator'
 import { useAuth } from '../../hooks/useAuth'
 import { useTheme } from '../../hooks/useTheme'
 import { NOTIFICATIONS_CHANGED_EVENT, fetchUnreadNotificationCount } from '../../lib/api/notifications'
@@ -93,6 +94,7 @@ export function AppHeader({ title, onOpenMenu }: AppHeaderProps) {
         </span>
       </div>
       <div className="app-header-actions">
+        <AlertIndicator />
         <GlobalSearch />
         <button
           type="button"

@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom'
 import { AppShell } from '../components/layout/AppShell'
 import { Icon } from '../components/ui/Icon'
 import { PendientesResumen } from '../components/PendientesResumen'
+import { ActiveAlertsPanel } from '../components/regionalAlerts/ActiveAlertsPanel'
 import { DepartmentDashboard } from '../components/DepartmentDashboard'
 import { DepartmentHome } from '../components/DepartmentHome'
 import { HomeAgenda } from '../components/HomeAgenda'
@@ -74,6 +75,8 @@ function GeneralHome() {
 
   return (
     <AppShell title="Inicio">
+      {/* Una alerta activa va antes que todo lo demás. */}
+      <ActiveAlertsPanel />
       <div className="page-header">
         <div>
           <h1 className="page-title">

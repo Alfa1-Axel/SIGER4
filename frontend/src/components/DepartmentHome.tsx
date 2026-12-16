@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { AppShell } from './layout/AppShell'
+import { ActiveAlertsPanel } from './regionalAlerts/ActiveAlertsPanel'
 import { Icon } from './ui/Icon'
 import { DepartmentDashboard } from './DepartmentDashboard'
 import { PendientesResumen } from './PendientesResumen'
@@ -46,6 +47,8 @@ export function DepartmentHome() {
 
   return (
     <AppShell title="Inicio">
+      {/* Un Miembro de Departamento que también es receptor de un cuartel ve su alerta antes que todo lo demás. */}
+      <ActiveAlertsPanel />
       <div className="page-header">
         <div>
           <h1 className="page-title">

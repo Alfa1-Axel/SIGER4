@@ -21,6 +21,7 @@ export type RoleKey =
   | 'secretario_escuela'
   | 'coordinador_departamento_escuela'
   | 'secretario_regional'
+  | 'coordinador_regional'
   | 'coordinador_departamento'
   | 'miembro_departamento'
   | 'presidente_cuartel'
@@ -157,6 +158,16 @@ export const ROLE_DEFINITIONS: RoleDefinition[] = [
     scope: 'regional',
     scopeLabel: 'Su Regional',
     selfSummary: 'Gestionás la información de los cuarteles de tu Regional (datos, efectivos, personal, móviles, asistencia, intervenciones e historial), sus documentos y el calendario regional. Ves todos los departamentos, podés avisarles, aprobás préstamos de Inventario y generás reportes regionales. Cargás tu aval regional.',
+    assignable: true,
+  },
+  {
+    key: 'coordinador_regional',
+    label: 'Coordinador Regional',
+    description: 'Convoca y coordina la movilización de cuarteles de la Regional (Alertas Regionales). Lo asigna solo Informática.',
+    category: 'region',
+    scope: 'regional',
+    scopeLabel: 'Su Regional (Alertas Regionales)',
+    selfSummary: 'En Alertas Regionales creás y administrás convocatorias (alerta amarilla y roja), elegís los cuarteles y quiénes reciben el aviso en cada uno, autorizás delegados, seguís las respuestas en tiempo real, registrás los contactos cuando un cuartel no responde, levantás y finalizás convocatorias, hacés simulacros y consultás los informes. No cambia tus permisos en el resto de los módulos.',
     assignable: true,
   },
   {
@@ -338,7 +349,7 @@ export type DivisionNeed = 'none' | 'station' | 'region' | 'department'
 export const DEPARTMENT_ROLES: RoleKey[] = ['coordinador_departamento', 'miembro_departamento']
 
 export const STATION_DIVISION_ROLES: RoleKey[] = ['presidente_cuartel', 'jefe_cuerpo_activo', 'usuario_carga_cuartel', 'secretario_comision', 'invitado']
-export const REGION_DIVISION_ROLES: RoleKey[] = ['secretario_regional', 'director_escuela', 'instructor']
+export const REGION_DIVISION_ROLES: RoleKey[] = ['secretario_regional', 'coordinador_regional', 'director_escuela', 'instructor']
 
 export function roleDivisionNeed(role: RoleKey | string): DivisionNeed {
   if ((STATION_DIVISION_ROLES as string[]).includes(role)) return 'station'
@@ -349,5 +360,6 @@ export function roleDivisionNeed(role: RoleKey | string): DivisionNeed {
 
 // Roles que solo Informática puede asignar al crear un usuario (espejo de
 // admin-create-user): los de Informática, los que dan acceso a Avales
-// regionales y los de departamento (sus departamentos los asigna Informática).
-export const INFORMATICA_ONLY_ASSIGNABLE_ROLES: RoleKey[] = [...ADMIN_ROLES, ...SCHOOL_AVALES_ROLES, ...DEPARTMENT_ROLES]
+// regionales, los de departamento (sus departamentos los asigna Informática) y el
+// Coordinador Regional de Alertas Regionales.
+export const INFORMATICA_ONLY_ASSIGNABLE_ROLES: RoleKey[] = [...ADMIN_ROLES, ...SCHOOL_AVALES_ROLES, ...DEPARTMENT_ROLES, 'coordinador_regional']

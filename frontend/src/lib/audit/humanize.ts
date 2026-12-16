@@ -1,4 +1,5 @@
 import { roleLabel } from '../../types/roles'
+import { eventLabel } from '../regionalAlerts'
 
 export const TABLE_LABELS: Record<string, string> = {
   stations: 'Cuarteles',
@@ -33,6 +34,8 @@ export const TABLE_LABELS: Record<string, string> = {
   map_point_sheet_proposals: 'Propuestas de cambio de fichas del mapa',
   map_point_files: 'Archivos de fichas del mapa',
   map_point_verifications: 'Verificaciones de puntos de abastecimiento',
+  regional_alerts: 'Alertas Regionales',
+  regional_alert_config: 'Alertas Regionales (receptores y delegados)',
 }
 
 export function translateTable(tableName: string): string {
@@ -52,8 +55,14 @@ export const ACTION_LABELS: Record<string, string> = {
   solicitud_reporte: 'Solicitud de reporte',
 }
 
+// Las acciones de Alertas Regionales se guardan como regional_alert_<movimiento> (convocatoria_creada, ficha_enviada…): se
+// muestran con el mismo nombre que en la historia de la convocatoria.
+const REGIONAL_ALERT_ACTION_PREFIX = 'regional_alert_'
+
 export function translateAction(action: string): string {
-  return ACTION_LABELS[action] ?? action
+  if (ACTION_LABELS[action]) return ACTION_LABELS[action]
+  if (action.startsWith(REGIONAL_ALERT_ACTION_PREFIX)) return eventLabel(action.slice(REGIONAL_ALERT_ACTION_PREFIX.length))
+  return action
 }
 
 // Etiquetas de campo, compartidas entre todas las tablas auditadas: son los

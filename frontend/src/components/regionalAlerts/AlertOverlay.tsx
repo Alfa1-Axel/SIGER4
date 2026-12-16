@@ -1,0 +1,230 @@
+import { useEffect, useMemo, useRef, useState } from 'react'
+import { createPortal } from 'react-dom'
+import { useLocation, useNavigate } from 'react-router-dom'
+import { Icon } from '../ui/Icon'
+import { AlertFacts } from './AlertFacts'
+import { useDialogFocus } from '../../hooks/useDialogFocus'
+import { useRegionalAlerts } from '../../hooks/useRegionalAlerts'
+import { useAuth } from '../../hooks/useAuth'
+import { acknowledgeAlert, markAlertSeen } from '../../lib/api/regionalAlerts'
+import type { ActiveAlertItem } from '../../lib/api/regionalAlerts'
+import { describeSupabaseError } from '../../lib/api/errors'
+import { DRILL_BANNER, alertPath, formatElapsed, levelLabel, stationStateLabel } from '../../lib/regionalAlerts'
+import { isAlertAudioReady, playDoneTone, startAlertSound, stopAlertSound, unlockAlertAudio } from '../../lib/alertSound'
+
+// Aviso dentro de la aplicación. Se muestra por encima de todo mientras haya una alerta que la persona todavía no confirmó
+// (o una unidad en movimiento cuya convocatoria se levantó y falta confirmar el retorno).
+//   - Roja: pantalla completa, sin "más tarde": se confirma, o se abre la convocatoria (donde está la misma confirmación).
+//   - Amarilla: cuadro grande; se puede dejar para un minuto después, pero el indicador del encabezado y el bloque del Inicio
+//     siguen a la vista y los avisos push se siguen repitiendo cada 60 segundos hasta confirmar.
+// Que esto aparezca NO reemplaza a los avisos push: la aplicación puede estar cerrada, y para eso están ellos.
+
+const SNOOZE_MS = 60_000
+
+function priority(item: ActiveAlertItem): number {
+  if (item.needs_confirmation && item.level === 'roja') return 0
+  if (item.needs_return) return 1
+  if (item.needs_confirmation) return 2
+  return 3
+}
+
+export function AlertOverlay() {
+  const { profile } = useAuth()
+  const { attention, refresh } = useRegionalAlerts()
+  const location = useLocation()
+  const navigate = useNavigate()
+  const [snoozed, setSnoozed] = useState<Record<string, number>>({})
+  const [now, setNow] = useState(() => Date.now())
+  const [audioReady, setAudioReady] = useState(() => isAlertAudioReady())
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState<string | null>(null)
+  const seen = useRef<Set<string>>(new Set())
+  const dialogRef = useRef<HTMLDivElement>(null)
+  const actionRef = useRef<HTMLButtonElement>(null)
+
+  // La primera vez que la persona toca o teclea en la sesión, el navegador habilita el sonido.
+  useEffect(() => {
+    if (!profile) return
+    const unlock = () => {
+      unlockAlertAudio()
+      setAudioReady(isAlertAudioReady())
+    }
+    window.addEventListener('pointerdown', unlock, { passive: true })
+    window.addEventListener('keydown', unlock)
+    return () => {
+      window.removeEventListener('pointerdown', unlock)
+      window.removeEventListener('keydown', unlock)
+    }
+  }, [profile])
+
+  const current = useMemo(() => {
+    const sorted = [...attention].sort((a, b) => priority(a) - priority(b) || a.level_since.localeCompare(b.level_since))
+    return (
+      sorted.find((item) => {
+        // En la propia pantalla de esa convocatoria no se superpone nada: ahí está la confirmación.
+        if (location.pathname.startsWith(`/alertas-regionales/${item.alert_id}`)) return false
+        const until = snoozed[item.alert_station_id]
+        // Una roja sin confirmar no se pospone nunca.
+        if (until && until > now && !(item.level === 'roja' && item.needs_confirmation)) return false
+        return true
+      }) ?? null
+    )
+  }, [attention, location.pathname, snoozed, now])
+
+  const visible = current !== null
+  useDialogFocus(dialogRef, () => undefined, actionRef, visible)
+
+  // Reloj de la pantalla (tiempo transcurrido, fin de las pospuestas) mientras haya algo a la vista o pospuesto.
+  useEffect(() => {
+    if (attention.length === 0) return
+    const handle = window.setInterval(() => setNow(Date.now()), 1000)
+    return () => window.clearInterval(handle)
+  }, [attention.length])
+
+  // Sonido: solo mientras el aviso está a la vista. Cada nivel suena distinto; el retorno suena suave (como una amarilla).
+  const soundKind = current ? (current.needs_confirmation ? current.level : 'amarilla') : null
+  useEffect(() => {
+    if (!soundKind) {
+      stopAlertSound()
+      return
+    }
+    startAlertSound(soundKind)
+    return () => stopAlertSound()
+  }, [soundKind, current?.alert_station_id, audioReady])
+
+  // Se avisa a la base que el aviso llegó a la pantalla de la persona (no es confirmar: es "lo vio abierto").
+  useEffect(() => {
+    if (!current || !current.needs_confirmation) return
+    if (seen.current.has(current.alert_station_id)) return
+    seen.current.add(current.alert_station_id)
+    void markAlertSeen(current.alert_station_id).catch(() => undefined)
+  }, [current])
+
+  useEffect(() => {
+    setError(null)
+  }, [current?.alert_station_id])
+
+  if (!current) return null
+  const item = current
+  const red = item.level === 'roja'
+  const returning = item.needs_return && !item.needs_confirmation
+  const drill = item.kind === 'simulacro'
+  const title = returning ? 'Convocatoria levantada' : red ? 'ALERTA ROJA' : 'ALERTA AMARILLA'
+  const subtitle = returning
+    ? 'Convocatoria levantada. Confirme retorno a su jurisdicción.'
+    : red
+      ? item.direct_red
+        ? 'Movilización: confirmá la recepción y registrá los recursos con que salís.'
+        : 'Movilización: confirmá la recepción y salí con la unidad.'
+      : 'Preparación: confirmá la recepción y registrá tus recursos.'
+
+  async function confirm() {
+    setBusy(true)
+    setError(null)
+    try {
+      unlockAlertAudio()
+      await acknowledgeAlert(item.alert_station_id)
+      playDoneTone()
+      stopAlertSound()
+      await refresh()
+      navigate(alertPath(item.alert_id, item.alert_station_id))
+    } catch (err) {
+      setError(describeSupabaseError(err, 'No pudimos confirmar la recepción. Intentá de nuevo.'))
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  function open() {
+    stopAlertSound()
+    navigate(alertPath(item.alert_id, item.alert_station_id))
+  }
+
+  function later() {
+    setSnoozed((prev) => ({ ...prev, [item.alert_station_id]: Date.now() + SNOOZE_MS }))
+  }
+
+  const confirmLabel = red ? 'Confirmar recepción de la alerta roja' : 'Recibir y preparar recursos'
+
+  return createPortal(
+    <div
+      ref={dialogRef}
+      role="alertdialog"
+      aria-modal="true"
+      aria-labelledby="ra-overlay-title"
+      aria-describedby="ra-overlay-sub"
+      className={`ra-overlay ${red && !returning ? 'ra-overlay-red' : returning ? 'ra-overlay-return' : 'ra-overlay-yellow'}`}
+    >
+      <div className="ra-overlay-card">
+        {drill && (
+          <div className="ra-drill-banner" role="note">
+            {DRILL_BANNER}
+          </div>
+        )}
+        <div className="ra-overlay-head">
+          <span className="ra-overlay-icon" aria-hidden="true">
+            <Icon name="alertTriangle" size={34} />
+          </span>
+          <div>
+            <p className="ra-overlay-code">
+              {item.code} · {drill ? 'Simulacro' : 'Convocatoria real'}
+            </p>
+            <h2 id="ra-overlay-title" className="ra-overlay-title">
+              {title}
+            </h2>
+          </div>
+        </div>
+        <p id="ra-overlay-sub" className="ra-overlay-sub">
+          {subtitle}
+        </p>
+        <p className="ra-overlay-meta">
+          <strong>{item.station_name}</strong> · {stationStateLabel(item.state, item.level)} · {levelLabel(item.level)} desde hace {formatElapsed(item.level_since, now)}
+        </p>
+        <AlertFacts
+          description={item.description}
+          collaboration={item.collaboration_needed}
+          requestingStation={item.requesting_station_name}
+          referencePoint={item.reference_point}
+          locationUrl={item.location_url}
+          latitude={item.latitude}
+          longitude={item.longitude}
+          instructions={item.general_instructions}
+          redInstructions={red ? item.red_instructions : null}
+        />
+        {!audioReady && (
+          <p className="ra-overlay-audio" role="status">
+            <Icon name="volume" size={16} /> El sonido se activa cuando tocás la pantalla.
+          </p>
+        )}
+        {error && (
+          <p className="field-error" role="alert">
+            {error}
+          </p>
+        )}
+        <div className="ra-overlay-actions">
+          {returning ? (
+            <button ref={actionRef} type="button" className="btn btn-primary btn-lg ra-big" onClick={open}>
+              Abrir y confirmar el retorno
+            </button>
+          ) : (
+            <>
+              <button ref={actionRef} type="button" className="btn btn-primary btn-lg ra-big" onClick={confirm} disabled={busy}>
+                {busy ? 'Confirmando…' : confirmLabel}
+              </button>
+              <button type="button" className="btn btn-outlined ra-big" onClick={open} disabled={busy}>
+                Abrir la convocatoria
+              </button>
+              {!red && (
+                <button type="button" className="btn btn-ghost" onClick={later} disabled={busy}>
+                  Recordármelo en 1 minuto
+                </button>
+              )}
+            </>
+          )}
+        </div>
+        <p className="ra-overlay-foot">La confirmación queda registrada con tu nombre, la hora del servidor y el cuartel.</p>
+      </div>
+    </div>,
+    document.body,
+  )
+}

@@ -43,6 +43,9 @@ export type AppModule =
   | 'auditoria'
   | 'notificaciones'
   | 'ajustes'
+  // Alertas Regionales (0123 a 0129). No depende del rol de departamento: lo abre quien la base reconoce como Coordinación,
+  // delegado, Informática o receptor de un cuartel convocado (regional_alert_my_access).
+  | 'alertas'
 
 export function isDepartmentOnly(roles: readonly RoleKey[]): boolean {
   return roles.length > 0 && roles.every((r) => DEPARTMENT_ROLES.includes(r))
@@ -60,6 +63,8 @@ const DEPARTMENT_ONLY_MODULES: ReadonlySet<AppModule> = new Set<AppModule>([
   'avales',
   'notificaciones',
   'ajustes',
+  // Un Miembro de Departamento también puede ser receptor de su cuartel: la pantalla decide con el acceso real (RLS).
+  'alertas',
 ])
 
 export function canUseModule(module: AppModule, departmentOnly: boolean): boolean {
@@ -92,6 +97,7 @@ const PATH_MODULES: [string, AppModule][] = [
   ['/auditoria', 'auditoria'],
   ['/notificaciones', 'notificaciones'],
   ['/ajustes', 'ajustes'],
+  ['/alertas-regionales', 'alertas'],
 ]
 
 // Gestión dentro de un cuartel: /cuarteles/nuevo, /cuarteles/:id/editar y los formularios de móviles,

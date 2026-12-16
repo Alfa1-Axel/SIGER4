@@ -1,6 +1,8 @@
 import { Navigate, Route, Routes, useLocation } from 'react-router-dom'
 import { Suspense, lazy, type ReactNode } from 'react'
 import { AuthProvider } from './hooks/useAuth'
+import { RegionalAlertsProvider } from './components/regionalAlerts/RegionalAlertsProvider'
+import { AlertOverlay } from './components/regionalAlerts/AlertOverlay'
 import { NotificationPushBridge } from './components/NotificationPushBridge'
 import { SwUpdateBanner } from './components/SwUpdateBanner'
 import { ConfirmProvider } from './components/ui/ConfirmDialog'
@@ -70,6 +72,13 @@ const PuntoMapaPage = lazy(() => import('./pages/PuntoMapaPage').then((m) => ({ 
 const PuntoMapaFichaFormPage = lazy(() => import('./pages/PuntoMapaFichaFormPage').then((m) => ({ default: m.PuntoMapaFichaFormPage })))
 const PuntoMapaVerificacionFormPage = lazy(() => import('./pages/PuntoMapaVerificacionFormPage').then((m) => ({ default: m.PuntoMapaVerificacionFormPage })))
 const MapaRegionalPage = lazy(() => import('./pages/MapaRegionalPage').then((m) => ({ default: m.MapaRegionalPage })))
+// Alertas Regionales (0123 a 0129).
+const AlertasRegionalesPage = lazy(() => import('./pages/AlertasRegionalesPage'))
+const AlertaNuevaPage = lazy(() => import('./pages/AlertaNuevaPage'))
+const AlertaDetallePage = lazy(() => import('./pages/AlertaDetallePage'))
+const AlertaInformePage = lazy(() => import('./pages/AlertaInformePage'))
+const AlertasConfiguracionPage = lazy(() => import('./pages/AlertasConfiguracionPage'))
+const AlertasInformesPage = lazy(() => import('./pages/AlertasInformesPage'))
 
 function RouteFallback() {
   return (
@@ -91,7 +100,10 @@ export default function App() {
       <SwUpdateBanner />
       <AuthProvider>
         <ConfirmProvider>
+        <RegionalAlertsProvider>
         <NotificationPushBridge />
+        {/* Aviso de alerta por encima de todo mientras haya una convocatoria sin confirmar. */}
+        <AlertOverlay />
       <RoutedErrorBoundary>
       <Suspense fallback={<RouteFallback />}>
       <Routes>
@@ -165,6 +177,13 @@ export default function App() {
         <Route path="/inventario/:itemId/solicitudes/nueva" element={<ModuleRoute module="inventario" title="Inventario"><SolicitudPrestamoFormPage /></ModuleRoute>} />
         <Route path="/inventario/:id/editar" element={<ModuleRoute module="inventario" title="Inventario"><InventarioFormPage /></ModuleRoute>} />
         <Route path="/inventario/:id" element={<ModuleRoute module="inventario" title="Inventario"><InventarioDetallePage /></ModuleRoute>} />
+        {/* Alertas Regionales: cada pantalla comprueba el acceso real con la base y muestra el motivo si no corresponde. */}
+        <Route path="/alertas-regionales" element={<ProtectedRoute><AlertasRegionalesPage /></ProtectedRoute>} />
+        <Route path="/alertas-regionales/nueva" element={<ProtectedRoute><AlertaNuevaPage /></ProtectedRoute>} />
+        <Route path="/alertas-regionales/configuracion" element={<ProtectedRoute><AlertasConfiguracionPage /></ProtectedRoute>} />
+        <Route path="/alertas-regionales/informes" element={<ProtectedRoute><AlertasInformesPage /></ProtectedRoute>} />
+        <Route path="/alertas-regionales/:id/informe" element={<ProtectedRoute><AlertaInformePage /></ProtectedRoute>} />
+        <Route path="/alertas-regionales/:id" element={<ProtectedRoute><AlertaDetallePage /></ProtectedRoute>} />
         <Route path="/departamentos" element={<ProtectedRoute><DepartamentosPage /></ProtectedRoute>} />
         <Route path="/departamentos/nuevo" element={<ProtectedRoute><DepartamentoFormPage /></ProtectedRoute>} />
         {/* Informes y actas de un departamento (0098). */}
@@ -186,6 +205,7 @@ export default function App() {
       </Routes>
       </Suspense>
       </RoutedErrorBoundary>
+        </RegionalAlertsProvider>
         </ConfirmProvider>
       </AuthProvider>
     </>

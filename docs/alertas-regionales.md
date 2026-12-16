@@ -242,7 +242,7 @@ SIGER4 es una aplicación web instalable (PWA), no una aplicación nativa. Por e
 | Base de datos local (PostgreSQL 16) | `npm run test:db` | Migraciones desde cero, 219 comprobaciones del módulo (permisos, estados, reglas, informes, reaplicación), auditoría de seguridad y **51 comprobaciones de concurrencia** (dos personas a la vez). |
 | Avisos y contrato de versión | `npm run test:release` | Contrato del push, despachador contra un Web Push y un Supabase simulados (88 comprobaciones), coincidencia de módulos con la base. |
 | Pantallas | `npm run test:ui` | Todas las pantallas del módulo y las variantes de rol, en celular (320 y 360) y escritorio, claro y oscuro: sin desborde, accesibilidad, un `<h1>`, controles táctiles de 40 px. |
-| Recorridos del módulo | `npm run test:alerts` | Aviso amarillo (sin "no puedo", pantalla de atrás bloqueada, ficha incompleta no se envía, envío y bloqueo), aviso rojo (no se posterga, Escape no lo cierra, salida sin ficha rechazada, retorno), consola (llamada, WhatsApp y registro de contacto), simulacro con leyenda y rol sin acceso. |
+| Recorridos del módulo | `npm run test:alerts` | Aviso amarillo (sin "no puedo", pantalla de atrás bloqueada, ficha incompleta no se envía, envío y bloqueo), aviso rojo (no se posterga, Escape no lo cierra, salida sin ficha rechazada, retorno), consola (llamada, WhatsApp y registro de contacto), simulacro con leyenda, **descarga real del informe en PDF y CSV** y rol sin acceso. |
 | Seguridad del repositorio | `npm run security:check` | Controles estáticos de la base, funciones y secretos. |
 
 Los servidores simulados (`tests/frontend/ui/mock-supabase`) son **evidencia de pantalla**, no de seguridad: la seguridad real se

@@ -231,7 +231,33 @@ async function consoleFlow(browser, { width, theme }) {
   }
 }
 
-// ---- 4. Quien no tiene el módulo no lo ve ni lo alcanza ----
+// ---- 4. Informe: PDF y CSV se generan de verdad en el navegador ----
+async function reportFlow(browser, { width, theme }) {
+  const tag = `informe ${width}px ${theme}`
+  const { context, page, calls } = await open(browser, 'coordinador_regional', { width, theme })
+  try {
+    await page.goto(`${BASE}/alertas-regionales/${AL.cerrada}/informe`, { timeout: 30000 })
+    await page.getByRole('button', { name: 'Descargar PDF' }).waitFor({ timeout: 15000 })
+    check(await noHorizontalScroll(page), `${tag}: desborde horizontal en el informe`)
+
+    const [pdf] = await Promise.all([page.waitForEvent('download', { timeout: 20000 }), page.getByRole('button', { name: 'Descargar PDF' }).click()])
+    const pdfBytes = Buffer.from(await (await import('node:fs/promises')).readFile(await pdf.path()))
+    check(/^alertas-regionales-convocatoria-AR-2026-0005\.pdf$/.test(pdf.suggestedFilename()), `${tag}: nombre raro del PDF (${pdf.suggestedFilename()})`)
+    check(pdfBytes.subarray(0, 5).toString('latin1') === '%PDF-' && pdfBytes.length > 2000, `${tag}: el PDF no es un PDF válido o salió vacío (${pdfBytes.length} bytes)`)
+    check(calls().includes('regional_alert_report_download'), `${tag}: la descarga del PDF no quedó registrada en la base`)
+
+    const [csv] = await Promise.all([page.waitForEvent('download', { timeout: 20000 }), page.getByRole('button', { name: 'Descargar CSV' }).click()])
+    const csvText = (await (await import('node:fs/promises')).readFile(await csv.path(), 'utf8'))
+    check(csv.suggestedFilename().endsWith('.csv'), `${tag}: el CSV no termina en .csv`)
+    check(csvText.includes('AR-2026-0005') && csvText.includes('Cuartel Norte'), `${tag}: el CSV no trae la convocatoria ni sus cuarteles`)
+  } catch (error) {
+    await fail(page, tag, error)
+  } finally {
+    await context.close()
+  }
+}
+
+// ---- 5. Quien no tiene el módulo no lo ve ni lo alcanza ----
 async function noAccessFlow(browser) {
   const tag = 'sin acceso'
   const { context, page } = await open(browser, 'sec_regional', { width: 1366, height: 860 })
@@ -258,6 +284,7 @@ try {
     await yellowFlow(browser, view)
     await redFlow(browser, view)
     await consoleFlow(browser, view)
+    await reportFlow(browser, view)
     process.stdout.write(`  ${view.width}px · ${view.theme}: recorridos completos\n`)
   }
   await noAccessFlow(browser)

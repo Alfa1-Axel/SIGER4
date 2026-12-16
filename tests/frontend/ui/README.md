@@ -49,7 +49,7 @@ Variantes de rol: `informatica`, `integrante`, `sec_regional`, `presidente_cd`, 
 
 - `check.mjs`: el recorrido y los controles.
 - `personas.mjs`: las variantes de rol y las pantallas (con ids reales del simulado).
-- `alerts-flow.mjs` (`npm run test:alerts`): recorridos de Alertas Regionales paso a paso (aviso amarillo y rojo a pantalla completa, ficha, salida y retorno, consola con llamada, WhatsApp y contacto, simulacro y rol sin acceso) en 360 y 320 px y escritorio, claro y oscuro. Con `ALERTS_DEBUG=1` agrega lo que la pantalla mostraba al fallar.
+- `alerts-flow.mjs` (`npm run test:alerts`): recorridos de Alertas Regionales paso a paso (aviso amarillo y rojo a pantalla completa, ficha, salida y retorno, consola con llamada, WhatsApp y contacto, simulacro, descarga del informe en PDF y CSV y rol sin acceso) en 360 y 320 px y escritorio, claro y oscuro. Con `ALERTS_DEBUG=1` agrega lo que la pantalla mostraba al fallar.
 - `mock-supabase/`: el Supabase simulado. `fixtures.mjs` son los datos ficticios; `mock.mjs`, `mock70.mjs`, `mock71.mjs` y `mock80.mjs` (Alertas Regionales: convocatorias, cuarteles, ficha, informes) contestan
   REST, RPC, Auth y Storage con las reglas de visibilidad de cada rol que necesitan las pantallas.
 

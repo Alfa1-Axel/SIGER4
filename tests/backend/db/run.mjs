@@ -140,6 +140,17 @@ if (!failures.length) {
   if (!ok) failures.push(`security_audit.sql: ${errors.slice(0, 2).join(' | ') || firstLine(audit.out)}`)
 }
 
+// ------------------------------------------------------------------ 6. Concurrencia
+if (!failures.length) {
+  const conc = spawnSync(process.execPath, [join(HERE, 'concurrency.mjs'), DB], { env: { ...process.env, PSQL, PGPORT: PORT, PGUSER: USER, PGHOST: HOST }, encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 })
+  const lines = `${conc.stdout ?? ''}${conc.stderr ?? ''}`.split(/\r?\n/)
+  const pass = lines.filter((line) => line.startsWith('PASS')).length
+  const failed = lines.filter((line) => line.startsWith('FAIL'))
+  const ok = conc.status === 0 && pass > 0 && failed.length === 0
+  console.log(`${ok ? 'PASS' : 'FAIL'}  concurrency.mjs: ${pass} PASS, ${failed.length} FAIL`)
+  if (!ok) failures.push(`concurrency.mjs: ${failed.slice(0, 3).join(' | ') || lines.filter(Boolean).slice(-3).join(' | ') || 'sin comprobaciones'}`)
+}
+
 // ------------------------------------------------------------------ Resumen
 if (failures.length) {
   console.log(`\nFALLAS (${failures.length}):`)

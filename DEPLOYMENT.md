@@ -24,6 +24,8 @@ matriz de permisos final y checklist de prueba manual.**
 
 > **Nota (sección 78):** nuevo módulo **Alertas Regionales** (versión 1.21.0, migraciones **0123 a 0129**, Edge Function `dispatch-regional-alerts`, rol `coordinador_regional`). El orden obligatorio es **migraciones (0123 sola y primero) → Edge Functions → aplicación**; los pasos, secretos, comprobaciones y el checklist de producción están en la sección 78 y el detalle funcional en `docs/alertas-regionales.md`. Las pruebas en teléfonos físicos todavía no se hicieron.
 
+> **Nota (sección 79):** ronda de corrección móvil de **Alertas Regionales** (versión 1.22.0, **sin migraciones**; cambian la Edge Function `dispatch-regional-alerts`, la aplicación y su service worker). Está preparada en la rama `ajustes-alertas-mobile` y **no se publicó**. El orden es **función → aplicación → prueba con un simulacro controlado**; los pasos, la evidencia, los límites reales de una PWA y la lista de pruebas físicas están en la sección 79 y en `docs/alertas-regionales.md`.
+
 ## 0. Checklist rápido antes de desplegar
 
 Si ya tenés un proyecto de Supabase funcionando y solo querés confirmar que está todo al día antes
@@ -11804,3 +11806,115 @@ npm run release:announce -- --version 1.21.0 --modules "Alertas Regionales"
 - **Volver atrás la aplicación:** revertir el merge. Las tablas y funciones nuevas quedan sin uso, sin efecto sobre los demás módulos. **No se borra el módulo de la base**: las convocatorias, los informes y la auditoría son registro y no se descartan.
 - **Quitar el rol a una persona:** desde *Usuarios y roles* (solo Informática). La autorización de un delegado se revoca en *Configuración*.
 - **Un cuartel quedó sin receptor:** la Coordinación puede agregar receptores a la convocatoria en curso (reciben el aviso en el acto) y llamar al cuartel desde la consola.
+
+---
+
+## 79. Alertas Regionales: corrección del flujo móvil, simulacro rápido y sistema de movimiento (2026-12-17) — versión 1.22.0, sin migraciones
+
+> **Estado: preparado en la rama `ajustes-alertas-mobile`, para revisión. Nada se publicó**: no se hizo `push` a `main`, ni despliegue en Vercel, ni se aplicó ningún cambio en producción, ni se corrió `release:announce`. Lo que sigue es lo que hay que hacer **cuando se decida publicar**.
+
+Ronda de corrección sobre el módulo de la sección 78 después de las primeras pruebas en un teléfono físico. El detalle funcional (qué ve la persona, límites reales de una PWA, lista de pruebas físicas) está en `docs/alertas-regionales.md`; acá van lo que cambia en la puesta en producción y la evidencia.
+
+### 79.1 Qué cambia, en lenguaje de todos los días
+
+- **Aviso a pantalla completa en el celular** (con la aplicación abierta): ocupa todo el alto visible, la acción de confirmar queda siempre a la vista abajo, muestra el nivel, el cuartel, el receptor y la hora, y si hay dos alertas muestra la más urgente y deja la otra a un toque. El sonido y la vibración nunca impiden confirmar.
+- **Notificación con la aplicación cerrada**: título corto que se lee en la pantalla de bloqueo (`ALERTA ROJA`, `ALERTA AMARILLA`, `SIMULACRO · ALERTA …`), la leyenda de simulacro al principio del texto, y al tocarla **se abre directo la convocatoria** (antes podía quedar en el Inicio). Lo que la aplicación **no** puede hacer (abrirse sola, poner su sirena, saltarse el silencio) se explica en la sección 9 de `docs/alertas-regionales.md`.
+- **Formulario de convocatoria simplificado**: ya no pide latitud ni longitud; solo **Enlace de ubicación** (opcional) y **Referencia o indicaciones** (opcional). En el celular es una hoja a pantalla completa, con encabezado y botones fijos que el teclado no tapa, y pide confirmación para salir si hay datos sin guardar.
+- **Simulacro rápido**: solo pide a quién y con qué nivel; el escenario ("Simulacro de convocatoria regional — IIFF en Villa del Rosario", con la leyenda "SIMULACRO — NO MOVILIZAR RECURSOS") ya viene cargado y se puede modificar desplegando "Modificar datos del simulacro".
+- **Inicio de Coordinación**: tarjeta de Alertas Regionales arriba de todo, en calma cuando no hay nada abierto y con los números reales (convocados, confirmaron, sin confirmar, desplazándose) cuando hay una roja, una amarilla o un simulacro.
+- **Movimiento visual** coherente (entradas, hojas, botones, halo de la roja) que se apaga con "reducir movimiento", y **revisión del tema oscuro** (bordes, botones y colores de alerta con contraste suficiente).
+
+### 79.2 Qué hay que publicar, y en qué orden
+
+| # | Qué | Cómo | Por qué |
+|---|---|---|---|
+| 1 | **Migraciones** | **Ninguna.** No existe una 0130 y no se creó una artificialmente. | La base ya aceptaba coordenadas nulas y enlace vacío; el simulacro rápido usa las columnas de siempre. |
+| 2 | **Edge Function `dispatch-regional-alerts`** | `supabase functions deploy dispatch-regional-alerts --no-verify-jwt` (desde `backend/`) | Cambió `_shared/regionalAlertPayload.ts` (título, texto y datos de la notificación). **Siempre con `--no-verify-jwt`** (sección 78.5). |
+| — | `admin-create-user`, `admin-update-user`, `send-push-system` | **No se redespliegan**: no cambiaron. | |
+| 3 | **Aplicación (Vercel)** | Merge de la rama a `main` y `git push origin main` (lo hace la persona responsable) | Cambia la interfaz y el service worker. |
+| 4 | **Service worker** | Se publica con la aplicación (`frontend/src/sw.ts`, `frontend/src/lib/pushOpen.ts`). Cada teléfono lo recibe cuando la persona toca **"Actualizar ahora"** en el aviso "Hay una actualización de SIGER4 disponible", o cierra y vuelve a abrir la PWA. | Un service worker nuevo queda en espera hasta entonces. |
+
+Orden recomendado: **función → aplicación → prueba con un simulacro controlado**. Es seguro en cualquier orden: la notificación nueva solo **agrega** datos, y el service worker anterior los ignora sin romperse y abre la notificación como antes; el service worker nuevo con la notificación anterior también funciona (usa los valores por defecto).
+
+Comprobaciones después de publicar:
+
+- `https://<sitio>/version.json` muestra `1.22.0`.
+- La función responde: sin `x-cron-secret`, `401`; con el encabezado, `200` (sección 78.5).
+- En un teléfono con la PWA ya instalada: aparece el aviso de actualización y, al aceptarlo, la versión nueva queda activa.
+
+### 79.3 Prueba controlada con un simulacro (antes de depender del módulo)
+
+1. Con una cuenta de Informática o del Coordinador: *Alertas Regionales → Iniciar simulacro rápido*, **un solo cuartel de prueba**, amarilla.
+2. En el teléfono del receptor: con la aplicación **abierta** (aviso a pantalla completa, sonido tras un toque, confirmar sin desplazarse) y con la aplicación **cerrada** (llega la notificación, se lee el título en la pantalla de bloqueo, al tocarla abre la convocatoria).
+3. Repetir en **roja directa**: ficha rápida antes de marcar la salida.
+4. Finalizar, revisar el informe y la *Auditoría*.
+5. Recorrer la lista de `docs/alertas-regionales.md`, sección 11 (Android y iPhone).
+
+### 79.4 Aviso de actualización a las personas usuarias
+
+**No se corrió `release:announce`** y no corresponde hacerlo hasta que la versión esté publicada y probada en un teléfono. Cuando se decida (y recordando lo dicho en 78.8: el aviso llega a todas las personas con cuenta activa):
+
+```
+npm run release:announce -- --version 1.22.0 --modules "Alertas Regionales" --dry-run
+```
+
+### 79.5 Lo que se encontró, causa por causa
+
+| Problema | Causa | ¿Límite de la PWA o error propio? | Qué se hizo |
+|---|---|---|---|
+| El aviso a pantalla completa no cabía bien en 320×568: había que desplazarse para confirmar | Diseño de ventana centrada con la acción al final del contenido | Error propio | Aviso a pantalla completa con encabezado y barra de acción fijos; el contenido es lo único que se desplaza |
+| La notificación era larga y difícil de reconocer en el bloqueo | El título llevaba el código de la convocatoria (`ALERTA ROJA · AR-2026-0007`) | Error propio | Títulos de hasta 48 caracteres; simulacro marcado al principio del título y del texto |
+| Tocar la notificación podía no abrir la convocatoria o recargar la aplicación entera | El service worker enfocaba la ventana y la navegaba con `client.navigate()` (recarga completa), sin protección: si esa llamada fallaba (pasa con ventanas que el service worker no controla) no se intentaba nada más, ni siquiera abrir una ventana nueva | Error propio (con aplicación cerrada, abrirse depende además del sistema: ver sección 9) | Enfocar → pedir a la ventana que navegue → navegar → abrir ventana; todo con guardas y mismo origen; módulo probado |
+| Al tocar un aviso sin sesión iniciada, después de ingresar se llegaba al Inicio y no a la convocatoria | `ProtectedRoute` mandaba a `/login` sin recordar la ruta, y el ingreso iba siempre a `/panel` | Error propio | El destino se conserva (solo rutas internas) y se vuelve a él |
+| Un aviso confirmado seguía en la bandeja de notificaciones | Nadie cerraba las notificaciones que ya no correspondían | Error propio | La aplicación las cierra al confirmar y al actualizar (no toca las de falta de respuesta, movilización ni retorno) |
+| El teclado tapaba campos y botones del formulario | En Android el teclado se superponía a la página (el `viewport` no declaraba `interactive-widget`), y el formulario no tenía encabezado propio con botón de cerrar | Error propio | `100dvh`, `interactive-widget=resizes-content`, áreas seguras, encabezado y acciones fijas |
+| Coordenadas obligatorias de entender y cargar a mano | El formulario las pedía | Decisión de producto | Solo enlace + referencia; las coordenadas se leen del enlace cuando vienen |
+| Una falla de audio o vibración podía impedir confirmar | Una excepción dentro de un efecto del aviso | Error propio | Todo el audio y la vibración protegidos; se detienen en segundo plano |
+| **El primer toque sobre un botón del aviso se perdía** | El cartel "el sonido se activa cuando tocás" se quitaba al **apoyar** el dedo y el contenido se corría antes de soltar | Error propio (lo encontró la prueba nueva en 320×568) | El cartel se quita al **terminar** el toque |
+| Bordes casi invisibles y botones con borde poco legibles en oscuro | Bordes de 1,3:1 y 1,8:1 de contraste | Error propio | Bordes nuevos, estados "presionado" y rojo de alerta propio del tema oscuro |
+| La aplicación no se abre sola ni suena como alarma con la pantalla bloqueada | Una PWA solo muestra una notificación del sistema | **Límite de la PWA** | Documentado (sección 9 de `docs/alertas-regionales.md`); no se promete |
+| El sonido depende del modo silencio, No molestar y el canal de notificaciones | Lo decide el sistema operativo | **Límite del sistema** | Documentado; por eso la falta de respuesta a los 5 minutos manda a llamar |
+| Aviso nuevo de seguridad en `vite` (servidor de desarrollo, no se publica) | Una vulnerabilidad publicada después de la verificación anterior | Dependencia | `npm audit fix` sin cambios incompatibles (commit aparte); ver 79.8 |
+
+### 79.6 Archivos tocados
+
+- **Base:** ninguno. Sin migración 0130.
+- **Edge Function:** `backend/supabase/functions/_shared/regionalAlertPayload.ts` (lo usa `dispatch-regional-alerts`).
+- **Service worker:** `frontend/src/sw.ts` y `frontend/src/lib/pushOpen.ts` (nuevo, la lógica de apertura); `frontend/src/lib/alertNotifications.ts` (nuevo, cierre de notificaciones que ya no corresponden) y `frontend/src/components/PushNavigationBridge.tsx` (nuevo, recibe el pedido de navegar).
+- **Interfaz:** `components/regionalAlerts/` (`AlertOverlay`, `ActiveAlertsPanel`, `LocationFields` nuevo, `AlertFacts`, `EditAlertModal`, `EscalateModal`, `StationSelector`, `RegionalAlertsProvider`), `components/ui/FormSheet.tsx` y `ui/ActivityBar.tsx` (nuevos), `pages/AlertaNuevaPage`, `AlertaSimulacroRapidoPage` (nueva), `AlertasRegionalesPage`, `AlertaInformePage`, `LoginPage`, `hooks/useCloseRoute.ts` (nuevo), `lib/alertSound.ts`, `lib/locationLink.ts`, `lib/regionalAlertDrillTemplate.ts` (valores del simulacro rápido), `lib/sessionNotice.ts`, `styles.css` (movimiento, tema oscuro, avisos), `index.html` (`viewport`).
+- **Pruebas:** `tests/backend/release/alerts-app-check.mjs` (nuevo), `alerts-check.mjs`, `hooks.mjs`; `tests/backend/db/test_0124_regional_alerts.sql` (sección 15b); `tests/frontend/ui/alerts-flow.mjs`, `personas.mjs`, `mock-supabase/mock80.mjs`.
+- **Documentación:** `docs/alertas-regionales.md`, esta sección, `README.md`, `tests/README.md`, `tests/frontend/ui/README.md`.
+- `package.json` y `package-lock.json`: versión 1.22.0, comando `test:release` con el archivo nuevo, y la actualización de dependencias de 79.8.
+
+### 79.7 Pruebas, por tipo de evidencia
+
+- **Base local PostgreSQL 16 (`npm run test:db`):** todas las migraciones desde cero, **227** comprobaciones del módulo (8 nuevas: simulacro rápido sin ubicación, roja directa con ficha obligatoria, separación entre reales y simulacros, enlace solo, coordenadas desde el enlace, enlace vaciado, coordenadas a medias rechazadas), reaplicación idempotente, `security_audit.sql` y 51 de concurrencia. **Sin fallas.**
+- **Código sin servidor real (`npm run test:release`):** 122 + 88 + **67** (`alerts-app-check.mjs`: enlaces de ubicación, simulacro rápido, apertura desde la notificación con ventanas simuladas, forma de la notificación en el service worker). Se comprobó con una mutación (se quitó la guarda de origen y fallaron 4 pruebas). **Sin fallas.**
+- **Servidor simulado en navegador (Chrome, emulación de celular 320×568, 360×800 y 390×844, escritorio 1366×860, claro y oscuro):** `npm run test:alerts` **907** comprobaciones en 8 vistas, **sin fallas** (la prueba nueva encontró el error del primer toque de 79.5 y se corrigió el código, no la prueba). `npm run test:ui` en modo corto: **616 vistas**, sin pantallas en blanco, sin desborde, sin fallas serias de accesibilidad.
+- **Build, tipos, lint y seguridad:** `npm run build` (124 piezas en el precache), `tsc -b` limpio, `npm run lint` 0 errores y el aviso de siempre, `npm run security:check` 48 de 48.
+- **NO verificado:** un **teléfono físico** (sonido, vibración, pantalla bloqueada, No molestar, aplicación cerrada, abrir la convocatoria al tocar la notificación), un iPhone, el envío real de Web Push a un dispositivo, el runtime real de Deno de la Edge Function, el service worker nuevo instalado sobre uno viejo en un navegador real (se probó su lógica y que compila, no la instalación), y producción.
+
+### 79.8 Auditoría de dependencias
+
+`npm audit --audit-level=high` falló al correr las pruebas de esta ronda: apareció un aviso **posterior** a la verificación de la sección 78 contra `vite` 7.0.0 a 7.3.7 (servidor de desarrollo expuesto a la red; no forma parte de lo que se publica). Se aplicó `npm audit fix` **sin** `--force`: `vite` 7.3.7 → 7.3.8, `eslint` 9.39.3 → 9.39.5 y `typescript-eslint` dentro de su rango, en un commit aparte (`chore(deps)`). Con eso `npm audit --audit-level=high` vuelve a salir limpio y la compilación, el lint y todas las pruebas se repitieron después. **Quedan 12 avisos moderados** de herramientas de desarrollo (`minimatch`, `glob`, `workbox-build`) que solo se corrigen con cambios incompatibles (`npm audit fix --force`), que **no** se aplicaron.
+
+### 79.9 Checklist manual
+
+- [ ] Función `dispatch-regional-alerts` redesplegada con `--no-verify-jwt`; `curl` sin encabezado da 401 y con `x-cron-secret` da 200.
+- [ ] Aplicación publicada; `version.json` muestra `1.22.0`.
+- [ ] En un teléfono con la PWA instalada: aparece "Hay una actualización de SIGER4 disponible" y al actualizar queda la versión nueva.
+- [ ] Simulacro rápido amarillo a un cuartel de prueba, con la aplicación **abierta**: pantalla completa, confirmar sin desplazarse, sonido tras un toque, vibración.
+- [ ] El mismo, con la aplicación **cerrada**: llega la notificación, se lee en el bloqueo y al tocarla abre la convocatoria.
+- [ ] Simulacro rápido en roja directa: no se puede marcar la salida sin ficha.
+- [ ] Nueva convocatoria desde el celular: formulario a pantalla completa, sin latitud ni longitud, con el teclado abierto los botones de abajo se ven; salir con datos pide confirmación.
+- [ ] Pegar un enlace de Google Maps (largo y corto): se reconoce, y quien recibe el aviso abre el mapa.
+- [ ] Inicio del Coordinador: tarjeta en calma sin convocatorias y con los números reales con una abierta.
+- [ ] Tema oscuro del teléfono: tarjetas, bordes y avisos legibles.
+- [ ] Lista completa de `docs/alertas-regionales.md`, sección 11 (Android y iPhone), con modelo y versión anotados.
+
+### 79.10 Si algo sale mal
+
+- **Volver atrás la aplicación:** revertir el merge en `main` (Vercel republica). No hay nada que deshacer en la base.
+- **Volver atrás la función:** redesplegar `dispatch-regional-alerts` desde el commit anterior a esta rama (`git checkout 7d060a3 -- backend/supabase/functions/_shared/regionalAlertPayload.ts` y volver a desplegar con `--no-verify-jwt`). La notificación vuelve al formato de la 1.21.0, que el service worker nuevo también entiende.
+- **Un teléfono sigue con la versión vieja:** cerrar la PWA del todo y abrirla, o tocar "Actualizar ahora". Hasta que se actualice, abre la notificación como en 1.21.0.
+- **La notificación llega pero al tocarla no abre la convocatoria:** anotar el modelo, el navegador y si la PWA estaba abierta, cerrada o en segundo plano; es justo lo que la prueba física de la sección 11 tiene que dejar documentado.

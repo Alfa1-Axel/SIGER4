@@ -410,9 +410,16 @@ export function createMock80({ tables, opts }) {
       case 'regional_alert_my_access':
         return json(a)
       case 'regional_alert_my_active': {
-        if (profile() === 'receptor') return json([activeItem(S.stations[0])])
-        if (profile() === 'receptor_roja') return json([activeItem(S.redDirect)])
-        return json([])
+        // Las pruebas pueden sumar un simulacro más (S.withDrill) o dar la convocatoria por levantada (S.lifted).
+        if (S.lifted) return json([])
+        const mine = profile() === 'receptor' ? [S.stations[0]] : profile() === 'receptor_roja' ? [S.redDirect] : []
+        if (mine.length && S.withDrill) mine.push(S.drillStation)
+        return json(mine.map(activeItem))
+      }
+      case 'regional_alert_create': {
+        if (!control()) return fail('Solo la Coordinación Regional puede crear convocatorias.')
+        const drill = body.p_payload?.kind === 'simulacro'
+        return json({ id: drill ? AL.simulacro : AL.real, code: drill ? S.drill.code : S.real.code, status: body.p_issue ? 'activa' : 'borrador' })
       }
       case 'regional_alert_mark_seen':
         return json({ ok: true, first_time: false })

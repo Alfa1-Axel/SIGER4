@@ -1,5 +1,4 @@
 /// <reference lib="webworker" />
-/* global MessageChannel */
 
 // SIGER4 - Service worker custom (injectManifest)
 //
@@ -12,7 +11,8 @@ import { precacheAndRoute, createHandlerBoundToURL } from 'workbox-precaching'
 import { registerRoute, NavigationRoute } from 'workbox-routing'
 import { CacheFirst, NetworkOnly } from 'workbox-strategies'
 import { ExpirationPlugin } from 'workbox-expiration'
-import { OPEN_URL_MESSAGE, pickWindow, resolveOpenPath } from './lib/pushOpen'
+import { openNotificationTarget, resolveOpenPath } from './lib/pushOpen'
+import type { OpenableWindow } from './lib/pushOpen'
 
 declare const self: ServiceWorkerGlobalScope
 
@@ -381,66 +381,16 @@ self.addEventListener('push', (event) => {
   )
 })
 
-// Le pide a una ventana abierta que navegue a `path` con su propio router (sin recargar) y espera su respuesta. Si la ventana
-// corre una versión que no lo entiende, o no responde, devuelve false y se recurre a otro camino.
-function askWindowToOpen(client: WindowClient, path: string, timeoutMs: number): Promise<boolean> {
-  return new Promise((resolve) => {
-    let done = false
-    const finish = (ok: boolean) => {
-      if (done) return
-      done = true
-      clearTimeout(timer)
-      resolve(ok)
-    }
-    const timer = setTimeout(() => finish(false), timeoutMs)
-    try {
-      const channel = new MessageChannel()
-      channel.port1.onmessage = () => finish(true)
-      client.postMessage({ type: OPEN_URL_MESSAGE, url: path }, [channel.port2])
-    } catch {
-      finish(false)
-    }
-  })
-}
-
-// Tocar el aviso lleva SIEMPRE a su destino (la convocatoria), nunca al Inicio ni a donde estuviera la ventana:
-//   1) si la aplicación está abierta: se enfoca la ventana que la persona está mirando y se la lleva por el router (sin recargar);
-//      si no responde, se recarga esa ventana en el destino;
-//   2) si está cerrada: se abre una ventana nueva directamente en el destino.
-// Cada paso va protegido: el navegador puede negar `focus()` o `navigate()` según la plataforma y eso no debe impedir que el
-// aviso abra algo.
+// Tocar el aviso lleva SIEMPRE a la convocatoria (lib/pushOpen.ts: enfoca la ventana abierta y la lleva por el router de la
+// aplicación; si no responde la recarga en el destino; con la aplicación cerrada abre una ventana nueva en el destino).
 self.addEventListener('notificationclick', (event) => {
   event.notification.close()
-  const path = resolveOpenPath((event.notification.data as { url?: string } | null | undefined)?.url, self.location.origin)
-
+  const data = event.notification.data as { url?: string } | null | undefined
   event.waitUntil(
-    (async () => {
-      let windows: readonly WindowClient[] = []
-      try {
-        windows = (await self.clients.matchAll({ type: 'window', includeUncontrolled: true })) as WindowClient[]
-      } catch {
-        // sin lista de ventanas: se abre una nueva
-      }
-      const client = pickWindow(windows, self.location.origin)
-      if (client) {
-        try {
-          await client.focus()
-        } catch {
-          // algunas plataformas no dejan enfocar desde acá
-        }
-        if (await askWindowToOpen(client, path, 1200)) return
-        try {
-          await client.navigate(path)
-          return
-        } catch {
-          // ventana sin control de este service worker: se abre una nueva
-        }
-      }
-      try {
-        await self.clients.openWindow(path)
-      } catch {
-        // sin permiso para abrir ventanas: el sistema ya trajo la aplicación al frente si pudo
-      }
-    })(),
+    openNotificationTarget(data?.url, {
+      origin: self.location.origin,
+      matchWindows: async () => (await self.clients.matchAll({ type: 'window', includeUncontrolled: true })) as unknown as OpenableWindow[],
+      openWindow: (url) => self.clients.openWindow(url),
+    }),
   )
 })

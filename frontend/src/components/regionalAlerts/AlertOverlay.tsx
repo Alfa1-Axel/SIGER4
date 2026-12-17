@@ -77,18 +77,23 @@ export function AlertOverlay() {
   const dialogRef = useRef<HTMLDivElement>(null)
   const actionRef = useRef<HTMLButtonElement>(null)
 
-  // La primera vez que la persona toca o teclea en la sesión, el navegador habilita el sonido.
+  // La primera vez que la persona toca o teclea en la sesión, el navegador habilita el sonido. El cartel "El sonido se activa cuando
+  // tocás la pantalla" recién se quita cuando el toque TERMINA (click): si se quitara al apoyar el dedo, el contenido se correría
+  // bajo el dedo y el primer toque sobre un botón del aviso se perdería.
   useEffect(() => {
     if (!profile) return
-    const unlock = () => {
+    const unlock = () => unlockAlertAudio()
+    const settle = () => {
       unlockAlertAudio()
       setAudioReady(isAlertAudioReady())
     }
     window.addEventListener('pointerdown', unlock, { passive: true })
-    window.addEventListener('keydown', unlock)
+    window.addEventListener('click', settle, { passive: true })
+    window.addEventListener('keydown', settle)
     return () => {
       window.removeEventListener('pointerdown', unlock)
-      window.removeEventListener('keydown', unlock)
+      window.removeEventListener('click', settle)
+      window.removeEventListener('keydown', settle)
     }
   }, [profile])
 

@@ -8,6 +8,7 @@ import { StationSelector } from '../components/regionalAlerts/StationSelector'
 import { choicesToPayload, stationsWithoutReceivers } from '../lib/regionalAlertForms'
 import type { StationChoices } from '../lib/regionalAlertForms'
 import { useAuth } from '../hooks/useAuth'
+import { useCloseRoute } from '../hooks/useCloseRoute'
 import { useConfirm } from '../hooks/useConfirm'
 import { useRegionalAlerts } from '../hooks/useRegionalAlerts'
 import { createAlert, fetchStationsOverview } from '../lib/api/regionalAlerts'
@@ -46,6 +47,7 @@ function AlertaNuevaPageContent() {
   const { profile } = useAuth()
   const { access, loaded } = useRegionalAlerts()
   const navigate = useNavigate()
+  const closeSheet = useCloseRoute(ALERTS_PATH)
   const confirm = useConfirm()
   const [params] = useSearchParams()
   const wantsDrill = params.get('tipo') === 'simulacro'
@@ -192,7 +194,7 @@ function AlertaNuevaPageContent() {
       dirty={dirty}
       busy={busy}
       discardMessage="Lo que cargaste queda guardado en este teléfono: si volvés a esta pantalla lo recuperás."
-      onClose={() => navigate(ALERTS_PATH)}
+      onClose={closeSheet}
       banner={
         drill ? (
           <div className="ra-drill-banner" role="note">

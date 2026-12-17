@@ -1,5 +1,5 @@
 import { AppShell } from '../components/layout/AppShell'
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { AccessDenied } from '../components/ui/AccessDenied'
 import { FormSheet } from '../components/ui/FormSheet'
@@ -10,11 +10,14 @@ import type { StationChoices } from '../lib/regionalAlertForms'
 import { DRILL_DEFAULTS, buildDrillPayload, defaultDrillScenario, drillHeadline, drillScenarioProblem } from '../lib/regionalAlertDrillTemplate'
 import type { DrillScenario } from '../lib/regionalAlertDrillTemplate'
 import { parseLocationLink } from '../lib/locationLink'
+import { useAuth } from '../hooks/useAuth'
+import { useCloseRoute } from '../hooks/useCloseRoute'
 import { useConfirm } from '../hooks/useConfirm'
 import { useRegionalAlerts } from '../hooks/useRegionalAlerts'
 import { createAlert, fetchStationsOverview } from '../lib/api/regionalAlerts'
 import type { AlertLevel, StationOverview } from '../lib/api/regionalAlerts'
 import { describeSupabaseError } from '../lib/api/errors'
+import { localDraftKey, readLocalDraft, removeLocalDraft, writeLocalDraft } from '../lib/localDrafts'
 import { ALERTS_PATH, DRILL_BANNER } from '../lib/regionalAlerts'
 
 // Simulacro rápido: para probar el circuito completo (aviso, confirmación, ficha, movilización, retorno) sin cargar una
@@ -27,9 +30,17 @@ import { ALERTS_PATH, DRILL_BANNER } from '../lib/regionalAlerts'
 
 const FORM_ID = 'ra-quick-drill-form'
 
+interface DraftState {
+  choices: StationChoices
+  level: AlertLevel
+  scenario: DrillScenario
+}
+
 function AlertaSimulacroRapidoContent() {
+  const { profile } = useAuth()
   const { access, loaded } = useRegionalAlerts()
   const navigate = useNavigate()
+  const closeSheet = useCloseRoute(ALERTS_PATH)
   const confirm = useConfirm()
   const [stations, setStations] = useState<StationOverview[] | null>(null)
   const [choices, setChoices] = useState<StationChoices>({})
@@ -37,6 +48,21 @@ function AlertaSimulacroRapidoContent() {
   const [scenario, setScenario] = useState<DrillScenario>(defaultDrillScenario)
   const [error, setError] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
+
+  // Copia local de lo elegido (sobrevive a una recarga o a que el sistema cierre la aplicación en segundo plano); se borra al iniciar.
+  const key = profile ? localDraftKey(profile.id, 'regional_alert_quick_drill', 'simulacro_rapido') : null
+  const readyRef = useRef(false)
+  useEffect(() => {
+    if (!key) return
+    const local = readLocalDraft(key)
+    const saved = local && !local.synced ? (local.payload as Partial<DraftState> | null) : null
+    if (saved) {
+      if (saved.level === 'amarilla' || saved.level === 'roja') setLevel(saved.level)
+      if (saved.choices && typeof saved.choices === 'object') setChoices(saved.choices)
+      if (saved.scenario && typeof saved.scenario === 'object') setScenario({ ...defaultDrillScenario(), ...saved.scenario })
+    }
+    readyRef.current = true
+  }, [key])
 
   useEffect(() => {
     let active = true
@@ -57,6 +83,14 @@ function AlertaSimulacroRapidoContent() {
   const chosen = Object.keys(choices).length
   const edited = (Object.keys(DRILL_DEFAULTS) as Array<keyof DrillScenario>).some((key) => scenario[key] !== DRILL_DEFAULTS[key])
   const dirty = chosen > 0 || level !== 'amarilla' || edited
+  useEffect(() => {
+    if (!key || !readyRef.current) return
+    if (!dirty) {
+      removeLocalDraft(key)
+      return
+    }
+    writeLocalDraft(key, { savedAt: new Date().toISOString(), payload: { choices, level, scenario } satisfies DraftState, synced: false })
+  }, [key, dirty, choices, level, scenario])
   const problems = useMemo(() => (stations ? stationsWithoutReceivers(choices, stations, true) : []), [choices, stations])
   const link = useMemo(() => parseLocationLink(scenario.locationUrl), [scenario.locationUrl])
   const linkError = link && !link.ok ? link.reason : null
@@ -89,6 +123,7 @@ function AlertaSimulacroRapidoContent() {
     setBusy(true)
     try {
       const result = await createAlert(buildDrillPayload(scenario, choicesToPayload(choices)), true)
+      if (key) removeLocalDraft(key)
       navigate(`${ALERTS_PATH}/${result.id}`, { replace: true, state: { notice: `Simulacro ${result.code} iniciado. Los avisos ya salieron.` } })
     } catch (err) {
       setError(describeSupabaseError(err, 'No pudimos iniciar el simulacro.'))
@@ -112,7 +147,7 @@ function AlertaSimulacroRapidoContent() {
       dirty={dirty}
       busy={busy}
       discardMessage="Todavía no se envió nada: si salís, se pierde lo que elegiste."
-      onClose={() => navigate(ALERTS_PATH)}
+      onClose={closeSheet}
       banner={
         <div className="ra-drill-banner" role="note">
           {DRILL_BANNER}

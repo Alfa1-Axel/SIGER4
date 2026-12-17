@@ -9,8 +9,8 @@
    decoración.
 
    Reglas del sistema:
-   - Todo color sale de un token de esta sección. No usar hex/rgb sueltos
-     en componentes ni en estilos inline.
+   - Todo color sale de un token (styles/tokens.css). No usar hex/rgb
+     sueltos en componentes ni en estilos inline.
    - Todo par texto/fondo cumple WCAG AA (4.5:1) en ambos temas; el borde
      de los campos de formulario cumple 3:1 contra la superficie.
    - Radios moderados (4/6/8 px). Sombras solo en elementos flotantes
@@ -18,204 +18,7 @@
    - El modo oscuro es una elección manual del usuario (botón del header,
      ver useTheme.ts): redefine los mismos tokens, nunca clases propias. */
 
-:root {
-  /* Sistema de movimiento: toda animación de la aplicación sale de estos valores. Con "reducir movimiento" se anulan más abajo. */
-  --motion-fast: 120ms;
-  --motion-normal: 200ms;
-  --motion-slow: 320ms;
-  --motion-ease-out: cubic-bezier(0.22, 1, 0.36, 1);
-  --motion-ease-in: cubic-bezier(0.4, 0, 1, 1);
-  --motion-ease-inout: cubic-bezier(0.4, 0, 0.2, 1);
-  --motion-shift: 8px;
-  --motion-shift-lg: 20px;
-  --motion-scale-in: 0.97;
-  --motion-press: 0.97;
-  --motion-pulse-red: 1.8s;
-  --motion-pulse-yellow: 2.8s;
-  /* Superficies y bordes */
-  --color-bg-app: #f3f5f7;
-  --color-surface: #ffffff;
-  --color-surface-subtle: #f7f9fb;
-  --color-surface-hover: #f0f3f6;
-  --color-surface-pressed: #e6eaef;
-  --color-border: #dfe3e8;
-  --color-border-strong: #c3cad3;
-  --color-input-border: #818b99;
-
-  /* Texto */
-  --color-text-primary: #18212d;
-  --color-text-secondary: #4a5566;
-  --color-text-muted: #667080;
-  --color-text-disabled: #8b939e;
-
-  /* Acción principal (azul institucional) */
-  --color-primary: #284f86;
-  --color-primary-hover: #203f6c;
-  --color-primary-soft: #e8eef6;
-  --color-primary-soft-text: #1f3f6b;
-  --color-on-primary: #ffffff;
-  --color-link: #284f86;
-
-  /* Identidad: encabezado y menú lateral. En modo claro llevan el azul
-     institucional; en modo oscuro quedan como el resto de las superficies.
-     Contrastes (WCAG): blanco sobre #284f86 8.2:1; texto secundario sobre
-     #f1f5fb 6.9:1 y texto atenuado 4.6:1. */
-  --color-header-bg: #284f86;
-  --color-header-fg: #ffffff;
-  --color-header-hover: rgba(255, 255, 255, 0.14);
-  --color-header-border: #203f6c;
-  --color-header-badge-border: #ffffff;
-  --color-sidebar-bg: #f1f5fb;
-  --color-sidebar-border: #d9e2ef;
-  --color-sidebar-hover: #e2eaf5;
-  --color-sidebar-active-bg: #284f86;
-  --color-sidebar-active-fg: #ffffff;
-
-  /* Acento institucional (rojo): marca y avisos puntuales */
-  --color-accent: #b3261e;
-  --color-accent-fill: #b3261e;
-
-  /* Estados */
-  --color-success: #1f6e45;
-  --color-success-soft: #e5f3eb;
-  --color-success-border: #b9dcc7;
-  --color-warning: #8a5300;
-  --color-warning-soft: #fcf1d9;
-  --color-warning-border: #ecd39a;
-  --color-danger: #b42318;
-  --color-danger-fill: #b42318;
-  --color-danger-hover: #951c13;
-  --color-danger-soft: #fcebea;
-  --color-danger-border: #f1c3bf;
-  --color-info: #245289;
-  --color-info-soft: #e7f0f9;
-  --color-info-border: #bdd2ea;
-
-  /* Foco, deshabilitado, overlays */
-  --color-focus-ring: #3b6fb5;
-  --color-focus-ring-soft: rgba(59, 111, 181, 0.22);
-  --color-disabled-bg: #eef1f4;
-  --color-overlay: rgba(16, 22, 30, 0.5);
-  /* Visor de fotos y velos sobre imágenes: oscuros en ambos temas. */
-  --color-overlay-strong: rgba(10, 14, 19, 0.88);
-  --color-scrim: rgba(10, 14, 19, 0.4);
-  --color-on-overlay: #ffffff;
-  --color-on-accent: #ffffff;
-  --color-on-danger: #ffffff;
-
-  /* Alertas Regionales: la roja y la amarilla se reconocen a primera vista en ambos temas. El texto sobre cada fondo cumple 4.5:1
-     (blanco sobre rojo 5.9:1, oscuro sobre amarillo 9:1). Son colores de alerta: no se usan como decoración. */
-  --alert-red: #c62818;
-  --alert-on-red: #ffffff;
-  --alert-yellow: #f2b01e;
-  --alert-on-yellow: #2a1c00;
-
-  /* Mapa: colores categóricos de puntos de referencia. Son fijos en ambos
-     temas porque se dibujan sobre las teselas del mapa, que siempre son
-     claras. Apagados, pero distinguibles entre sí. */
-  --map-ref-ruta: #b7791f;
-  --map-ref-industrial: #6b5ca5;
-  --map-ref-rio: #2b7bb9;
-  --map-ref-riesgo: #b42318;
-  --map-ref-estrategico: #2f855a;
-  --map-ref-otro: #6b7280;
-  /* Lugares relevantes y abastecimiento (v1.14.0). Abastecimiento va en un azul grisáceo neutro a propósito:
-     ningún color de punto sugiere que haya agua disponible; el estado se lee en la ficha. */
-  --map-ref-lugar: #a8552a;
-  --map-ref-abastecimiento: #4a6685;
-  --map-marker-outline: #1b222c;
-  --select-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%23667080' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
-
-  /* Tipografía */
-  --font-sans: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
-  --font-mono: 'JetBrains Mono', 'Courier New', monospace;
-
-  /* Forma */
-  --radius-sm: 4px;
-  --radius-md: 6px;
-  --radius-lg: 8px;
-  --radius-full: 999px;
-
-  /* Elevación: solo para elementos flotantes */
-  --shadow-sm: 0 1px 2px rgba(16, 24, 40, 0.05);
-  --shadow-md: 0 4px 12px rgba(16, 24, 40, 0.08);
-  --shadow-lg: 0 12px 32px rgba(16, 24, 40, 0.16);
-
-  /* Medidas */
-  --control-height: 36px;
-  --control-height-sm: 30px;
-  --sidebar-width: 240px;
-  --header-height: 56px;
-
-  color-scheme: light;
-}
-
-:root[data-theme='dark'] {
-  --color-header-bg: var(--color-surface);
-  --color-header-fg: var(--color-text-primary);
-  --color-header-hover: var(--color-surface-hover);
-  --color-header-border: var(--color-border);
-  --color-header-badge-border: var(--color-surface);
-  --color-sidebar-bg: var(--color-surface);
-  --color-sidebar-border: var(--color-border);
-  --color-sidebar-hover: var(--color-surface-hover);
-  --color-sidebar-active-bg: var(--color-primary-soft);
-  --color-sidebar-active-fg: var(--color-primary-soft-text);
-  --color-bg-app: #0e1217;
-  --color-surface: #151a21;
-  --color-surface-subtle: #1a2029;
-  --color-surface-hover: #212833;
-  --color-surface-pressed: #283140;
-  /* Bordes visibles sobre las superficies oscuras (antes 1.3:1 y 1.8:1, casi invisibles): divisores 1.6:1 y bordes de tarjetas y
-     listas 2.6:1; los controles (campos y botones con borde) usan --color-input-border, 3:1. */
-  --color-border: #333d4a;
-  --color-border-strong: #4f5b6b;
-  --color-input-border: #5c6775;
-
-  --color-text-primary: #e4e8ee;
-  --color-text-secondary: #b1bac6;
-  --color-text-muted: #8f99a6;
-  --color-text-disabled: #6b7480;
-
-  --color-primary: #3b67a3;
-  --color-primary-hover: #4774b2;
-  --color-primary-soft: #1c2a3d;
-  --color-primary-soft-text: #b9cfee;
-  --color-on-primary: #ffffff;
-  --color-link: #93b5e2;
-
-  --color-accent: #e05a52;
-  --color-accent-fill: #c0392b;
-
-  --color-success: #5fbf8a;
-  --color-success-soft: #16291f;
-  --color-success-border: #24543a;
-  --color-warning: #e0a84a;
-  --color-warning-soft: #2d2412;
-  --color-warning-border: #5c4520;
-  --color-danger: #ef7b72;
-  --color-danger-fill: #b8352c;
-  --color-danger-hover: #c8433a;
-  --color-danger-soft: #321a1a;
-  --color-danger-border: #5e2b2a;
-  --color-info: #93b5e2;
-  --color-info-soft: #1a2635;
-  --color-info-border: #2c4466;
-
-  --color-focus-ring: #7fa6dc;
-  --color-focus-ring-soft: rgba(127, 166, 220, 0.3);
-  --color-disabled-bg: #1f252e;
-  --color-overlay: rgba(0, 0, 0, 0.6);
-  --alert-red: #cf3427;
-  --alert-yellow: #e9ad27;
-  --select-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%238f99a6' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
-
-  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.3);
-  --shadow-md: 0 4px 12px rgba(0, 0, 0, 0.35);
-  --shadow-lg: 0 12px 32px rgba(0, 0, 0, 0.5);
-
-  color-scheme: dark;
-}
+/* Los tokens (colores, tipografía, espaciado, formas, sombras, capas y tiempos de movimiento) están en styles/tokens.css. */
 
 /* ============================================================
    Base
@@ -278,15 +81,6 @@ h3 {
 ::selection {
   background: var(--color-primary-soft);
   color: var(--color-primary-soft-text);
-}
-
-/* Pantallas táctiles: los controles suben a 44px (campos, botones) y 40px (los chicos y los chips) para
-   que sean cómodos de tocar. El encabezado conserva 40px para no perder lugar en el celular. */
-@media (pointer: coarse) {
-  :root {
-    --control-height: 44px;
-    --control-height-sm: 40px;
-  }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -2128,7 +1922,7 @@ input[type='file']::file-selector-button:hover {
   width: 100%;
   max-height: 360px;
   border-radius: var(--radius-md);
-  background: #000;
+  background: var(--color-media-bg);
 }
 
 /* Búsqueda global: botón del encabezado. */
@@ -3136,7 +2930,7 @@ kbd {
   background: var(--color-surface);
   border: 1px solid var(--color-border);
   border-radius: var(--radius-md);
-  box-shadow: var(--shadow-md, 0 8px 24px rgba(0, 0, 0, 0.12));
+  box-shadow: var(--shadow-md);
 }
 
 .action-menu-list--left {
@@ -5987,11 +5781,11 @@ p.ra-muted {
   width: 48px;
   height: 48px;
   border-radius: var(--radius-full);
-  background: rgba(255, 255, 255, 0.2);
+  background: var(--alert-veil-on-red);
 }
 
 .ra-alert-card.is-yellow .ra-alert-card-icon {
-  background: rgba(42, 28, 0, 0.14);
+  background: var(--alert-veil-on-yellow);
 }
 
 .ra-alert-card-heads {
@@ -6055,15 +5849,15 @@ p.ra-muted {
 .ra-alert-stat {
   padding: 6px 10px;
   border-radius: var(--radius-md);
-  background: rgba(0, 0, 0, 0.22);
+  background: var(--alert-shade-on-red);
 }
 
 .ra-alert-card.is-yellow .ra-alert-stat {
-  background: rgba(42, 28, 0, 0.14);
+  background: var(--alert-veil-on-yellow);
 }
 
 .ra-alert-stat.is-strong {
-  background: rgba(255, 255, 255, 0.95);
+  background: var(--alert-strong-surface);
   color: var(--alert-red);
 }
 
@@ -6106,7 +5900,7 @@ p.ra-muted {
   justify-content: center;
   min-height: 52px;
   border: 2px solid transparent;
-  background: #ffffff;
+  background: var(--alert-on-red);
   color: var(--alert-red);
   font-weight: 800;
   text-align: center;
@@ -6115,7 +5909,7 @@ p.ra-muted {
 
 .ra-alert-card.is-yellow .ra-alert-card-open {
   background: var(--alert-on-yellow);
-  color: #ffffff;
+  color: var(--alert-on-red);
 }
 
 .ra-alert-card.is-lifted .ra-alert-card-open {

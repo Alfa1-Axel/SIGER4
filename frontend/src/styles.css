@@ -4851,6 +4851,9 @@ p.ra-muted {
 .ra-overlay {
   position: fixed;
   inset: 0;
+  /* Alto de la parte visible real (con barra del navegador subida o bajada): ni más ni menos que la pantalla. */
+  height: 100vh;
+  height: 100dvh;
   z-index: 10030;
   display: flex;
   justify-content: center;
@@ -4901,6 +4904,52 @@ p.ra-muted {
 .ra-ov-heads {
   flex: 1;
   min-width: 0;
+}
+
+/* Frescura de lo que se ve: una sola línea de alto fijo, así actualizarla no mueve nada. */
+.ra-ov-status {
+  margin: 3px 0 0;
+  overflow: hidden;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.3;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  opacity: 0.92;
+}
+
+.ra-ov-status.is-warn {
+  font-weight: 800;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  opacity: 1;
+}
+
+/* Sin red: aviso completo arriba del cuerpo (el botón de confirmar sigue a la vista). */
+.ra-ov-offline {
+  margin: 0 0 10px;
+  padding: 10px 12px;
+  border: 2px solid var(--color-danger);
+  border-radius: var(--radius-md);
+  background: var(--color-danger-soft);
+  color: var(--color-danger);
+  font-size: 14px;
+  font-weight: 700;
+}
+
+/* Pulso limitado del ícono de la alerta roja (solo mientras la pantalla está a la vista; con "reducir movimiento" se anula). */
+.ra-overlay-red .ra-overlay-icon svg {
+  animation: ra-icon-pulse var(--motion-pulse-red) var(--motion-ease-inout) infinite;
+}
+
+@keyframes ra-icon-pulse {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.12);
+  }
 }
 
 .ra-ov-count {
@@ -5080,6 +5129,42 @@ p.ra-muted {
   .ra-ov-head {
     padding-top: calc(6px + env(safe-area-inset-top));
     padding-bottom: 6px;
+  }
+}
+
+/* Teléfono de lado: el cuerpo se desplaza a la izquierda y las acciones quedan fijas a la derecha, siempre a la vista. */
+@media (orientation: landscape) and (max-height: 520px) {
+  .ra-ov-frame {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(250px, 36%);
+    grid-template-rows: auto auto minmax(0, 1fr);
+    max-width: none;
+  }
+  .ra-ov-head,
+  .ra-ov-drill {
+    grid-column: 1 / -1;
+  }
+  .ra-ov-drill {
+    padding-block: 4px;
+  }
+  .ra-ov-body {
+    grid-column: 1;
+    grid-row: 3;
+  }
+  .ra-ov-actions {
+    grid-column: 2;
+    grid-row: 3;
+    align-content: end;
+    overflow-y: auto;
+    border-top: 0;
+    border-left: 3px solid var(--alert-red);
+    padding-right: calc(16px + env(safe-area-inset-right));
+  }
+  .ra-overlay-yellow .ra-ov-actions {
+    border-left-color: var(--alert-yellow);
+  }
+  .ra-overlay-return .ra-ov-actions {
+    border-left-color: var(--color-primary);
   }
 }
 

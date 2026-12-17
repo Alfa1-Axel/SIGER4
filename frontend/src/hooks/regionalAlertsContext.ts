@@ -30,6 +30,14 @@ export interface ControlSummary {
 
 export const NO_CONTROL: ControlSummary = { open: 0, noResponse: 0, contactPending: 0, singleId: null, alerts: [] }
 
+// Qué disparó una consulta (sirve para decidir con qué urgencia se hace y para el diagnóstico).
+export type RefreshReason = 'mount' | 'session' | 'visible' | 'focus' | 'pageshow' | 'resume' | 'online' | 'sw-push' | 'sw-open' | 'realtime' | 'poll' | 'retry' | 'manual'
+
+// Estado de la conexión con el servidor: 'ok' (la última consulta salió bien), 'degraded' (la última falló o tardó demasiado) y
+// 'offline' (el aparato no tiene red).
+export type ConnectionState = 'ok' | 'degraded' | 'offline'
+export type RealtimeState = 'connecting' | 'ok' | 'down'
+
 export interface RegionalAlertsContextValue {
   access: RegionalAlertAccess
   control: ControlSummary
@@ -42,7 +50,12 @@ export interface RegionalAlertsContextValue {
   available: boolean
   // Sube cada vez que llegan datos nuevos: las pantallas lo usan para volver a cargarse.
   version: number
-  refresh: () => Promise<void>
+  // Cuándo (ms) salió bien la última consulta, y cómo está la conexión: la pantalla de alerta lo muestra para que se sepa qué tan
+  // fresco es lo que se ve.
+  lastUpdateAt: number | null
+  connection: ConnectionState
+  realtime: RealtimeState
+  refresh: (reason?: RefreshReason) => Promise<void>
 }
 
 export const RegionalAlertsContext = createContext<RegionalAlertsContextValue | undefined>(undefined)
@@ -56,5 +69,8 @@ export const NO_ALERTS_VALUE: RegionalAlertsContextValue = {
   loaded: true,
   available: false,
   version: 0,
+  lastUpdateAt: null,
+  connection: 'ok',
+  realtime: 'connecting',
   refresh: async () => undefined,
 }

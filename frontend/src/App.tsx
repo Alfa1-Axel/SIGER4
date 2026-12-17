@@ -2,7 +2,7 @@ import { Navigate, Route, Routes, useLocation } from 'react-router-dom'
 import { Suspense, lazy, type ReactNode } from 'react'
 import { AuthProvider } from './hooks/useAuth'
 import { RegionalAlertsProvider } from './components/regionalAlerts/RegionalAlertsProvider'
-import { AlertOverlay } from './components/regionalAlerts/AlertOverlay'
+import { RegionalAlertGate } from './components/regionalAlerts/RegionalAlertGate'
 import { NotificationPushBridge } from './components/NotificationPushBridge'
 import { PushNavigationBridge } from './components/PushNavigationBridge'
 import { SwUpdateBanner } from './components/SwUpdateBanner'
@@ -105,8 +105,8 @@ export default function App() {
         <RegionalAlertsProvider>
         <NotificationPushBridge />
         <PushNavigationBridge />
-        {/* Aviso de alerta por encima de todo mientras haya una convocatoria sin confirmar. */}
-        <AlertOverlay />
+        {/* Puerta global de alertas: la pantalla operativa aparece sola, por encima de todo, mientras haya una convocatoria sin confirmar. */}
+        <RegionalAlertGate />
       <RoutedErrorBoundary>
       <Suspense fallback={<RouteFallback />}>
       <Routes>

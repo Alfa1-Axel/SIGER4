@@ -552,7 +552,7 @@ async function severalAlertsFlow(browser, { width, theme }) {
     const text = (await overlay(page).innerText()).replace(/\s+/g, ' ')
     check(/ALERTA ROJA/.test(text) && /1\/2/.test(text), `${tag}: no se ve que hay dos alertas y que la más urgente (la roja real) va primero (${text.slice(0, 200)})`)
     check(!/SIMULACRO — NO MOVILIZAR RECURSOS/.test(text.split('Otras alertas pendientes')[0]), `${tag}: la alerta real muestra la leyenda de simulacro`)
-    check(/Otras alertas pendientes \(1\)/.test(text) && /Simulacro/.test(text.split('Otras alertas pendientes')[1] ?? ''), `${tag}: el simulacro no queda a mano en "Otras alertas"`)
+    check(/Otras alertas pendientes \(1\)/.test(text) && /SIMULACRO · ALERTA/.test(text.split('Otras alertas pendientes')[1] ?? ''), `${tag}: el simulacro no queda a mano en "Otras alertas"`)
     check(await noHorizontalScroll(page), `${tag}: desborde horizontal`)
     // Se puede mirar la otra sin confirmar la primera: lleva su leyenda y nada se confirma por mirarla.
     await overlay(page).locator('.ra-ov-other').first().click()
@@ -597,6 +597,207 @@ async function returnAfterLoginFlow(browser) {
   }
 }
 
+// ---- Puerta global: la alerta aparece sola, sin pasar por la campanita ----
+// Lo que se simula es lo que pasa en un teléfono: la aplicación está abierta en una pantalla cualquiera, la alerta se crea después y
+// llega el aviso del sistema (el service worker le avisa a la ventana). Nadie toca la campanita ni el indicador del encabezado.
+const pushMessage = (page, alertId = null) =>
+  page.evaluate((id) => navigator.serviceWorker.dispatchEvent(new MessageEvent('message', { data: { type: 'regional-alert-push', alert_id: id } })), alertId)
+const insideViewport = (box, vp) => box && box.x >= -0.5 && box.y >= -0.5 && box.x + box.width <= vp.width + 0.5 && box.y + box.height <= vp.height + 0.5
+
+async function gateFlow(browser, { width, theme }) {
+  const tag = 'puerta global ' + width + 'px ' + theme
+  const { context, page, calls } = await open(browser, 'receptor_roja', { width, theme })
+  try {
+    const S = context.mock80.state
+    S.lifted = true // todavía no hay alerta
+    await page.goto(BASE + '/calendario', { timeout: 30000 })
+    await page.waitForTimeout(1200)
+    check((await overlay(page).count()) === 0, tag + ': hay pantalla de alerta sin que haya alerta')
+    const bellBefore = await page.locator('[aria-label^="Notificaciones"]').count()
+    S.lifted = false
+    await pushMessage(page)
+    await overlay(page).waitFor({ timeout: 6000 })
+    check(bellBefore === 1, tag + ': no hay campanita en el encabezado para comparar')
+    const text = (await overlay(page).innerText()).replace(/\s+/g, ' ')
+    check(/ALERTA ROJA/.test(text) && /Convocatoria real/.test(text), tag + ': la pantalla no dice alerta roja real (' + text.slice(0, 160) + ')')
+    check(/Conectado|Actualizando/.test(text), tag + ': la pantalla no muestra el estado de la conexión (' + text.slice(0, 220) + ')')
+    check(await page.evaluate(() => document.getElementById('root')?.hasAttribute('inert') === true), tag + ': el fondo no quedó bloqueado mientras la alerta está a la vista')
+    check(await noHorizontalScroll(page), tag + ': desborde horizontal')
+    const vp = page.viewportSize()
+    const primary = overlay(page).locator('.ra-ov-primary')
+    const box = await primary.boundingBox()
+    check(insideViewport(box, vp), tag + ': el botón principal no está completo dentro de la pantalla (' + JSON.stringify(box) + ')')
+    // Tocar algo que no es un botón habilita el sonido y quita el cartel: el botón principal no se corre ni un píxel.
+    await overlay(page).locator('.ra-overlay-sub').click()
+    const box2 = await primary.boundingBox()
+    check(box && box2 && Math.abs(box.y - box2.y) < 0.5 && Math.abs(box.height - box2.height) < 0.5, tag + ': el botón principal se movió al habilitarse el sonido (' + JSON.stringify([box, box2]) + ')')
+    await primary.click()
+    await overlay(page).waitFor({ state: 'detached', timeout: 8000 })
+    check(calls().filter((c) => c === 'regional_alert_acknowledge').length === 1, tag + ': la confirmación no se registró una sola vez')
+    check(await page.evaluate(() => document.getElementById('root')?.hasAttribute('inert') !== true), tag + ': el fondo siguió bloqueado después de confirmar')
+  } catch (error) {
+    await fail(page, tag, error)
+  } finally {
+    await context.close()
+  }
+}
+
+// El primer toque de la persona sobre el botón principal confirma: nada que aparezca o cambie en la pantalla se lo come.
+async function gateFirstTapFlow(browser, { width, theme }) {
+  const tag = 'primer toque ' + width + 'px ' + theme
+  const { context, page, calls } = await open(browser, 'receptor_alerta', { width, theme })
+  try {
+    await page.goto(BASE + '/panel', { timeout: 30000 })
+    await overlay(page).waitFor({ timeout: 15000 })
+    // Primer y único toque de la sesión, directo al botón (el cartel del sonido todavía está a la vista).
+    await overlay(page).locator('.ra-ov-primary').click()
+    await overlay(page).waitFor({ state: 'detached', timeout: 8000 })
+    check(calls().filter((c) => c === 'regional_alert_acknowledge').length === 1, tag + ': el primer toque no confirmó la recepción')
+  } catch (error) {
+    await fail(page, tag, error)
+  } finally {
+    await context.close()
+  }
+}
+
+// Volver de segundo plano con la alerta ya creada: aparece sola.
+async function returnFromBackgroundFlow(browser) {
+  const tag = 'volver de segundo plano'
+  const { context, page } = await open(browser, 'receptor_alerta', { width: 360 })
+  try {
+    const S = context.mock80.state
+    S.lifted = true
+    await page.goto(BASE + '/mapa', { timeout: 30000 })
+    await page.waitForTimeout(1200)
+    S.lifted = false
+    await page.evaluate(() => { window.dispatchEvent(new Event('focus')); document.dispatchEvent(new Event('visibilitychange')) })
+    await overlay(page).waitFor({ timeout: 6000 })
+    check(/ALERTA AMARILLA/.test(await overlay(page).innerText()), tag + ': no apareció la alerta amarilla al volver')
+  } catch (error) {
+    await fail(page, tag, error)
+  } finally {
+    await context.close()
+  }
+}
+
+// Tocar el aviso del sistema abre la convocatoria: la pantalla operativa aparece igual (confirmar de un toque); si la persona abre la
+// convocatoria desde ahí, dentro de ella no se superpone nada, y al salir sin confirmar la pantalla vuelve.
+async function openedFromPushFlow(browser) {
+  const tag = 'abierta desde el aviso del sistema'
+  const { context, page, calls } = await open(browser, 'receptor_alerta', { width: 360 })
+  try {
+    await page.goto(BASE + '/alertas-regionales/' + AL.real + '?cuartel=' + AL.sPend, { timeout: 30000 })
+    await overlay(page).waitFor({ timeout: 15000 })
+    check(new URL(page.url()).pathname === '/alertas-regionales/' + AL.real, tag + ': la persona no quedó en la convocatoria (' + page.url() + ')')
+    await overlay(page).getByRole('button', { name: 'Abrir la convocatoria' }).click()
+    await overlay(page).waitFor({ state: 'detached', timeout: 6000 })
+    check(new URL(page.url()).pathname === '/alertas-regionales/' + AL.real, tag + ': abrir la convocatoria cambió de pantalla')
+    await page.waitForTimeout(1500)
+    check((await overlay(page).count()) === 0, tag + ': la pantalla de alerta se superpuso dentro de la convocatoria que la persona abrió')
+    // Sale sin confirmar: vuelve la pantalla.
+    await page.locator('a.app-header-home').click()
+    await overlay(page).waitFor({ timeout: 8000 })
+    check(!calls().includes('regional_alert_acknowledge'), tag + ': se confirmó sin que nadie lo pidiera')
+  } catch (error) {
+    await fail(page, tag, error)
+  } finally {
+    await context.close()
+  }
+}
+
+// Una consulta colgada (la conexión murió mientras la aplicación estaba en segundo plano) no demora a la alerta que llega después.
+async function hungRequestFlow(browser) {
+  const tag = 'consulta colgada'
+  const { context, page } = await open(browser, 'receptor_roja', { width: 360 })
+  try {
+    const S = context.mock80.state
+    S.lifted = true
+    let held = 0
+    await context.route('**/rpc/regional_alert_my_active*', async (route) => {
+      if (S.holdNext && held === 0) {
+        held += 1
+        await new Promise((resolve) => setTimeout(resolve, 20000))
+      }
+      await route.fallback().catch(() => undefined)
+    })
+    await page.goto(BASE + '/calendario', { timeout: 30000 })
+    await page.waitForTimeout(1500)
+    S.holdNext = true
+    await page.evaluate(() => document.dispatchEvent(new Event('visibilitychange'))) // esta consulta se cuelga
+    await page.waitForTimeout(400)
+    S.lifted = false
+    const t0 = Date.now()
+    await pushMessage(page)
+    await overlay(page).waitFor({ timeout: 12000 })
+    check(Date.now() - t0 < 9000, tag + ': la alerta esperó a la consulta colgada (' + (Date.now() - t0) + ' ms)')
+  } catch (error) {
+    await fail(page, tag, error)
+  } finally {
+    await context.close()
+  }
+}
+
+// Sin red: la alerta sigue a la vista, lo dice, y el botón no sale de la pantalla; al volver la red, lo dice también.
+async function offlineFlow(browser) {
+  const tag = 'sin conexión'
+  const { context, page } = await open(browser, 'receptor_alerta', { width: 360 })
+  try {
+    await page.goto(BASE + '/panel', { timeout: 30000 })
+    await overlay(page).waitFor({ timeout: 15000 })
+    await context.setOffline(true)
+    await page.locator('.ra-ov-offline').waitFor({ timeout: 6000 })
+    check(/Sin conexión/.test(await overlay(page).locator('.ra-ov-status').innerText()), tag + ': la línea de estado no dice que no hay conexión')
+    check(insideViewport(await overlay(page).locator('.ra-ov-primary').boundingBox(), page.viewportSize()), tag + ': el botón principal salió de la pantalla con el aviso de conexión')
+    await context.setOffline(false)
+    await page.locator('.ra-ov-offline').waitFor({ state: 'detached', timeout: 8000 })
+  } catch (error) {
+    await fail(page, tag, error)
+  } finally {
+    await context.close()
+  }
+}
+
+// Teléfono de lado: las acciones quedan a la vista (a la derecha) y nada se corta, en dos tamaños de teléfono horizontal.
+async function landscapeFlow(browser) {
+  for (const [width, height] of [[740, 360], [568, 320]]) {
+    const tag = 'teléfono de lado ' + width + 'x' + height
+    const { context, page } = await open(browser, 'receptor_roja', { width, height })
+    try {
+      await page.goto(BASE + '/panel', { timeout: 30000 })
+      await overlay(page).waitFor({ timeout: 15000 })
+      const vp = page.viewportSize()
+      const primary = await overlay(page).locator('.ra-ov-primary').boundingBox()
+      check(insideViewport(primary, vp), tag + ': el botón principal no entra en la pantalla (' + JSON.stringify(primary) + ')')
+      check(primary && primary.x > vp.width * 0.5, tag + ': las acciones no quedaron en la columna de la derecha (' + JSON.stringify(primary) + ')')
+      const head = await overlay(page).locator('.ra-ov-head').boundingBox()
+      check(insideViewport(head, vp) && head.y <= 1, tag + ': la cabecera no está a la vista')
+      check(await noHorizontalScroll(page), tag + ': desborde horizontal')
+    } catch (error) {
+      await fail(page, tag, error)
+    } finally {
+      await context.close()
+    }
+  }
+}
+
+// La opción propia de sonido: apagada, la pantalla lo dice y la alerta sigue funcionando.
+async function soundOptionFlow(browser) {
+  const tag = 'sonido apagado en la aplicación'
+  const { context, page } = await open(browser, 'receptor_roja', { width: 360 })
+  try {
+    await context.addInitScript(() => localStorage.setItem('siger4-alert-sound', 'off'))
+    await page.goto(BASE + '/panel', { timeout: 30000 })
+    await overlay(page).waitFor({ timeout: 15000 })
+    check(/sonido de las alertas está apagado/.test(await overlay(page).innerText()), tag + ': la pantalla no avisa que el sonido está apagado')
+    await overlay(page).locator('.ra-ov-primary').click()
+    await overlay(page).waitFor({ state: 'detached', timeout: 8000 })
+  } catch (error) {
+    await fail(page, tag, error)
+  } finally {
+    await context.close()
+  }
+}
+
 const app = await startApp()
 const browser = await chromium.launch(process.env.CHROME_PATH ? { executablePath: process.env.CHROME_PATH } : { channel: 'chrome' })
 try {
@@ -622,12 +823,20 @@ try {
     await homeFlow(browser, view)
     await overlayFlow(browser, view)
     await severalAlertsFlow(browser, view)
+    await gateFlow(browser, view)
+    await gateFirstTapFlow(browser, view)
     process.stdout.write(`  ${view.width}px · ${view.theme}: recorridos completos\n`)
   }
   await noAccessFlow(browser)
   await quickDrillDeniedFlow(browser)
   await reducedMotionFlow(browser)
   await returnAfterLoginFlow(browser)
+  await returnFromBackgroundFlow(browser)
+  await openedFromPushFlow(browser)
+  await hungRequestFlow(browser)
+  await offlineFlow(browser)
+  await landscapeFlow(browser)
+  await soundOptionFlow(browser)
 } finally {
   await browser.close()
   app?.kill()

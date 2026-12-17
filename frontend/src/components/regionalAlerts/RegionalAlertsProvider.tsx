@@ -3,10 +3,11 @@ import type { ReactNode } from 'react'
 import { supabase } from '../../lib/supabaseClient'
 import { useAuth } from '../../hooks/useAuth'
 import { NO_CONTROL, RegionalAlertsContext } from '../../hooks/regionalAlertsContext'
-import type { ControlSummary, RegionalAlertsContextValue } from '../../hooks/regionalAlertsContext'
+import type { ControlSummary, OpenAlertSummary, RegionalAlertsContextValue } from '../../hooks/regionalAlertsContext'
 import { NO_ALERT_ACCESS, fetchAlertAccess, fetchAlerts, fetchMyActiveAlerts } from '../../lib/api/regionalAlerts'
-import type { ActiveAlertItem, AlertListItem, RegionalAlertAccess } from '../../lib/api/regionalAlerts'
+import type { ActiveAlertItem, AlertListItem, AlertSummaryCounts, RegionalAlertAccess } from '../../lib/api/regionalAlerts'
 import { postgrestCode } from '../../lib/api/errors'
+import { closeStaleAlertNotifications } from '../../lib/alertNotifications'
 
 // Estado de Alertas Regionales para toda la aplicación: qué puede hacer la persona (para el menú) y qué alertas tiene que
 // atender ahora (para el aviso a pantalla completa, el indicador del encabezado y el bloque del Inicio).
@@ -16,13 +17,28 @@ import { postgrestCode } from '../../lib/api/errors'
 // segundos mientras la pantalla está a la vista. Ninguna de las tres reemplaza a las demás: si una falla, siguen las otras.
 // Nada de esto depende de que la Coordinación tenga la aplicación abierta.
 
+function openLevel(counts: AlertSummaryCounts): OpenAlertSummary['level'] {
+  if (counts.roja > 0) return 'roja'
+  if (counts.amarilla > 0) return 'amarilla'
+  return 'levantada'
+}
+
+// Más urgente primero: una convocatoria real antes que un simulacro, y dentro de cada tipo la roja antes que la amarilla; a igual
+// urgencia, la más reciente.
+const LEVEL_RANK = { roja: 0, amarilla: 1, levantada: 2 } as const
+
 function summarize(list: AlertListItem[]): ControlSummary {
   const open = list.filter((item) => item.status === 'activa' || item.status === 'movilizacion_parcial' || item.status === 'rojas_levantadas' || item.status === 'amarillas_levantadas')
+  const alerts: OpenAlertSummary[] = open
+    .filter((item): item is AlertListItem & { counts: AlertSummaryCounts } => item.counts !== null)
+    .map((item) => ({ id: item.id, code: item.code, kind: item.kind, description: item.description, issued_at: item.issued_at, level: openLevel(item.counts), counts: item.counts }))
+    .sort((a, b) => (a.kind === b.kind ? 0 : a.kind === 'real' ? -1 : 1) || LEVEL_RANK[a.level] - LEVEL_RANK[b.level] || (b.issued_at ?? '').localeCompare(a.issued_at ?? ''))
   return {
     open: open.length,
     noResponse: open.reduce((sum, item) => sum + (item.counts?.sin_respuesta ?? 0), 0),
     contactPending: open.reduce((sum, item) => sum + (item.counts?.contactos_pendientes ?? 0), 0),
     singleId: open.length === 1 ? open[0].id : null,
+    alerts,
   }
 }
 
@@ -75,6 +91,9 @@ export function RegionalAlertsProvider({ children }: { children: ReactNode }) {
       }
       const signature = items.map((i) => `${i.alert_station_id}:${i.state}:${i.level}:${i.lifted_at ?? ''}:${i.sheet_status}`).join('|')
       setActive(items)
+      // Un aviso del sistema que pide confirmar no debe quedar en la barra del teléfono cuando ya no hay nada que confirmar (lo
+      // confirmó otra persona del cuartel, se levantó la convocatoria). Solo con una consulta que salió bien: sin red no se sabe.
+      void closeStaleAlertNotifications(new Set(items.filter(needsAttention).map((item) => item.alert_station_id)))
       if (signature !== lastSignature.current) {
         lastSignature.current = signature
         setVersion((v) => v + 1)

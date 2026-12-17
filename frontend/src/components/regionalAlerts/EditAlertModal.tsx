@@ -1,10 +1,11 @@
-import { useState } from 'react'
+import { useMemo, useState } from 'react'
 import type { FormEvent } from 'react'
-import { AlertModal } from './AlertModal'
+import { FormSheet } from '../ui/FormSheet'
+import { LocationFields } from './LocationFields'
 import { updateAlert } from '../../lib/api/regionalAlerts'
 import type { AlertData } from '../../lib/api/regionalAlerts'
 import { describeSupabaseError } from '../../lib/api/errors'
-import { normalizeUrl } from '../../lib/contact'
+import { parseLocationLink } from '../../lib/locationLink'
 
 interface EditAlertModalProps {
   alert: AlertData
@@ -12,26 +13,27 @@ interface EditAlertModalProps {
   onDone: (changed: boolean) => void
 }
 
-function parseCoordinate(text: string, min: number, max: number): number | null | 'invalid' {
-  const clean = text.trim().replace(',', '.')
-  if (!clean) return null
-  const value = Number(clean)
-  if (!Number.isFinite(value) || value < min || value > max) return 'invalid'
-  return value
-}
+const FORM_ID = 'ra-edit-form'
 
 // Edita los datos de la convocatoria (no el tipo ni los cuarteles). Cada cambio queda en la historia con lo anterior y lo nuevo, y
-// si otra persona la modificó mientras tanto la base lo avisa en vez de pisar su cambio.
+// si otra persona la modificó mientras tanto la base lo avisa en vez de pisar su cambio. Se abre a pantalla completa en el celular.
+//
+// Ubicación: solo enlace y referencia. Las coordenadas que ya tenga la convocatoria no se tocan salvo que cambie el enlace; si
+// cambia, se toman del enlace nuevo (o quedan vacías), para que no quede una ubicación vieja que contradiga al enlace.
 export function EditAlertModal({ alert, onClose, onDone }: EditAlertModalProps) {
   const [description, setDescription] = useState(alert.description)
   const [collaboration, setCollaboration] = useState(alert.collaboration_needed ?? '')
   const [reference, setReference] = useState(alert.reference_point ?? '')
   const [url, setUrl] = useState(alert.location_url ?? '')
-  const [lat, setLat] = useState(alert.latitude === null ? '' : String(alert.latitude))
-  const [lng, setLng] = useState(alert.longitude === null ? '' : String(alert.longitude))
   const [instructions, setInstructions] = useState(alert.general_instructions ?? '')
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
+
+  const link = useMemo(() => parseLocationLink(url), [url])
+  const linkError = link && !link.ok ? link.reason : null
+  const urlChanged = url.trim() !== (alert.location_url ?? '').trim()
+  const dirty =
+    description !== alert.description || collaboration !== (alert.collaboration_needed ?? '') || reference !== (alert.reference_point ?? '') || urlChanged || instructions !== (alert.general_instructions ?? '')
 
   async function submit(event: FormEvent) {
     event.preventDefault()
@@ -39,21 +41,11 @@ export function EditAlertModal({ alert, onClose, onDone }: EditAlertModalProps) 
       setError('Escribí qué ocurre.')
       return
     }
-    const latitude = parseCoordinate(lat, -90, 90)
-    const longitude = parseCoordinate(lng, -180, 180)
-    if (latitude === 'invalid' || longitude === 'invalid') {
-      setError('Las coordenadas no son válidas. Ejemplo: -31.63330 y -60.70000.')
+    if (linkError) {
+      setError(linkError)
       return
     }
-    if ((latitude === null) !== (longitude === null)) {
-      setError('Cargá latitud y longitud juntas, o dejá las dos vacías.')
-      return
-    }
-    const cleanUrl = url.trim() ? normalizeUrl(url) : null
-    if (url.trim() && !cleanUrl) {
-      setError('El enlace de ubicación tiene que empezar con http:// o https://.')
-      return
-    }
+    const location = link && link.ok ? link.value : null
     setBusy(true)
     setError(null)
     try {
@@ -63,9 +55,8 @@ export function EditAlertModal({ alert, onClose, onDone }: EditAlertModalProps) 
           description: description.trim(),
           collaboration_needed: collaboration.trim(),
           reference_point: reference.trim(),
-          location_url: cleanUrl ?? '',
-          latitude,
-          longitude,
+          location_url: location?.url ?? '',
+          ...(urlChanged ? { latitude: location?.latitude ?? null, longitude: location?.longitude ?? null } : {}),
           general_instructions: instructions.trim(),
         },
         alert.version,
@@ -78,34 +69,32 @@ export function EditAlertModal({ alert, onClose, onDone }: EditAlertModalProps) 
   }
 
   return (
-    <AlertModal title="Editar datos de la convocatoria" onClose={onClose} wide locked={busy}>
-      <form onSubmit={submit} noValidate>
+    <FormSheet
+      title="Editar datos de la convocatoria"
+      dirty={dirty}
+      busy={busy}
+      onClose={onClose}
+      footer={
+        <>
+          <button type="submit" form={FORM_ID} className="btn btn-primary btn-lg grow" disabled={busy}>
+            {busy ? 'Guardando…' : 'Guardar cambios'}
+          </button>
+          <button type="button" className="btn btn-outlined btn-lg" onClick={onClose} disabled={busy}>
+            Cancelar
+          </button>
+        </>
+      }
+    >
+      <form id={FORM_ID} className="ra-form" onSubmit={submit} noValidate>
         <div className="field">
           <label htmlFor="ra-ed-desc">Qué ocurre</label>
-          <textarea id="ra-ed-desc" rows={3} maxLength={1500} value={description} onChange={(event) => setDescription(event.target.value)} disabled={busy} />
+          <textarea id="ra-ed-desc" rows={3} maxLength={1000} value={description} onChange={(event) => setDescription(event.target.value)} disabled={busy} />
         </div>
         <div className="field">
           <label htmlFor="ra-ed-collab">Colaboración necesaria</label>
           <textarea id="ra-ed-collab" rows={2} maxLength={1000} value={collaboration} onChange={(event) => setCollaboration(event.target.value)} disabled={busy} />
         </div>
-        <div className="field">
-          <label htmlFor="ra-ed-ref">Punto de referencia</label>
-          <input id="ra-ed-ref" type="text" maxLength={300} value={reference} onChange={(event) => setReference(event.target.value)} disabled={busy} />
-        </div>
-        <div className="ra-two-cols">
-          <div className="field">
-            <label htmlFor="ra-ed-lat">Latitud</label>
-            <input id="ra-ed-lat" type="text" inputMode="decimal" value={lat} onChange={(event) => setLat(event.target.value)} disabled={busy} />
-          </div>
-          <div className="field">
-            <label htmlFor="ra-ed-lng">Longitud</label>
-            <input id="ra-ed-lng" type="text" inputMode="decimal" value={lng} onChange={(event) => setLng(event.target.value)} disabled={busy} />
-          </div>
-        </div>
-        <div className="field">
-          <label htmlFor="ra-ed-url">Enlace de ubicación</label>
-          <input id="ra-ed-url" type="url" inputMode="url" maxLength={500} value={url} onChange={(event) => setUrl(event.target.value)} disabled={busy} placeholder="https://" />
-        </div>
+        <LocationFields url={url} reference={reference} onUrl={setUrl} onReference={setReference} disabled={busy} urlError={linkError} />
         <div className="field">
           <label htmlFor="ra-ed-instr">Instrucciones generales</label>
           <textarea id="ra-ed-instr" rows={3} maxLength={1500} value={instructions} onChange={(event) => setInstructions(event.target.value)} disabled={busy} />
@@ -115,15 +104,7 @@ export function EditAlertModal({ alert, onClose, onDone }: EditAlertModalProps) 
             {error}
           </p>
         )}
-        <div className="modal-actions">
-          <button type="button" className="btn btn-outlined" onClick={onClose} disabled={busy}>
-            Cancelar
-          </button>
-          <button type="submit" className="btn btn-primary" disabled={busy}>
-            {busy ? 'Guardando…' : 'Guardar cambios'}
-          </button>
-        </div>
       </form>
-    </AlertModal>
+    </FormSheet>
   )
 }

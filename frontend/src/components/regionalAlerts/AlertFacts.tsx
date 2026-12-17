@@ -1,5 +1,5 @@
 import { Icon } from '../ui/Icon'
-import { buildMapsUrl, normalizeUrl } from '../../lib/contact'
+import { locationTarget } from '../../lib/locationLink'
 
 interface AlertFactsProps {
   description: string
@@ -7,6 +7,7 @@ interface AlertFactsProps {
   requestingStation?: string | null
   referencePoint?: string | null
   locationUrl?: string | null
+  // Las coordenadas guardadas no se muestran como números: solo sirven para armar el enlace si la convocatoria no trae uno.
   latitude?: number | null
   longitude?: number | null
   instructions?: string | null
@@ -14,16 +15,18 @@ interface AlertFactsProps {
   redInstructions?: string | null
 }
 
-function hasCoordinates(lat: number | null | undefined, lng: number | null | undefined): lat is number {
-  return typeof lat === 'number' && typeof lng === 'number' && Number.isFinite(lat) && Number.isFinite(lng)
+// Botón grande para abrir la ubicación: pensado para tocarlo con el pulgar, con guantes o apurado.
+export function LocationButton({ href, label }: { href: string; label: string }) {
+  return (
+    <a href={href} target="_blank" rel="noopener noreferrer" className="btn btn-outlined ra-map-btn">
+      <Icon name="mapPin" size={18} /> Abrir ubicación en {label}
+    </a>
+  )
 }
 
 // Datos de la convocatoria tal como los lee quien tiene que actuar: qué pasó, qué se necesita, dónde y qué hacer.
-// El enlace de ubicación solo se arma si es http(s): nunca se pone un enlace sin revisar en la pantalla.
 export function AlertFacts({ description, collaboration, requestingStation, referencePoint, locationUrl, latitude, longitude, instructions, redInstructions }: AlertFactsProps) {
-  const safeLocation = locationUrl ? normalizeUrl(locationUrl) : null
-  const coordsUrl = hasCoordinates(latitude, longitude) ? buildMapsUrl(`${latitude},${longitude}`) : null
-  const link = safeLocation ?? coordsUrl
+  const target = locationTarget(locationUrl, latitude, longitude)
   return (
     <dl className="ra-facts">
       <div>
@@ -42,25 +45,12 @@ export function AlertFacts({ description, collaboration, requestingStation, refe
           <dd>{collaboration}</dd>
         </div>
       )}
-      {(referencePoint || link || hasCoordinates(latitude, longitude)) && (
+      {(referencePoint || target) && (
         <div>
-          <dt>Punto de referencia</dt>
+          <dt>Lugar</dt>
           <dd>
-            {referencePoint && <span>{referencePoint}</span>}
-            {hasCoordinates(latitude, longitude) && (
-              <span className="ra-facts-coords">
-                {' '}
-                ({latitude!.toFixed(5)}, {longitude!.toFixed(5)})
-              </span>
-            )}
-            {link && (
-              <>
-                {' '}
-                <a href={link} target="_blank" rel="noopener noreferrer" className="ra-facts-link">
-                  <Icon name="mapPin" size={14} /> Ver ubicación
-                </a>
-              </>
-            )}
+            {referencePoint && <span className="ra-facts-place">{referencePoint}</span>}
+            {target && <LocationButton href={target.href} label={target.label} />}
           </dd>
         </div>
       )}

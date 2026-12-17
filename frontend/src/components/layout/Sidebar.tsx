@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Link, NavLink, useLocation } from 'react-router-dom'
 import { NAV_ITEMS, NAV_SECTIONS, isNavItemVisible, navItemLabel } from './navigation'
 import type { NavContext } from './navigation'
@@ -38,6 +38,20 @@ export function Sidebar({ open, onClose, modal = false }: SidebarProps) {
   const asideRef = useRef<HTMLElement>(null)
   const closeRef = useRef<HTMLButtonElement>(null)
   const { pathname } = useLocation()
+  const [leaving, setLeaving] = useState(false)
+
+  // Cerrar sesión: el botón avisa que está cerrando y la pantalla baja de intensidad (body.is-leaving); sin doble toque.
+  async function handleSignOut() {
+    if (leaving) return
+    setLeaving(true)
+    document.body.classList.add('is-leaving')
+    try {
+      await signOut()
+    } finally {
+      document.body.classList.remove('is-leaving')
+      setLeaving(false)
+    }
+  }
 
   // Menú del celular cerrado: queda fuera de la pantalla y también fuera del alcance del teclado y del
   // lector de pantalla (antes el Tab entraba a enlaces que no se veían).
@@ -113,9 +127,9 @@ export function Sidebar({ open, onClose, modal = false }: SidebarProps) {
           <UserAvatar avatarUrl={profile?.avatar_url} />
           <span className="sidebar-user-name">{profile?.full_name ?? 'Usuario'}</span>
         </Link>
-        <button type="button" className="btn btn-outlined btn-block" onClick={() => signOut()}>
-          <Icon name="logout" size={16} />
-          Cerrar sesión
+        <button type="button" className="btn btn-outlined btn-block" onClick={() => void handleSignOut()} disabled={leaving} aria-busy={leaving || undefined}>
+          {!leaving && <Icon name="logout" size={16} />}
+          {leaving ? 'Cerrando sesión…' : 'Cerrar sesión'}
         </button>
       </div>
     </aside>

@@ -3,6 +3,10 @@
 // Lo que esto SÍ hace: con la aplicación abierta y el sonido habilitado, la alerta roja suena como una sirena (dos tonos
 // alternados, más grave y más largo) y la amarilla como dos pitidos agudos cada pocos segundos: los dos suenan distinto a
 // cualquier otra notificación de SIGER4.
+// Nada de esto puede impedir ni demorar una confirmación: cualquier falla del audio o de la vibración (contexto cerrado, navegador que
+// no la permite) se absorbe acá y la pantalla sigue funcionando. Con la aplicación en segundo plano el sonido se detiene (lo pone el
+// sistema con la notificación push) y se retoma al volver, si la alerta sigue sin confirmar.
+//
 // Lo que NO hace ni promete (límites de una PWA): el navegador solo deja sonar después de que la persona tocó la pantalla al
 // menos una vez en la sesión; no pasa por encima del modo silencio ni de "No molestar"; con la aplicación cerrada o en segundo
 // plano el sonido lo pone el sistema para la notificación push, no esta función.
@@ -27,8 +31,12 @@ function getContext(): AudioContext | null {
 
 // Se llama desde un toque o una tecla de la persona (el navegador lo exige). Seguro de llamar muchas veces.
 export function unlockAlertAudio(): void {
-  const ctx = getContext()
-  if (ctx && ctx.state === 'suspended') void ctx.resume().catch(() => undefined)
+  try {
+    const ctx = getContext()
+    if (ctx && ctx.state === 'suspended') void ctx.resume().catch(() => undefined)
+  } catch {
+    // sin audio: la confirmación no depende de él
+  }
 }
 
 export function isAlertAudioReady(): boolean {
@@ -51,40 +59,89 @@ function beep(ctx: AudioContext, frequency: number, startIn: number, duration: n
   osc.stop(start + duration + 0.02)
 }
 
+function vibrate(pattern: number | number[]) {
+  try {
+    if (typeof navigator !== 'undefined' && 'vibrate' in navigator) navigator.vibrate(pattern)
+  } catch {
+    // el navegador no la permite
+  }
+}
+
 function cycle(level: AlertSoundLevel) {
+  try {
+    playCycle(level)
+  } catch {
+    // un fallo de audio nunca rompe la pantalla
+  }
+}
+
+function playCycle(level: AlertSoundLevel) {
   const ctx = getContext()
   if (!ctx || ctx.state !== 'running') return
   if (level === 'roja') {
     // Sirena: 960 Hz / 640 Hz, cuatro tonos de 0,35 s cada 1,6 s.
     for (let i = 0; i < 4; i += 1) beep(ctx, i % 2 === 0 ? 960 : 640, i * 0.38, 0.36, 'sawtooth', 0.22)
-    if (typeof navigator !== 'undefined' && 'vibrate' in navigator) navigator.vibrate([700, 200, 700, 200, 700])
+    vibrate([700, 200, 700, 200, 700])
   } else {
     // Dos pitidos agudos cada 3 segundos.
     beep(ctx, 1320, 0, 0.18, 'sine', 0.2)
     beep(ctx, 1320, 0.28, 0.18, 'sine', 0.2)
-    if (typeof navigator !== 'undefined' && 'vibrate' in navigator) navigator.vibrate([400, 150, 400])
+    vibrate([400, 150, 400])
   }
 }
 
-export function startAlertSound(level: AlertSoundLevel): void {
-  if (playing === level && timer !== null) return
-  stopAlertSound()
-  playing = level
+function clearTimer() {
+  if (timer !== null) window.clearInterval(timer)
+  timer = null
+}
+
+function runTimer(level: AlertSoundLevel) {
+  clearTimer()
   cycle(level)
   timer = window.setInterval(() => cycle(level), level === 'roja' ? 1600 : 3000)
 }
 
+// En segundo plano se calla (y deja de vibrar); al volver a la aplicación, si la alerta sigue ahí, retoma.
+let watching = false
+function onVisibility() {
+  if (document.visibilityState === 'hidden') {
+    clearTimer()
+    vibrate(0)
+  } else if (playing && timer === null) {
+    runTimer(playing)
+  }
+}
+
+export function startAlertSound(level: AlertSoundLevel): void {
+  try {
+    if (playing === level && timer !== null) return
+    stopAlertSound()
+    playing = level
+    if (!watching && typeof document !== 'undefined') {
+      document.addEventListener('visibilitychange', onVisibility)
+      watching = true
+    }
+    if (document.visibilityState === 'hidden') return
+    runTimer(level)
+  } catch {
+    // sin sonido: la alerta se atiende igual
+  }
+}
+
 export function stopAlertSound(): void {
-  if (timer !== null) window.clearInterval(timer)
-  timer = null
+  clearTimer()
   playing = null
-  if (typeof navigator !== 'undefined' && 'vibrate' in navigator) navigator.vibrate(0)
+  vibrate(0)
 }
 
 // Tono corto de "listo" (confirmaste la recepción, enviaste la ficha).
 export function playDoneTone(): void {
-  const ctx = getContext()
-  if (!ctx || ctx.state !== 'running') return
-  beep(ctx, 660, 0, 0.12, 'sine', 0.15)
-  beep(ctx, 880, 0.14, 0.18, 'sine', 0.15)
+  try {
+    const ctx = getContext()
+    if (!ctx || ctx.state !== 'running') return
+    beep(ctx, 660, 0, 0.12, 'sine', 0.15)
+    beep(ctx, 880, 0.14, 0.18, 'sine', 0.15)
+  } catch {
+    // sin tono: no importa
+  }
 }

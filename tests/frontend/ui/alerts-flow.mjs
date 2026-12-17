@@ -68,7 +68,10 @@ function check(ok, message) {
   if (!ok) failures.push(message)
 }
 
-async function open(browser, personaId, { width = 360, height = 640, theme = 'light' } = {}) {
+// Alto real de cada teléfono de prueba: 320×568, 360×800 y 390×844 (y 1366×860 de escritorio).
+const heightFor = (width) => (width <= 320 ? 568 : width <= 360 ? 800 : width <= 390 ? 844 : width <= 768 ? 900 : 860)
+
+async function open(browser, personaId, { width = 360, height = heightFor(width), theme = 'light' } = {}) {
   const persona = PERSONAS[personaId]
   const mobile = width <= 768
   const context = await browser.newContext({ viewport: { width, height }, isMobile: mobile, hasTouch: mobile, userAgent: mobile ? ANDROID : undefined, locale: 'es-AR' })
@@ -89,6 +92,8 @@ async function open(browser, personaId, { width = 360, height = 640, theme = 'li
 
 // Con ALERTS_DEBUG=1 se agrega lo que la pantalla mostraba al fallar.
 async function fail(page, tag, error) {
+  // Con ALERTS_SHOTS=<carpeta> también se guarda una captura de lo que se veía.
+  if (process.env.ALERTS_SHOTS) await page.screenshot({ path: join(process.env.ALERTS_SHOTS, `${tag.replace(/[^a-z0-9]+/gi, '_')}.png`) }).catch(() => undefined)
   let extra = ''
   if (process.env.ALERTS_DEBUG) extra = ' | ' + (await page.locator('body').innerText().catch(() => '')).replace(/\s+/g, ' ').slice(0, 700) + ' | ' + page.url()
   failures.push(`${tag}: ${String(error.message).split('\n')[0].slice(0, 160)}${extra}`)
@@ -277,17 +282,352 @@ async function noAccessFlow(browser) {
   }
 }
 
+// Lo que se mandó a la base en la última llamada a ese RPC (el cuerpo tal cual).
+const lastCall = (context, fn) => [...context.mock80.calls].reverse().find((c) => c.fn === fn)?.body
+
+// ---- 6. Alta de convocatoria en pantalla completa: sin coordenadas, enlace + referencia, acciones siempre a mano ----
+async function formFlow(browser, { width, theme }) {
+  const tag = `formulario ${width}px ${theme}`
+  const height = heightFor(width)
+  const { context, page, calls } = await open(browser, 'informatica', { width, height, theme })
+  try {
+    await page.goto(`${BASE}/alertas-regionales/nueva`, { timeout: 30000 })
+    const sheet = page.getByRole('dialog', { name: /Nueva convocatoria/ })
+    await sheet.waitFor({ timeout: 15000 })
+    const m = await page.evaluate(() => {
+      const r = (el) => (el ? el.getBoundingClientRect() : null)
+      const dlg = document.querySelector('.form-sheet')
+      const head = r(document.querySelector('.form-sheet-head'))
+      const body = r(document.querySelector('.form-sheet-body'))
+      const foot = r(document.querySelector('.form-sheet-foot'))
+      const close = r(document.querySelector('.form-sheet-close'))
+      const submit = r(document.querySelector('.form-sheet-foot button[type=submit]'))
+      return { vw: innerWidth, vh: innerHeight, dlg: r(dlg), head, body, foot, close, submit, titleCut: (() => { const t = document.querySelector('.form-sheet-title'); return t ? t.scrollWidth > t.clientWidth + 1 : false })() }
+    })
+    const mobile = width < 720
+    if (mobile) check(m.dlg.width >= m.vw - 1 && m.dlg.height >= m.vh - 1, `${tag}: el formulario no ocupa toda la pantalla (${Math.round(m.dlg.width)}x${Math.round(m.dlg.height)} en ${m.vw}x${m.vh})`)
+    check(m.close && m.close.top >= 0 && m.close.right <= m.vw && m.close.width >= 40 && m.close.height >= 40, `${tag}: el botón de cerrar no está a la vista o es chico`)
+    check(m.submit && m.submit.bottom <= m.vh + 1 && m.submit.height >= 44, `${tag}: el botón principal no está a la vista abajo (${JSON.stringify(m.submit)})`)
+    check(m.body.bottom <= m.foot.top + 1 && m.head.bottom <= m.body.top + 1, `${tag}: el contenido se superpone con el encabezado o con las acciones fijas`)
+    check(!m.titleCut, `${tag}: el título está cortado`)
+    check(await noHorizontalScroll(page), `${tag}: desborde horizontal`)
+    check((await sheet.getByLabel(/latitud|longitud|coordenadas/i).count()) === 0, `${tag}: el formulario todavía pide coordenadas`)
+    check((await sheet.getByLabel('Enlace de ubicación').count()) === 1 && (await sheet.getByLabel('Referencia o indicaciones').count()) === 1, `${tag}: faltan el enlace de ubicación o la referencia`)
+    check(await page.evaluate(() => document.getElementById('root')?.hasAttribute('inert') ?? false), `${tag}: la pantalla de atrás sigue accesible detrás del formulario`)
+    check(await page.evaluate(() => document.activeElement?.closest('.form-sheet') !== null), `${tag}: el foco no está dentro del formulario`)
+
+    // Con el teclado abierto el área visible se achica (aquí, a poco más de la mitad): las acciones y el campo activo siguen a la vista.
+    if (mobile) {
+      await page.setViewportSize({ width, height: Math.round(height * 0.5) })
+      await sheet.getByLabel('Enlace de ubicación').focus()
+      await page.waitForTimeout(400)
+      const k = await page.evaluate(() => {
+        const foot = document.querySelector('.form-sheet-foot').getBoundingClientRect()
+        const field = document.activeElement.getBoundingClientRect()
+        const body = document.querySelector('.form-sheet-body').getBoundingClientRect()
+        return { vh: innerHeight, footBottom: foot.bottom, fieldTop: field.top, fieldBottom: field.bottom, bodyTop: body.top, bodyBottom: body.bottom }
+      })
+      check(k.footBottom <= k.vh + 1, `${tag}: con el teclado abierto las acciones quedan fuera de la pantalla`)
+      check(k.fieldTop >= k.bodyTop - 1 && k.fieldBottom <= k.bodyBottom + 1, `${tag}: con el teclado abierto el campo activo queda tapado`)
+      await page.setViewportSize({ width, height })
+    }
+
+    // Carga solo con enlace (sin coordenadas ni referencia) y emite.
+    await sheet.getByLabel('Cuartel que solicita la colaboración').selectOption({ index: 1 })
+    await sheet.getByLabel('Qué ocurre').fill('Incendio de pastizal con viento fuerte')
+    await sheet.getByLabel('Enlace de ubicación').fill('https://www.google.com/maps/@-31.62,-63.41,15z')
+    check(/Enlace de Google Maps listo/.test(await sheet.innerText()), `${tag}: no se reconoce el enlace de Google Maps`)
+    await sheet.getByLabel('Enlace de ubicación').fill('esto no es un enlace')
+    check(/no puede tener espacios/.test(await sheet.innerText()), `${tag}: un texto con espacios no se explica`)
+    await sheet.getByLabel('Enlace de ubicación').fill('esto-no-es-un-enlace')
+    check(/No parece un enlace/.test(await sheet.innerText()), `${tag}: un enlace inválido no se explica`)
+    await sheet.getByLabel('Enlace de ubicación').fill('https://www.google.com/maps/@-31.62,-63.41,15z')
+    await sheet.getByRole('checkbox').first().check()
+    await sheet.getByRole('button', { name: 'Emitir convocatoria' }).click()
+    await page.locator('.modal').getByRole('button', { name: 'Emitir convocatoria' }).click()
+    await page.waitForURL(new RegExp(`/alertas-regionales/${AL.real}`), { timeout: 10000 })
+    const body = lastCall(context, 'regional_alert_create')
+    const p = body?.p_payload
+    check(calls().includes('regional_alert_create') && body?.p_issue === true, `${tag}: no se emitió la convocatoria`)
+    check(p && p.kind === 'real' && p.location_url === 'https://www.google.com/maps/@-31.62,-63.41,15z' && p.latitude === -31.62 && p.longitude === -63.41 && !('reference_point' in p && p.reference_point), `${tag}: lo enviado no es el esperado (${JSON.stringify(p)})`)
+
+    // Salir con datos sin guardar pide confirmación; con el formulario vacío, no.
+    await page.goto(`${BASE}/alertas-regionales/nueva`, { timeout: 30000 })
+    await sheet.waitFor({ timeout: 15000 })
+    await sheet.getByRole('button', { name: 'Cerrar' }).click()
+    await page.waitForURL(/\/alertas-regionales$/, { timeout: 10000 })
+    check(!(await page.locator('.modal').count()), `${tag}: cerrar un formulario vacío pidió confirmación`)
+    await page.goto(`${BASE}/alertas-regionales/nueva`, { timeout: 30000 })
+    await sheet.waitFor({ timeout: 15000 })
+    await sheet.getByLabel('Qué ocurre').fill('Algo sin guardar')
+    await sheet.getByRole('button', { name: 'Cerrar' }).click()
+    await page.locator('.modal').getByText('¿Salir sin guardar?').waitFor({ timeout: 5000 })
+    await page.keyboard.press('Escape')
+    check((await sheet.count()) === 1 && (await sheet.getByLabel('Qué ocurre').inputValue()) === 'Algo sin guardar', `${tag}: al no confirmar la salida se perdió lo escrito`)
+    await sheet.getByRole('button', { name: 'Cerrar' }).click()
+    await page.locator('.modal').getByRole('button', { name: 'Salir' }).click()
+    await page.waitForURL(/\/alertas-regionales$/, { timeout: 10000 })
+  } catch (error) {
+    await fail(page, tag, error)
+  } finally {
+    await context.close()
+  }
+}
+
+// ---- 7. Simulacro rápido: solo a quién y con qué nivel; el resto es el escenario predefinido ----
+async function quickDrillFlow(browser, { width, theme }) {
+  const tag = `simulacro rápido ${width}px ${theme}`
+  const { context, page, calls } = await open(browser, 'informatica', { width, theme })
+  try {
+    await page.goto(`${BASE}/alertas-regionales/simulacro-rapido`, { timeout: 30000 })
+    const sheet = page.getByRole('dialog', { name: /Simulacro rápido/ })
+    await sheet.waitFor({ timeout: 15000 })
+    check((await sheet.getByText('SIMULACRO — NO MOVILIZAR RECURSOS').first().isVisible()), `${tag}: la leyenda del simulacro no está a la vista`)
+    check(await noHorizontalScroll(page), `${tag}: desborde horizontal`)
+    const start = sheet.getByRole('button', { name: /^Iniciar simulacro/ })
+    check(await start.isDisabled(), `${tag}: se puede iniciar sin haber elegido ningún cuartel`)
+    check(await sheet.getByRole('radio', { name: /Amarilla/ }).isChecked(), `${tag}: no arranca en amarilla`)
+    check(/Simulacro de convocatoria regional — IIFF en Villa del Rosario/.test(await sheet.innerText()), `${tag}: no muestra el escenario predefinido`)
+    check((await sheet.getByLabel('Título').count()) === 0 || !(await sheet.getByLabel('Título').isVisible()), `${tag}: los datos del escenario están a la vista en vez de plegados`)
+
+    // Modificar datos: está plegado y trae los valores predefinidos.
+    await sheet.getByText('Modificar datos del simulacro').click()
+    check((await sheet.getByLabel('Tipo de emergencia').inputValue()) === 'IIFF' && (await sheet.getByLabel('Localidad').inputValue()) === 'Villa del Rosario', `${tag}: los datos modificables no traen los valores predefinidos`)
+    await sheet.getByLabel('Localidad').fill('Las Varillas')
+    check(/IIFF en Las Varillas/.test(await sheet.innerText()), `${tag}: cambiar la localidad no actualiza el título`)
+    await sheet.getByRole('button', { name: 'Volver a los datos predefinidos' }).click()
+    check((await sheet.getByLabel('Localidad').inputValue()) === 'Villa del Rosario', `${tag}: no se restauraron los datos predefinidos`)
+
+    // Roja directa a todos los cuarteles.
+    await sheet.getByRole('radio', { name: /Roja directa/ }).check()
+    await sheet.getByRole('button', { name: 'Todos los cuarteles' }).click()
+    check(/Iniciar simulacro en roja/.test(await sheet.innerText()), `${tag}: el botón no indica que arranca en roja`)
+    await sheet.getByRole('button', { name: /^Iniciar simulacro/ }).click()
+    await page.locator('.modal').getByRole('button', { name: 'Iniciar simulacro' }).click()
+    await page.waitForURL(new RegExp(`/alertas-regionales/${AL.simulacro}`), { timeout: 10000 })
+    const p = lastCall(context, 'regional_alert_create')?.p_payload
+    check(calls().includes('regional_alert_create'), `${tag}: no se inició el simulacro`)
+    check(p && p.kind === 'simulacro' && p.requesting_station_name === 'Coordinación Regional' && /IIFF en Villa del Rosario/.test(p.description) && p.reference_point === 'Villa del Rosario' && p.latitude === null && p.longitude === null, `${tag}: lo enviado no es el escenario esperado (${JSON.stringify(p)})`)
+    check(Array.isArray(p?.stations) && p.stations.length >= 2 && p.stations.every((x) => x.level === 'roja'), `${tag}: no se convocó a todos en roja`)
+    check(lastCall(context, 'regional_alert_create')?.p_issue === true, `${tag}: el simulacro quedó en borrador`)
+  } catch (error) {
+    await fail(page, tag, error)
+  } finally {
+    await context.close()
+  }
+}
+
+// Quien no opera convocatorias no puede iniciar simulacros.
+async function quickDrillDeniedFlow(browser) {
+  const tag = 'simulacro rápido sin permiso'
+  const { context, page } = await open(browser, 'receptor_alerta', { width: 360 })
+  try {
+    await page.goto(`${BASE}/alertas-regionales/simulacro-rapido`, { timeout: 30000 })
+    await page.getByText(/Solo la Coordinación Regional e Informática y Estadística pueden iniciar simulacros/).first().waitFor({ timeout: 15000 })
+    check((await page.getByRole('dialog', { name: /Simulacro rápido/ }).count()) === 0, `${tag}: se abrió el formulario sin permiso`)
+  } catch (error) {
+    await fail(page, tag, error)
+  } finally {
+    await context.close()
+  }
+}
+
+// ---- 8. Inicio de Coordinación: la tarjeta de Alertas Regionales va primero y muestra números reales ----
+async function homeFlow(browser, { width, theme }) {
+  const tag = `inicio ${width}px ${theme}`
+  for (const persona of ['coordinador_regional', 'informatica']) {
+    const { context, page } = await open(browser, persona, { width, theme })
+    try {
+      await page.goto(`${BASE}/panel`, { timeout: 30000 })
+      const home = page.locator('section.ra-home')
+      await home.waitFor({ timeout: 15000 })
+      const first = await page.evaluate(() => document.querySelector('.app-content')?.firstElementChild?.classList.contains('ra-home') ?? false)
+      check(first, `${tag} (${persona}): la tarjeta de Alertas Regionales no es lo primero del Inicio`)
+      const red = home.locator('.ra-alert-card.is-red:not(.is-drill)')
+      await red.first().waitFor({ timeout: 10000 })
+      const text = (await red.first().innerText()).replace(/\s+/g, ' ')
+      check(/ALERTA ROJA/.test(text) && /Convocados 5/.test(text) && /Confirmaron 4/.test(text) && /Sin confirmar 1/.test(text) && /Desplazándose 1/.test(text), `${tag} (${persona}): los números de la tarjeta roja no son los de la base (${text.slice(0, 200)})`)
+      check((await red.first().getByRole('link', { name: 'Abrir convocatoria' }).getAttribute('href'))?.endsWith(`/alertas-regionales/${AL.real}`) ?? false, `${tag} (${persona}): "Abrir convocatoria" no lleva a la convocatoria`)
+      const drill = home.locator('.ra-alert-card.is-drill')
+      check((await drill.count()) >= 1 && /SIMULACRO — NO MOVILIZAR RECURSOS/.test(await drill.first().innerText()) && /SIMULACRO · ALERTA/.test(await drill.first().innerText()), `${tag} (${persona}): el simulacro no lleva su leyenda en la tarjeta`)
+      check(await home.getByRole('link', { name: 'Iniciar convocatoria' }).count() === 1 && await home.getByRole('link', { name: 'Iniciar simulacro rápido' }).count() === 1, `${tag} (${persona}): faltan los accesos para iniciar convocatoria o simulacro rápido`)
+      // El halo se anima con transform/opacity y se apaga con "reducir movimiento".
+      const anim = await page.evaluate(() => { const el = document.querySelector('.ra-alert-card.is-red'); return el ? getComputedStyle(el, '::before').animationName : null })
+      check(anim === 'ra-halo', `${tag} (${persona}): la alerta roja no tiene su halo (${anim})`)
+      check(await noHorizontalScroll(page), `${tag} (${persona}): desborde horizontal`)
+
+      // Sin convocatorias abiertas: tarjeta tranquila (no roja) con los accesos y el historial.
+      await page.route('**/rest/v1/rpc/regional_alert_list', (route) => route.fulfill({ status: 200, contentType: 'application/json', body: '[]' }))
+      await page.reload()
+      await page.getByText('No hay convocatorias activas.').waitFor({ timeout: 15000 })
+      check((await home.locator('.ra-alert-card').count()) === 0, `${tag} (${persona}): con todo en calma sigue una tarjeta de alerta`)
+      for (const name of ['Iniciar convocatoria', 'Iniciar simulacro rápido', 'Convocatorias activas', 'Historial']) {
+        check((await home.getByRole('link', { name }).count()) === 1, `${tag} (${persona}): falta "${name}" en la tarjeta sin convocatorias`)
+      }
+      check(await noHorizontalScroll(page), `${tag} (${persona}): desborde horizontal sin convocatorias`)
+    } catch (error) {
+      await fail(page, `${tag} (${persona})`, error)
+    } finally {
+      await context.close()
+    }
+  }
+}
+
+// Reducir movimiento: sin halos ni entradas animadas, y la interfaz sigue completa.
+async function reducedMotionFlow(browser) {
+  const tag = 'reducir movimiento'
+  const { context, page } = await open(browser, 'coordinador_regional', { width: 360, theme: 'light' })
+  try {
+    await page.emulateMedia({ reducedMotion: 'reduce' })
+    await page.goto(`${BASE}/panel`, { timeout: 30000 })
+    await page.locator('.ra-alert-card.is-red').first().waitFor({ timeout: 15000 })
+    const m = await page.evaluate(() => {
+      const el = document.querySelector('.ra-alert-card.is-red')
+      const before = getComputedStyle(el, '::before')
+      const main = document.querySelector('.app-content > *')
+      return { halo: before.display, enter: parseFloat(getComputedStyle(main).animationDuration) * 1000, fast: getComputedStyle(document.documentElement).getPropertyValue('--motion-normal').trim() }
+    })
+    check(m.halo === 'none', `${tag}: el halo sigue animándose`)
+    check(m.enter <= 1 && /^0\.01ms$/.test(m.fast), `${tag}: las entradas de pantalla siguen animadas (${m.enter} ms, token ${m.fast})`)
+    check(await page.getByRole('link', { name: 'Abrir convocatoria' }).first().isVisible(), `${tag}: la interfaz no funciona sin animaciones`)
+  } catch (error) {
+    await fail(page, tag, error)
+  } finally {
+    await context.close()
+  }
+}
+
+// ---- 9. Aviso a pantalla completa: acción a mano, sonido y vibración que nunca bloquean, varias alertas, levantamiento ----
+async function overlayFlow(browser, { width, theme }) {
+  const tag = `aviso completo ${width}px ${theme}`
+  const { context, page, calls } = await open(browser, 'receptor_roja', { width, theme })
+  try {
+    // El sonido y la vibración fallan de todas las formas posibles: el aviso y la confirmación tienen que funcionar igual.
+    await context.addInitScript(() => {
+      window.__vibrate = []
+      Object.defineProperty(navigator, 'vibrate', { configurable: true, value: (p) => { window.__vibrate.push(p); throw new Error('vibración negada') } })
+      window.AudioContext = class { constructor() { throw new Error('sin audio') } }
+      window.webkitAudioContext = undefined
+    })
+    await page.goto(`${BASE}/panel`, { timeout: 30000 })
+    await overlay(page).waitFor({ timeout: 15000 })
+    check(await noHorizontalScroll(page), `${tag}: desborde horizontal con el aviso`)
+    const m = await page.evaluate(() => {
+      const r = (el) => (el ? el.getBoundingClientRect() : null)
+      const primary = r(document.querySelector('.ra-ov-primary'))
+      const frame = r(document.querySelector('.ra-ov-frame'))
+      return { vh: innerHeight, vw: innerWidth, primary, frame, theme: document.querySelector('meta[name="theme-color"]')?.getAttribute('content') }
+    })
+    check(m.primary && m.primary.bottom <= m.vh + 1 && m.primary.top >= 0 && m.primary.height >= 48, `${tag}: el botón de confirmar no está a la vista sin desplazarse (${JSON.stringify(m.primary)}, alto ${m.vh})`)
+    check(m.frame.width >= Math.min(m.vw, 720) - 1 && m.frame.height >= m.vh - 1, `${tag}: el aviso no ocupa toda la pantalla`)
+    check(/^#[0-9a-f]{6}$/i.test(m.theme ?? '') && m.theme !== '#284f86', `${tag}: la barra de estado no toma el color de la alerta (${m.theme})`)
+    const text = (await overlay(page).innerText()).replace(/\s+/g, ' ')
+    check(/ALERTA ROJA/.test(text) && /Receptor:/.test(text) && /Cuartel/.test(text) && /desde las \d{2}:\d{2}/.test(text), `${tag}: el aviso no muestra nivel, cuartel, receptor y hora (${text.slice(0, 160)})`)
+    check(!/Latitud|Longitud|\(-?\d+\.\d{4,}/.test(text), `${tag}: el aviso muestra coordenadas`)
+    check((await overlay(page).getByRole('link', { name: /Abrir ubicación en/ }).count()) >= 1, `${tag}: no hay botón para abrir la ubicación`)
+
+    await page.getByRole('button', { name: /Confirmar recepción de la alerta roja/ }).click()
+    await page.waitForURL(new RegExp(`/alertas-regionales/${AL.real}`), { timeout: 10000 })
+    check(calls().includes('regional_alert_acknowledge'), `${tag}: el sonido o la vibración con falla impidieron confirmar`)
+    check((await overlay(page).count()) === 0, `${tag}: el aviso sigue después de confirmar`)
+    const v = await page.evaluate(() => window.__vibrate)
+    check(v.length === 0 || v.at(-1) === 0, `${tag}: la vibración no se detuvo al confirmar (${JSON.stringify(v)})`)
+    const themeAfter = await page.evaluate(() => document.querySelector('meta[name="theme-color"]')?.getAttribute('content'))
+    check(themeAfter === '#284f86', `${tag}: la barra de estado no volvió a su color (${themeAfter})`)
+  } catch (error) {
+    await fail(page, tag, error)
+  } finally {
+    await context.close()
+  }
+}
+
+// Dos convocatorias a la vez (una real y un simulacro): se muestra la más urgente, la otra queda a mano; al levantarse, el aviso se va.
+async function severalAlertsFlow(browser, { width, theme }) {
+  const tag = `dos alertas a la vez ${width}px ${theme}`
+  const { context, page, calls } = await open(browser, 'receptor_roja', { width, theme })
+  try {
+    context.mock80.state.withDrill = true
+    await page.goto(`${BASE}/panel`, { timeout: 30000 })
+    await overlay(page).waitFor({ timeout: 15000 })
+    const text = (await overlay(page).innerText()).replace(/\s+/g, ' ')
+    check(/ALERTA ROJA/.test(text) && /1\/2/.test(text), `${tag}: no se ve que hay dos alertas y que la más urgente (la roja real) va primero (${text.slice(0, 200)})`)
+    check(!/SIMULACRO — NO MOVILIZAR RECURSOS/.test(text.split('Otras alertas pendientes')[0]), `${tag}: la alerta real muestra la leyenda de simulacro`)
+    check(/Otras alertas pendientes \(1\)/.test(text) && /Simulacro/.test(text.split('Otras alertas pendientes')[1] ?? ''), `${tag}: el simulacro no queda a mano en "Otras alertas"`)
+    check(await noHorizontalScroll(page), `${tag}: desborde horizontal`)
+    // Se puede mirar la otra sin confirmar la primera: lleva su leyenda y nada se confirma por mirarla.
+    await overlay(page).locator('.ra-ov-other').first().click()
+    await overlay(page).getByText('SIMULACRO — NO MOVILIZAR RECURSOS').first().waitFor({ timeout: 5000 })
+    check(/2\/2/.test(await overlay(page).innerText()) && !calls().includes('regional_alert_acknowledge'), `${tag}: cambiar de alerta confirmó algo o no cambió el contador`)
+    check(await noHorizontalScroll(page), `${tag}: desborde horizontal con el simulacro a la vista`)
+    // Se levanta la convocatoria: el aviso se va solo, sin tocar nada, en la próxima consulta.
+    context.mock80.state.lifted = true
+    await page.evaluate(() => { window.dispatchEvent(new Event('focus')); document.dispatchEvent(new Event('visibilitychange')) })
+    await overlay(page).waitFor({ state: 'detached', timeout: 20000 })
+    check(!calls().includes('regional_alert_acknowledge'), `${tag}: se confirmó sin que nadie tocara nada`)
+  } catch (error) {
+    await fail(page, tag, error)
+  } finally {
+    await context.close()
+  }
+}
+
+// El ingreso conserva a dónde iba la persona (el aviso que tocó) y no la deja en el Inicio.
+async function returnAfterLoginFlow(browser) {
+  const tag = 'ingreso desde un aviso'
+  const persona = PERSONAS.receptor_alerta
+  const context = await browser.newContext({ viewport: { width: 360, height: 640 }, isMobile: true, hasTouch: true, userAgent: ANDROID, locale: 'es-AR' })
+  context.setDefaultTimeout(8000)
+  await installMock(context, { who: persona.who, mutate: persona.mutate, alerts: persona.alerts, v70: true, v71: true, v73: true, v80: true, mapRls: true })
+  const page = await context.newPage()
+  try {
+    // Sin sesión guardada: la aplicación pide ingresar y, al ingresar, vuelve a la convocatoria que la persona iba a abrir.
+    await page.route('**/auth/v1/token*', (route) => route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(sessionFor(persona.who)) }))
+    await page.goto(`${BASE}/alertas-regionales/${AL.real}?cuartel=${AL.sPend}`, { timeout: 30000 })
+    await page.waitForURL(/\/login/, { timeout: 15000 })
+    await page.locator('#email').fill('receptor@example.org')
+    await page.locator('#password').fill('una-clave-de-prueba')
+    await page.getByRole('button', { name: 'Ingresar', exact: true }).click()
+    await page.waitForURL(new RegExp(`/alertas-regionales/${AL.real}`), { timeout: 15000 })
+    check(page.url().includes(`cuartel=${AL.sPend}`), `${tag}: al volver se perdió el cuartel indicado en el enlace del aviso (${page.url()})`)
+    check(!/\/panel$/.test(new URL(page.url()).pathname), `${tag}: la persona quedó en el Inicio en vez de en la convocatoria`)
+  } catch (error) {
+    await fail(page, tag, error)
+  } finally {
+    await context.close()
+  }
+}
+
 const app = await startApp()
 const browser = await chromium.launch(process.env.CHROME_PATH ? { executablePath: process.env.CHROME_PATH } : { channel: 'chrome' })
 try {
-  for (const view of [{ width: 360, theme: 'light' }, { width: 320, theme: 'dark' }, { width: 1366, theme: 'dark' }]) {
+  // ALERTS_VIEWS="320:light,390:dark" limita las vistas (para repetir solo la que falló).
+  const only = process.env.ALERTS_VIEWS ? process.env.ALERTS_VIEWS.split(',') : null
+  const views = [
+    { width: 360, theme: 'light' },
+    { width: 320, theme: 'dark' },
+    { width: 390, theme: 'light' },
+    { width: 320, theme: 'light' },
+    { width: 360, theme: 'dark' },
+    { width: 390, theme: 'dark' },
+    { width: 1366, theme: 'dark' },
+    { width: 1366, theme: 'light' },
+  ].filter((v) => !only || only.includes(`${v.width}:${v.theme}`))
+  for (const view of views) {
     await yellowFlow(browser, view)
     await redFlow(browser, view)
     await consoleFlow(browser, view)
     await reportFlow(browser, view)
+    await formFlow(browser, view)
+    await quickDrillFlow(browser, view)
+    await homeFlow(browser, view)
+    await overlayFlow(browser, view)
+    await severalAlertsFlow(browser, view)
     process.stdout.write(`  ${view.width}px · ${view.theme}: recorridos completos\n`)
   }
   await noAccessFlow(browser)
+  await quickDrillDeniedFlow(browser)
+  await reducedMotionFlow(browser)
+  await returnAfterLoginFlow(browser)
 } finally {
   await browser.close()
   app?.kill()

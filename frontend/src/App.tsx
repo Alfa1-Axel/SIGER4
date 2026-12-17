@@ -4,6 +4,7 @@ import { AuthProvider } from './hooks/useAuth'
 import { RegionalAlertsProvider } from './components/regionalAlerts/RegionalAlertsProvider'
 import { AlertOverlay } from './components/regionalAlerts/AlertOverlay'
 import { NotificationPushBridge } from './components/NotificationPushBridge'
+import { PushNavigationBridge } from './components/PushNavigationBridge'
 import { SwUpdateBanner } from './components/SwUpdateBanner'
 import { ConfirmProvider } from './components/ui/ConfirmDialog'
 import { ErrorBoundary } from './components/ErrorBoundary'
@@ -75,6 +76,7 @@ const MapaRegionalPage = lazy(() => import('./pages/MapaRegionalPage').then((m) 
 // Alertas Regionales (0123 a 0129).
 const AlertasRegionalesPage = lazy(() => import('./pages/AlertasRegionalesPage'))
 const AlertaNuevaPage = lazy(() => import('./pages/AlertaNuevaPage'))
+const AlertaSimulacroRapidoPage = lazy(() => import('./pages/AlertaSimulacroRapidoPage'))
 const AlertaDetallePage = lazy(() => import('./pages/AlertaDetallePage'))
 const AlertaInformePage = lazy(() => import('./pages/AlertaInformePage'))
 const AlertasConfiguracionPage = lazy(() => import('./pages/AlertasConfiguracionPage'))
@@ -102,6 +104,7 @@ export default function App() {
         <ConfirmProvider>
         <RegionalAlertsProvider>
         <NotificationPushBridge />
+        <PushNavigationBridge />
         {/* Aviso de alerta por encima de todo mientras haya una convocatoria sin confirmar. */}
         <AlertOverlay />
       <RoutedErrorBoundary>
@@ -180,6 +183,7 @@ export default function App() {
         {/* Alertas Regionales: cada pantalla comprueba el acceso real con la base y muestra el motivo si no corresponde. */}
         <Route path="/alertas-regionales" element={<ProtectedRoute><AlertasRegionalesPage /></ProtectedRoute>} />
         <Route path="/alertas-regionales/nueva" element={<ProtectedRoute><AlertaNuevaPage /></ProtectedRoute>} />
+        <Route path="/alertas-regionales/simulacro-rapido" element={<ProtectedRoute><AlertaSimulacroRapidoPage /></ProtectedRoute>} />
         <Route path="/alertas-regionales/configuracion" element={<ProtectedRoute><AlertasConfiguracionPage /></ProtectedRoute>} />
         <Route path="/alertas-regionales/informes" element={<ProtectedRoute><AlertasInformesPage /></ProtectedRoute>} />
         <Route path="/alertas-regionales/:id/informe" element={<ProtectedRoute><AlertaInformePage /></ProtectedRoute>} />

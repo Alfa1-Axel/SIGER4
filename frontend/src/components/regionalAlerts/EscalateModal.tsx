@@ -4,7 +4,7 @@ import { AlertModal } from './AlertModal'
 import { escalateToRed } from '../../lib/api/regionalAlerts'
 import type { AlertData, AlertStation } from '../../lib/api/regionalAlerts'
 import { describeSupabaseError } from '../../lib/api/errors'
-import { normalizeUrl } from '../../lib/contact'
+import { parseLocationLink } from '../../lib/locationLink'
 import { stationStateLabel } from '../../lib/regionalAlerts'
 
 interface EscalateModalProps {
@@ -42,11 +42,12 @@ export function EscalateModal({ alert, yellowStations, preselected, onClose, onD
       setError('Elegí al menos un cuartel.')
       return
     }
-    const cleanUrl = url.trim() ? normalizeUrl(url) : null
-    if (url.trim() && !cleanUrl) {
-      setError('El enlace de ubicación tiene que empezar con http:// o https://.')
+    const link = parseLocationLink(url)
+    if (link && !link.ok) {
+      setError(link.reason)
       return
     }
+    const location = link && link.ok ? link.value : null
     setBusy(true)
     setError(null)
     try {
@@ -54,7 +55,10 @@ export function EscalateModal({ alert, yellowStations, preselected, onClose, onD
         alert_station_id: id,
         red_instructions: instructions.trim() || undefined,
         red_reference_point: reference.trim() || undefined,
-        red_location_url: cleanUrl ?? undefined,
+        red_location_url: location?.url,
+        // Si el enlace trae coordenadas inequívocas se guardan por dentro; nunca se piden.
+        red_latitude: location?.latitude ?? null,
+        red_longitude: location?.longitude ?? null,
       }))
       const result = await escalateToRed(alert.id, items)
       onDone(result.escalated)
@@ -88,12 +92,12 @@ export function EscalateModal({ alert, yellowStations, preselected, onClose, onD
           <textarea id="ra-esc-instr" rows={3} maxLength={1000} value={instructions} onChange={(event) => setInstructions(event.target.value)} disabled={busy} />
         </div>
         <div className="field">
-          <label htmlFor="ra-esc-ref">Punto de reunión o de referencia de la roja (opcional)</label>
+          <label htmlFor="ra-esc-ref">Referencia o indicaciones de la roja (opcional)</label>
           <input id="ra-esc-ref" type="text" maxLength={300} value={reference} onChange={(event) => setReference(event.target.value)} disabled={busy} />
         </div>
         <div className="field">
           <label htmlFor="ra-esc-url">Enlace de ubicación de la roja (opcional)</label>
-          <input id="ra-esc-url" type="url" inputMode="url" maxLength={500} value={url} onChange={(event) => setUrl(event.target.value)} disabled={busy} placeholder="https://" />
+          <input id="ra-esc-url" type="text" inputMode="url" autoCapitalize="none" autoCorrect="off" spellCheck={false} maxLength={500} value={url} onChange={(event) => setUrl(event.target.value)} disabled={busy} placeholder="Pegá el enlace del mapa" />
         </div>
         {error && (
           <p className="field-error" role="alert">

@@ -1,10 +1,11 @@
 import type { ReactNode } from 'react'
-import { Navigate } from 'react-router-dom'
+import { Navigate, useLocation } from 'react-router-dom'
 import { useAuth } from '../../hooks/useAuth'
 import { FallbackScreen } from '../ui/FallbackScreen'
 
 export function ProtectedRoute({ children }: { children: ReactNode }) {
   const { session, loading, deactivated, profile, profileError, retryProfile, signOut } = useAuth()
+  const location = useLocation()
 
   if (loading) {
     return (
@@ -24,8 +25,10 @@ export function ProtectedRoute({ children }: { children: ReactNode }) {
     )
   }
 
+  // Sin sesión se pide ingresar, pero se recuerda adónde iba la persona (por ejemplo, la convocatoria de un aviso): al ingresar
+  // vuelve ahí y no al Inicio.
   if (!session) {
-    return <Navigate to="/login" replace />
+    return <Navigate to="/login" replace state={{ from: `${location.pathname}${location.search}` }} />
   }
 
   // Hay sesión pero el perfil no cargó (red caída, servidor ocupado): se avisa y se deja reintentar, en vez de

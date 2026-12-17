@@ -44,18 +44,18 @@ const build = (over, alert, station) => shared.buildAlertPush(item(over, alert, 
 
 // ------------------------------------------------------------------ 1. Contrato de los avisos
 let b = build()
-check('amarilla: título con el nivel y el identificador, pide interacción y vuelve a vibrar', b.payload.title === 'ALERTA AMARILLA · AR-2026-0007' && b.payload.require_interaction && b.payload.renotify && b.payload.type === 'alerta_regional' && b.payload.silent === false, JSON.stringify(b.payload))
-check('amarilla: el texto dice quién pide, qué se necesita y qué hacer', /Cuartel Solicitante necesita colaboración: Dotaciones forestales/.test(b.payload.body) && /confirmá la recepción/.test(b.payload.body) && /preparar recursos/.test(b.payload.body))
+check('amarilla: título corto con el nivel, pide interacción y vuelve a vibrar', b.payload.title === 'ALERTA AMARILLA' && b.payload.require_interaction && b.payload.renotify && b.payload.type === 'alerta_regional' && b.payload.silent === false, JSON.stringify(b.payload))
+check('amarilla: el texto dice quién pide, qué ocurre, dónde y qué hacer', /^Preparación\. Cuartel Solicitante solicita colaboración: Incendio forestal en cercanías de Villa del Rosario\./.test(b.payload.body) && /Lugar: Ruta 5 km 12\./.test(b.payload.body) && /Tocá para abrir y confirmar\.$/.test(b.payload.body), b.payload.body)
 check('al tocar abre la convocatoria y el cuartel', b.payload.url === `/alertas-regionales/${A}?cuartel=${S}`)
 check('el tag es de la convocatoria y el cuartel (el aviso nuevo reemplaza al anterior)', b.payload.tag === `alerta-${A}-${S}`)
 check('opciones: urgencia alta, vence a los 10 minutos y el topic cabe en 32 caracteres [a-z0-9]', b.options.urgency === 'high' && b.options.TTL === 600 && /^[a-z0-9]{1,32}$/.test(b.options.topic), JSON.stringify(b.options))
 check('el aviso lleva el token de acuse y la dirección donde acusar', b.payload.ack_token === 'ack-token-0123456789abcdef' && b.payload.ack_url === 'https://p.supabase.co/functions/v1/dispatch-regional-alerts')
 b = build({ level: 'roja' }, {}, { level: 'roja' })
-check('roja: dice MOVILIZACIÓN y vibra más fuerte que la amarilla', /^ALERTA ROJA/.test(b.payload.title) && /^MOVILIZACIÓN\./.test(b.payload.body) && b.payload.vibrate.join() === shared.VIBRATE_RED.join() && shared.VIBRATE_RED.reduce((a, c) => a + c) > shared.VIBRATE_YELLOW.reduce((a, c) => a + c))
+check('roja: dice MOVILIZACIÓN y vibra más fuerte que la amarilla', /^ALERTA ROJA/.test(b.payload.title) && /^Movilización\./.test(b.payload.body) && b.payload.vibrate.join() === shared.VIBRATE_RED.join() && shared.VIBRATE_RED.reduce((a, c) => a + c) > shared.VIBRATE_YELLOW.reduce((a, c) => a + c))
 b = build({ kind: 'repeticion', notice_round: 3 })
 check('repetición: dice que sigue sin confirmar y usa el MISMO tag (reemplaza, no apila)', /SIN CONFIRMAR/.test(b.payload.title) && /todavía/.test(b.payload.body) && b.payload.tag === build().payload.tag && b.payload.renotify)
 b = build({ kind: 'escalada', level: 'roja' })
-check('amarilla → roja: dice "AHORA ALERTA ROJA" y trae la instrucción extra de la roja', /AHORA ALERTA ROJA/.test(b.payload.title) && /Salir con autobomba/.test(b.payload.body) && b.payload.vibrate.join() === shared.VIBRATE_RED.join())
+check('amarilla → roja: dice "AHORA ES ALERTA ROJA" y trae la instrucción extra de la roja', /AHORA ES ALERTA ROJA/.test(b.payload.title) && /Salir con autobomba/.test(b.payload.body) && b.payload.vibrate.join() === shared.VIBRATE_RED.join())
 b = build({ kind: 'confirmada' })
 check('confirmada por otra persona: silenciosa, se cierra sola y reemplaza al aviso (mismo tag)', b.payload.silent && b.payload.close_after_ms === 6000 && b.payload.tag === build().payload.tag && !b.payload.require_interaction && /Ana Pérez confirmó la recepción/.test(b.payload.body))
 check('confirmada: vence a los 5 minutos', b.options.TTL === 300)
@@ -82,7 +82,8 @@ for (const kind of ['emision', 'repeticion', 'escalada', 'levantada', 'sin_respu
 }
 for (const kind of ['emision', 'repeticion', 'escalada']) {
   const d = build({ kind, level: kind === 'escalada' ? 'roja' : 'amarilla' }, { kind: 'simulacro', code: 'SIM-2026-0001' })
-  check(`simulacro (${kind}): el texto dice NO MOVILIZAR RECURSOS`, /NO MOVILIZAR RECURSOS/.test(d.payload.body), d.payload.body)
+  // La leyenda va PRIMERO: es lo que se alcanza a leer en la barra del teléfono.
+  check(`simulacro (${kind}): el texto empieza con la leyenda SIMULACRO — NO MOVILIZAR RECURSOS`, d.payload.body.startsWith('SIMULACRO — NO MOVILIZAR RECURSOS. '), d.payload.body)
 }
 check('una convocatoria real no lleva ninguna marca de simulacro', !/SIMULACRO/.test(JSON.stringify(build({ kind: 'emision' }).payload)) && build().payload.drill === false)
 
@@ -93,7 +94,7 @@ for (const kind of KINDS) {
   for (const drill of [false, true]) {
     const d = build({ kind, level: 'roja' }, { kind: drill ? 'simulacro' : 'real' }, { moving: kind === 'levantada' })
     allTexts.push(d.payload.title, d.payload.body)
-    const okShape = d.payload.title.length > 0 && d.payload.body.length > 0 && d.payload.title.length <= 120 && d.payload.body.length <= 400 && JSON.stringify(d.payload).length < 2500 && /^[a-z0-9]{1,32}$/.test(d.options.topic) && d.options.TTL > 0 && d.options.urgency === 'high'
+    const okShape = d.payload.title.length > 0 && d.payload.body.length > 0 && d.payload.title.length <= 48 && d.payload.body.length <= 400 && JSON.stringify(d.payload).length < 2500 && /^[a-z0-9]{1,32}$/.test(d.options.topic) && d.options.TTL > 0 && d.options.urgency === 'high'
     if (!okShape) check(`aviso ${kind}${drill ? ' (simulacro)' : ''} bien formado`, false, JSON.stringify(d))
   }
 }

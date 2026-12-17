@@ -73,7 +73,7 @@ export const ROUTES = [
   ['reportes', '/reportes'], ['usuarios', '/usuarios'], ['usuario-nuevo', '/usuarios/nuevo'], ['usuario', `/usuarios/${ID.user}`], ['auditoria', '/auditoria'],
   ['notificaciones', '/notificaciones'], ['notificacion-nueva', '/notificaciones/nueva'], ['ajustes', '/ajustes'],
   ['alertas', '/alertas-regionales'], ['alertas-historial', '/alertas-regionales?ver=historial'], ['alertas-simulacros', '/alertas-regionales?ver=simulacros'],
-  ['alerta-nueva', '/alertas-regionales/nueva'], ['alerta-simulacro-nuevo', '/alertas-regionales/nueva?tipo=simulacro'],
+  ['alerta-nueva', '/alertas-regionales/nueva'], ['alerta-simulacro-nuevo', '/alertas-regionales/nueva?tipo=simulacro'], ['alerta-simulacro-rapido', '/alertas-regionales/simulacro-rapido'],
   ['alertas-configuracion', '/alertas-regionales/configuracion'], ['alertas-informes', '/alertas-regionales/informes'],
   ['alerta', `/alertas-regionales/${AL.real}`], ['alerta-cuartel', `/alertas-regionales/${AL.real}?cuartel=${AL.sPend}`], ['alerta-simulacro', `/alertas-regionales/${AL.simulacro}`],
   ['alerta-cerrada', `/alertas-regionales/${AL.cerrada}`], ['alerta-informe', `/alertas-regionales/${AL.cerrada}/informe`],

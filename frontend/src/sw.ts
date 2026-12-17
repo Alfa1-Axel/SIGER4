@@ -11,6 +11,8 @@ import { precacheAndRoute, createHandlerBoundToURL } from 'workbox-precaching'
 import { registerRoute, NavigationRoute } from 'workbox-routing'
 import { CacheFirst, NetworkOnly } from 'workbox-strategies'
 import { ExpirationPlugin } from 'workbox-expiration'
+import { openNotificationTarget, resolveOpenPath } from './lib/pushOpen'
+import type { OpenableWindow } from './lib/pushOpen'
 
 declare const self: ServiceWorkerGlobalScope
 
@@ -324,7 +326,18 @@ self.addEventListener('push', (event) => {
           icon: '/icons/push-informatica-512.png',
           badge: '/icons/push-badge-192.png',
           tag: tag,
-          data: { url: url ?? '/notificaciones' },
+          lang: 'es-AR',
+          // Hora a la que llegó: el sistema la muestra en el aviso y ordena por ella.
+          timestamp: Date.now(),
+          // Lo que necesita el click (destino) y lo que necesita la aplicación para cerrar este aviso cuando ya no corresponde
+          // (se confirmó, se levantó la convocatoria): identificadores, nunca texto ni datos de personas.
+          data: {
+            url: resolveOpenPath(url, self.location.origin),
+            alert_id: isRegionalAlert ? (payload.alert_id ?? null) : null,
+            alert_station_id: isRegionalAlert ? (payload.alert_station_id ?? null) : null,
+            alert_kind: isRegionalAlert ? (payload.alert_kind ?? null) : null,
+            require_interaction: isRegionalAlert ? payload.require_interaction === true : false,
+          },
           ...alertOptions,
         } as ExtendedNotificationOptions)
         showSucceeded = true
@@ -368,21 +381,16 @@ self.addEventListener('push', (event) => {
   )
 })
 
+// Tocar el aviso lleva SIEMPRE a la convocatoria (lib/pushOpen.ts: enfoca la ventana abierta y la lleva por el router de la
+// aplicación; si no responde la recarga en el destino; con la aplicación cerrada abre una ventana nueva en el destino).
 self.addEventListener('notificationclick', (event) => {
   event.notification.close()
-  const targetUrl = (event.notification.data as { url?: string } | undefined)?.url ?? '/notificaciones'
-
+  const data = event.notification.data as { url?: string } | null | undefined
   event.waitUntil(
-    (async () => {
-      const clientsList = await self.clients.matchAll({ type: 'window', includeUncontrolled: true })
-      for (const client of clientsList) {
-        if ('focus' in client) {
-          await client.focus()
-          if ('navigate' in client) await (client as WindowClient).navigate(targetUrl)
-          return
-        }
-      }
-      await self.clients.openWindow(targetUrl)
-    })(),
+    openNotificationTarget(data?.url, {
+      origin: self.location.origin,
+      matchWindows: async () => (await self.clients.matchAll({ type: 'window', includeUncontrolled: true })) as unknown as OpenableWindow[],
+      openWindow: (url) => self.clients.openWindow(url),
+    }),
   )
 })

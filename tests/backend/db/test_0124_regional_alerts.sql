@@ -419,6 +419,33 @@ select t.ok('el despachador recibe cada aviso del simulacro marcado como simulac
 select pg_temp.call('coord', 'regional_alert_finalize', :'alert_s', 'Ejercicio terminado') as _r \gset
 select t.ok('el coordinador finaliza el simulacro sin tocar las alertas reales abiertas', (:'_r'::jsonb ->> 'ok')::boolean and (select status from regional_alerts where id = :'alert_n') = 'activa');
 
+select '== 15b. Simulacro rápido y ubicación simplificada (sin coordenadas)';
+-- Es exactamente lo que arma la pantalla del simulacro rápido: escenario predefinido, roja directa, coordenadas nulas y sin enlace.
+select pg_temp.rpc('coord', format('select regional_alert_create(%L::jsonb)::text', jsonb_build_object('kind', 'simulacro',
+  'description', 'Simulacro de convocatoria regional — IIFF en Villa del Rosario', 'requesting_station_id', null, 'requesting_station_name', 'Coordinación Regional',
+  'collaboration_needed', 'Ejercicio de comunicación. Es solo un ejercicio: no se debe movilizar ningún recurso real.', 'reference_point', 'Villa del Rosario',
+  'latitude', null, 'longitude', null, 'stations', jsonb_build_array(jsonb_build_object('station_id', :'S2', 'level', 'roja'))))) as r \gset
+select (:'r'::jsonb ->> 'id') as alert_q \gset
+select t.ok('el simulacro rápido se crea sin ubicación: sin enlace y con las coordenadas nulas', (:'r'::jsonb ->> 'code') ~ '^SIM-[0-9]{4}-[0-9]{4}$'
+  and (select kind = 'simulacro' and latitude is null and longitude is null and location_url is null and reference_point = 'Villa del Rosario' and requesting_station_name = 'Coordinación Regional' from regional_alerts where id = :'alert_q'));
+select t.ok('en roja directa, igual que una real: marcada, con sus receptores y aviso de emisión', (select direct_red and level = 'roja' and state = 'pendiente' from regional_alert_stations where id = pg_temp.st(:'alert_q', 'Río Segundo'))
+  and (select count(*) from regional_alert_push_attempts where alert_id = :'alert_q' and kind = 'emision' and level = 'roja') >= 1);
+select pg_temp.call('jefe', 'regional_alert_acknowledge', pg_temp.st(:'alert_q', 'Río Segundo')::text) as _rq \gset
+select t.ok('el simulacro rápido en roja directa sigue exigiendo la ficha rápida antes de salir', (:'_rq'::jsonb ->> 'state') = 'roja_recibida'
+  and (pg_temp.call('jefe', 'regional_alert_mark_moving', pg_temp.st(:'alert_q', 'Río Segundo')::text) ->> 'message') like 'Antes de salir%');
+select t.ok('y no se mezcla con las reales: la lista de reales no lo trae y la de simulacros sí', not exists (select 1 from jsonb_array_elements(pg_temp.call('coord', 'regional_alert_list', 'real', 'false')) e where e ->> 'id' = :'alert_q')
+  and exists (select 1 from jsonb_array_elements(pg_temp.call('coord', 'regional_alert_list', 'simulacro', 'false')) e where e ->> 'id' = :'alert_q'));
+-- Una convocatoria real con el enlace y sin coordenadas (lo que carga ahora la persona) y con un enlace que trae coordenadas por dentro.
+select pg_temp.rpc('coord', format('select regional_alert_create(%L::jsonb, false)::text', jsonb_build_object('description', 'Incendio en zona rural', 'requesting_station_name', 'Cuartel Solicitante',
+  'location_url', 'https://maps.app.goo.gl/AbCdEf123', 'latitude', null, 'longitude', null, 'stations', jsonb_build_array(jsonb_build_object('station_id', :'S1', 'level', 'amarilla', 'receivers', jsonb_build_array(t.prof('comun'))))))) as r2 \gset
+select (:'r2'::jsonb ->> 'id') as alert_l \gset
+select t.ok('una convocatoria real guarda solo el enlace: sin coordenadas, sin referencia', (select location_url = 'https://maps.app.goo.gl/AbCdEf123' and latitude is null and longitude is null and reference_point is null from regional_alerts where id = :'alert_l'));
+select pg_temp.rpc('coord', format('select regional_alert_update(%L, %L::jsonb)::text', :'alert_l', jsonb_build_object('location_url', 'https://www.google.com/maps?q=-31.62,-63.41', 'latitude', -31.62, 'longitude', -63.41))) as _ru \gset
+select t.ok('si el enlace trae coordenadas fiables se guardan por dentro (y la edición queda auditada)', (select latitude = -31.62 and longitude = -63.41 from regional_alerts where id = :'alert_l') and (:'_ru'::jsonb ->> 'ok')::boolean);
+select pg_temp.rpc('coord', format('select regional_alert_update(%L, %L::jsonb)::text', :'alert_l', jsonb_build_object('location_url', '', 'latitude', null, 'longitude', null))) as _rc \gset
+select t.ok('quitar el enlace deja la ubicación vacía y coherente (coordenadas nulas en pareja)', (select location_url is null and latitude is null and longitude is null from regional_alerts where id = :'alert_l') and (:'_rc'::jsonb ->> 'ok')::boolean);
+select t.ok('las coordenadas siguen sin poder guardarse a medias', (pg_temp.rpc('coord', format('select regional_alert_update(%L, %L::jsonb)::text', :'alert_l', jsonb_build_object('latitude', -31.62))) ->> 'error') = '23514');
+
 select '== 16. Informes y permisos de 24 horas';
 select pg_temp.new_alert('admin', 'real', jsonb_build_array(pg_temp.item(:'S1', 'roja', array['cargas1'])), true, 'Incendio de vivienda') as r \gset
 select (:'r'::jsonb ->> 'id') as alert_f \gset

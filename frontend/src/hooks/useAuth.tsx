@@ -4,6 +4,7 @@ import type { Session, User } from '@supabase/supabase-js'
 import { supabase } from '../lib/supabaseClient'
 import { fetchCurrentUserContext } from '../lib/api/profiles'
 import { clearAllLocalDrafts } from '../lib/localDrafts'
+import { SIGNED_OUT_FLAG } from '../lib/sessionNotice'
 import type { Profile, UserRole, UserScope } from '../types/database'
 import type { RoleKey } from '../types/roles'
 import { ADMIN_ROLES } from '../types/roles'
@@ -194,6 +195,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       // dispositivo. (Si la sesión se pierde sola, la copia queda a nombre de la
       // misma persona y solo ella la puede recuperar al volver a ingresar.)
       clearAllLocalDrafts()
+      // El ingreso muestra que la sesión se cerró (aviso de una sola vez).
+      try {
+        sessionStorage.setItem(SIGNED_OUT_FLAG, '1')
+      } catch {
+        // sin almacenamiento de sesión: el aviso simplemente no se muestra
+      }
       await supabase.auth.signOut()
     },
     hasRole(...checked) {

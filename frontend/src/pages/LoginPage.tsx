@@ -5,6 +5,8 @@ import { useAuth } from '../hooks/useAuth'
 import { Footer } from '../components/layout/Footer'
 import { SupportContact } from '../components/SupportContact'
 import { Icon } from '../components/ui/Icon'
+import { internalPath } from '../lib/pushOpen'
+import { consumeSignedOutFlag } from '../lib/sessionNotice'
 import {
   describePasskeyError,
   describeSignInError,
@@ -24,7 +26,11 @@ export function LoginPage() {
   const { session, loading, signIn } = useAuth()
   const location = useLocation()
   const redirectMessage = (location.state as { message?: string } | null)?.message ?? null
+  // Si la persona venía de otra pantalla (el aviso de una convocatoria, por ejemplo), vuelve a ella; solo rutas internas.
+  const returnPath = internalPath((location.state as { from?: string } | null)?.from, window.location.origin)
   const [rememberedEmail] = useState(readRememberedEmail)
+  // Confirmación visible de que la sesión se cerró (solo la primera vez que se muestra esta pantalla después de cerrarla).
+  const [signedOut] = useState(consumeSignedOutFlag)
   const [email, setEmail] = useState(rememberedEmail)
   const [password, setPassword] = useState('')
   const [showPassword, setShowPassword] = useState(false)
@@ -36,7 +42,7 @@ export function LoginPage() {
   const showPasskey = passkeysAvailable()
 
   if (!loading && session) {
-    return <Navigate to="/panel" replace />
+    return <Navigate to={returnPath ?? '/panel'} replace />
   }
 
   async function handleSubmit(event: FormEvent) {
@@ -151,6 +157,11 @@ export function LoginPage() {
             Recordar mi email en este dispositivo
           </label>
 
+          {signedOut && !redirectMessage && !error && (
+            <div className="alert alert-success" role="status">
+              Cerraste sesión. Tus datos quedan protegidos en este dispositivo.
+            </div>
+          )}
           {redirectMessage && !error && (
             <div className="alert alert-info" role="status">
               {redirectMessage}

@@ -107,7 +107,7 @@ export function CambiarPasswordPage() {
           </button>
         </form>
 
-        <button type="button" className="btn btn-outlined btn-block" style={{ marginTop: 12 }} onClick={() => signOut()}>
+        <button type="button" className="btn btn-outlined btn-block u-mt-12" onClick={() => signOut()}>
           Cerrar sesión
         </button>
       </div>

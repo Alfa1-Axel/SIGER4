@@ -33,14 +33,14 @@ export function NotificationDetailModal({ notification, typeLabel, scopeLabel, o
       className="modal-overlay"
     >
       <div className="modal" onClick={(e) => e.stopPropagation()}>
-        <div className="modal-header" style={{ marginBottom: 12 }}>
+        <div className="modal-header u-mb-12">
           <h2 className="modal-title">{notification.title}</h2>
           <button type="button" className="btn btn-icon btn-sm btn-ghost" onClick={onClose} aria-label="Cerrar">
             <Icon name="close" size={16} />
           </button>
         </div>
 
-        <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginBottom: 12 }}>
+        <div className="u-flex u-gap-6 u-wrap u-mb-12">
           <span className="badge badge-info">{typeLabel}</span>
           <span className={`badge ${notification.is_read ? '' : 'badge-warning'}`}>
             {notification.is_read ? 'Leída' : 'No leída'}
@@ -51,13 +51,13 @@ export function NotificationDetailModal({ notification, typeLabel, scopeLabel, o
           <p style={{ fontSize: 14, lineHeight: 1.5, whiteSpace: 'pre-wrap', marginBottom: 12 }}>{notification.body}</p>
         )}
 
-        <div style={{ fontSize: 13, color: 'var(--color-text-secondary)', display: 'flex', flexDirection: 'column', gap: 4 }}>
+        <div className="u-text-sm u-text-secondary u-flex u-flex-col u-gap-4">
           <span>{new Date(notification.created_at).toLocaleString('es-AR', { dateStyle: 'long', timeStyle: 'short' })}</span>
           {scopeLabel && <span>Origen: {scopeLabel}</span>}
         </div>
 
         {onOpenRelated && (
-          <button type="button" className="btn btn-primary btn-block" style={{ marginTop: 16 }} onClick={onOpenRelated}>
+          <button type="button" className="btn btn-primary btn-block u-mt-16" onClick={onOpenRelated}>
             Abrir
           </button>
         )}

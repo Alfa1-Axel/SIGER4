@@ -212,7 +212,7 @@ export function SolicitudPrestamoDetallePage() {
       <AppShell title="Solicitud de préstamo">
         {error ? (
           <div className="card">
-            <p className="field-error" style={{ margin: 0 }}>
+            <p className="field-error u-m-0">
               {error}
             </p>
           </div>
@@ -233,8 +233,8 @@ export function SolicitudPrestamoDetallePage() {
         ← Volver a Solicitudes
       </Link>
 
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 8 }}>
-        <h1 className="page-title" style={{ minWidth: 0 }}>
+      <div className="u-flex u-justify-between u-items-start u-gap-8">
+        <h1 className="page-title u-min-w-0">
           {item.name}
         </h1>
         <span className={`badge ${LOAN_REQUEST_STATUS_BADGE[request.status]}`} style={{ flexShrink: 0 }}>
@@ -245,7 +245,7 @@ export function SolicitudPrestamoDetallePage() {
         Solicitado por {profileName(request.requested_by_profile_id)} · {stationName(request.requesting_station_id)}
       </p>
       {(requesterProfile || itemResponsibleProfile) && (
-        <div className="contact-list" style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 12, marginBottom: 16 }}>
+        <div className="contact-list u-wrap u-gap-12 u-mb-16" style={{ flexDirection: 'row' }}>
           {requesterProfile && (
             <>
               <ContactLink kind="email" value={requesterProfile.email} />
@@ -263,12 +263,12 @@ export function SolicitudPrestamoDetallePage() {
         <div className="alert alert-danger" role="alert">{error}</div>
       )}
 
-      <div className="card availability-card availability-card--info" role="status" style={{ marginBottom: 16 }}>
-        <p style={{ margin: 0, fontSize: 14 }}>{NEXT_STEP[request.status]}</p>
+      <div className="card availability-card availability-card--info u-mb-16" role="status">
+        <p className="u-m-0 u-text-md">{NEXT_STEP[request.status]}</p>
       </div>
 
-      <div className="card-solid" style={{ marginBottom: 20 }}>
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 8, fontSize: 13 }}>
+      <div className="card-solid u-mb-20">
+        <div className="u-flex u-flex-col u-gap-8 u-text-sm">
           <div>
             <strong>Solicitado desde:</strong> {formatDateTime(request.requested_from)}
           </div>
@@ -289,24 +289,24 @@ export function SolicitudPrestamoDetallePage() {
           )}
 
           {request.approved_at && (
-            <div style={{ color: 'var(--color-text-secondary)' }}>
+            <div className="u-text-secondary">
               Aprobada por {profileName(request.approved_by_profile_id)} el {formatDateTime(request.approved_at)}
             </div>
           )}
           {request.rejected_at && (
-            <div style={{ color: 'var(--color-text-secondary)' }}>
+            <div className="u-text-secondary">
               Rechazada por {profileName(request.rejected_by_profile_id)} el {formatDateTime(request.rejected_at)}
               {request.rejection_reason && ` — Motivo: ${request.rejection_reason}`}
             </div>
           )}
           {request.delivered_at && (
-            <div style={{ color: 'var(--color-text-secondary)' }}>
+            <div className="u-text-secondary">
               Retirada por {profileName(request.delivered_by_profile_id)} el {formatDateTime(request.delivered_at)}
               {request.delivery_condition && ` — Estado: ${request.delivery_condition}`}
             </div>
           )}
           {request.returned_at && (
-            <div style={{ color: 'var(--color-text-secondary)' }}>
+            <div className="u-text-secondary">
               Devuelta a {profileName(request.returned_by_profile_id)} el {formatDateTime(request.returned_at)}
               {request.return_condition && ` — Estado: ${request.return_condition}`}
             </div>
@@ -315,7 +315,7 @@ export function SolicitudPrestamoDetallePage() {
       </div>
 
       {isManager && request.status === 'pendiente' && !showRejectForm && (
-        <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginBottom: 12 }}>
+        <div className="u-flex u-gap-8 u-wrap u-mb-12">
           <button type="button" className="btn btn-primary btn-sm" disabled={updating} onClick={handleApprove}>
             Aprobar
           </button>
@@ -331,12 +331,12 @@ export function SolicitudPrestamoDetallePage() {
       )}
 
       {isManager && showRejectForm && (
-        <div className="card-solid" style={{ marginBottom: 20 }}>
+        <div className="card-solid u-mb-20">
           <div className="field">
             <label htmlFor="rejectionReason">Motivo del rechazo (opcional)</label>
             <textarea id="rejectionReason" value={rejectionReason} onChange={(e) => setRejectionReason(e.target.value)} rows={2} />
           </div>
-          <div style={{ display: 'flex', gap: 8 }}>
+          <div className="u-flex u-gap-8">
             <button type="button" className="btn btn-primary" disabled={updating} onClick={handleReject}>
               Confirmar rechazo
             </button>
@@ -348,7 +348,7 @@ export function SolicitudPrestamoDetallePage() {
       )}
 
       {isManager && request.status === 'aprobada' && !showDeliveryForm && (
-        <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginBottom: 12 }}>
+        <div className="u-flex u-gap-8 u-wrap u-mb-12">
           <button
             type="button"
             className="btn btn-primary btn-sm"
@@ -361,12 +361,12 @@ export function SolicitudPrestamoDetallePage() {
       )}
 
       {isManager && showDeliveryForm && (
-        <div className="card-solid" style={{ marginBottom: 20 }}>
+        <div className="card-solid u-mb-20">
           <div className="field">
             <label htmlFor="deliveryCondition">Estado de conservación al retirar (opcional)</label>
             <input id="deliveryCondition" value={deliveryCondition} onChange={(e) => setDeliveryCondition(e.target.value)} placeholder="Buen estado" />
           </div>
-          <div style={{ display: 'flex', gap: 8 }}>
+          <div className="u-flex u-gap-8">
             <button type="button" className="btn btn-primary" disabled={updating} onClick={handleDelivery}>
               Confirmar retiro
             </button>
@@ -378,7 +378,7 @@ export function SolicitudPrestamoDetallePage() {
       )}
 
       {isManager && request.status === 'retirada' && !showReturnForm && (
-        <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginBottom: 12 }}>
+        <div className="u-flex u-gap-8 u-wrap u-mb-12">
           <button
             type="button"
             className="btn btn-primary btn-sm"
@@ -391,12 +391,12 @@ export function SolicitudPrestamoDetallePage() {
       )}
 
       {isManager && showReturnForm && (
-        <div className="card-solid" style={{ marginBottom: 20 }}>
+        <div className="card-solid u-mb-20">
           <div className="field">
             <label htmlFor="returnCondition">Estado de conservación al devolver (opcional)</label>
             <input id="returnCondition" value={returnCondition} onChange={(e) => setReturnCondition(e.target.value)} placeholder="Buen estado" />
           </div>
-          <div style={{ display: 'flex', gap: 8 }}>
+          <div className="u-flex u-gap-8">
             <button type="button" className="btn btn-primary" disabled={updating} onClick={handleReturn}>
               Confirmar devolución
             </button>

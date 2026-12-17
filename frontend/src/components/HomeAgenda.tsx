@@ -25,7 +25,7 @@ export function HomeAgenda() {
   if (!events || events.length === 0) return null
 
   return (
-    <section aria-labelledby="agenda-title" style={{ marginBottom: 24 }}>
+    <section aria-labelledby="agenda-title" className="u-mb-24">
       <div className="section-header">
         <h2 id="agenda-title" className="section-title">
           Próximos eventos
@@ -37,7 +37,7 @@ export function HomeAgenda() {
       <div className="card row-list">
         {events.map((event) => (
           <Link key={event.id} to={`/calendario/${event.id}`} className="row-item">
-            <div style={{ minWidth: 0 }}>
+            <div className="u-min-w-0">
               <div className="row-item-title">{event.title}</div>
               <div className="row-item-meta">
                 {new Date(event.starts_at).toLocaleDateString('es-AR', { weekday: 'short', day: 'numeric', month: 'short' })}

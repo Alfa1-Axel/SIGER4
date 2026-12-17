@@ -134,7 +134,7 @@ export function AvalRenovarPage() {
 
       {!loading && !loadError && (notFound || !doc) && (
         <div className="empty-state">
-          <p style={{ marginBottom: 12 }}>No encontramos ese aval. Puede haber sido eliminado, o no tenés permiso para verlo.</p>
+          <p className="u-mb-12">No encontramos ese aval. Puede haber sido eliminado, o no tenés permiso para verlo.</p>
           <Link to="/escuela/avales" className="btn btn-outlined">
             Volver a Avales
           </Link>
@@ -143,7 +143,7 @@ export function AvalRenovarPage() {
 
       {!loading && !loadError && doc && !canRenew && (
         <div className="empty-state">
-          <p style={{ marginBottom: 12 }}>
+          <p className="u-mb-12">
             {doc.is_archived
               ? 'Este aval está archivado. Pedile a la autoridad del área que lo vuelva a activar, o cargá uno nuevo.'
               : 'Solo la persona a la que corresponde el aval o la autoridad del área pueden renovarlo.'}
@@ -158,7 +158,7 @@ export function AvalRenovarPage() {
         <form onSubmit={handleSubmit} className="card-solid" noValidate>
           <div className="field">
             <span className="field-label">Aval actual</span>
-            <p className="field-help" style={{ fontSize: 14, overflowWrap: 'anywhere' }}>
+            <p className="field-help u-text-md u-wrap-anywhere">
               <strong>{doc.title}</strong>
               <br />
               {department?.name ?? 'Departamento'} · año {doc.reference_year ?? new Date(doc.created_at).getFullYear()} · {doc.file_name} ({formatBytes(doc.file_size)})

@@ -246,7 +246,7 @@ export function InformeDepartamentoFormPage() {
 
         <div className="field">
           <label>Tipo de actividad</label>
-          <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+          <div className="u-flex u-gap-8 u-wrap">
             {(Object.entries(DEPARTMENT_ACTIVITY_TYPE_LABEL) as [DepartmentActivityType, string][]).map(([value, label]) => (
               <button
                 key={value}
@@ -266,8 +266,8 @@ export function InformeDepartamentoFormPage() {
           <input id="activityDate" type="date" required value={activityDate} onChange={(e) => setActivityDate(e.target.value)} />
         </div>
 
-        <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap' }}>
-          <div className="field" style={{ flex: 1, minWidth: 160 }}>
+        <div className="u-flex u-gap-12 u-wrap">
+          <div className="field u-grow-160">
             <label htmlFor="attendeesCount">Asistentes (opcional)</label>
             <input
               id="attendeesCount"
@@ -279,7 +279,7 @@ export function InformeDepartamentoFormPage() {
               placeholder="0"
             />
           </div>
-          <div className="field" style={{ flex: 1, minWidth: 160 }}>
+          <div className="field u-grow-160">
             <label htmlFor="hoursWorked">Horas (opcional)</label>
             <input id="hoursWorked" type="number" min="0" step="0.5" value={hoursWorked} onChange={(e) => setHoursWorked(e.target.value)} placeholder="0" />
           </div>

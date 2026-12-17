@@ -6,6 +6,7 @@ import { fetchProfiles } from '../lib/api/users'
 import type { Profile } from '../types/database'
 import { useAuth } from '../hooks/useAuth'
 import { describeSupabaseError } from '../lib/api/errors'
+import { SkeletonList } from '../components/ui/SkeletonList'
 
 // jefe_cuerpo_activo entra a esta misma pantalla (ver UserManagerRoute), pero
 // solo puede ver/gestionar usuarios de su propio cuartel: el listado se
@@ -50,7 +51,7 @@ export function UsuariosPage() {
         {isJefeCuerpoActivo ? 'Usuarios de tu cuartel. Tocá uno para editar sus datos o su contraseña.' : 'Cuentas del sistema con sus roles y alcances. Tocá una para editarla.'}
       </p>
 
-      <div className="search-input" style={{ marginBottom: 20 }}>
+      <div className="search-input u-mb-20">
         <Icon name="search" size={16} />
         <input
           placeholder="Buscar por nombre o email…"
@@ -64,7 +65,7 @@ export function UsuariosPage() {
         <div className="alert alert-danger" role="alert">{error}</div>
       )}
 
-      {loading && <div className="loading-state" role="status">Cargando usuarios…</div>}
+      {loading && <SkeletonList label="Cargando usuarios…" />}
       {!loading && filtered.length === 0 && <div className="empty-state">No encontramos usuarios con esa búsqueda. Probá con otro nombre o email.</div>}
 
       <div className="card row-list">
@@ -74,11 +75,11 @@ export function UsuariosPage() {
             to={`/usuarios/${profile.id}`}
             className="row-item"
           >
-            <div style={{ minWidth: 0 }}>
-              <div style={{ fontWeight: 600, fontSize: 14, overflowWrap: 'anywhere' }}>{profile.full_name}</div>
-              <div style={{ fontSize: 12, color: 'var(--color-text-secondary)', overflowWrap: 'anywhere' }}>{profile.email}</div>
+            <div className="u-min-w-0">
+              <div className="u-fw-600 u-text-md u-wrap-anywhere">{profile.full_name}</div>
+              <div className="u-text-xs u-text-secondary u-wrap-anywhere">{profile.email}</div>
             </div>
-            <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexShrink: 0 }}>
+            <div className="u-flex u-items-center u-gap-8 u-shrink-0">
               {!profile.auth_user_id && <span className="badge badge-warning">Pendiente de activación</span>}
               {!profile.is_active && <span className="badge badge-danger">Inactivo</span>}
               <Icon name="chevronRight" size={18} />

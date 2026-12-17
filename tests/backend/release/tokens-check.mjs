@@ -184,6 +184,47 @@ const components = sources['styles.css'].replace(/\/\*[\s\S]*?\*\//g, '')
 const looseColors = [...components.matchAll(/#[0-9a-fA-F]{3,8}\b|rgba?\([^)]*\)/g)].map((m) => m[0])
 check('los componentes no usan colores sueltos (hex/rgb): todo sale de un token', looseColors.length === 0, looseColors.slice(0, 6).join(' '))
 
+// Valores de la escala escritos a mano: tamaños de letra, huecos y capas salen de los tokens (la escala se cambia en un solo lugar).
+{
+  const literalFont = [...components.matchAll(/font-size:\s*(11|12|13|14|15|16|18|22|28)px/g)].map((m) => m[0])
+  check('los componentes usan la escala tipográfica (--text-*) y no tamaños de letra sueltos', literalFont.length === 0, [...new Set(literalFont)].join(', '))
+  const literalGap = [...components.matchAll(/(?:^|[\s;{])gap:\s*(?:4|8|12|16|20)px(?:\s+(?:4|8|12|16|20)px)?\s*;/g)].map((m) => m[0].trim())
+  check('los componentes usan la escala de espaciado (--space-*) en los huecos', literalGap.length === 0, [...new Set(literalGap)].join(', '))
+  const literalZ = [...components.matchAll(/z-index:\s*(25|100|9000|9010|9800|10000|10010|10020|10030)\s*;/g)].map((m) => m[0])
+  check('las capas (z-index) salen de la escala --z-* y no de números sueltos', literalZ.length === 0, [...new Set(literalZ)].join(', '))
+}
+
+// Utilidades: cada clase u-* que usa una pantalla tiene su regla, y los estilos en línea no vuelven a crecer.
+{
+  const utilities = read('styles/utilities.css')
+  const defined = new Set([...utilities.matchAll(/\.(u-[\w-]+)\s*\{/g)].map((m) => m[1]))
+  const tsx = []
+  const walk = (folder) => {
+    for (const entry of readdirSync(new URL(folder, dir), { withFileTypes: true })) {
+      if (entry.isDirectory()) walk(`${folder}${entry.name}/`)
+      else if (entry.name.endsWith('.tsx')) tsx.push(`${folder}${entry.name}`)
+    }
+  }
+  walk('')
+  const used = new Map()
+  let inlineStyles = 0
+  for (const file of tsx) {
+    const source = read(file)
+    for (const match of source.matchAll(/className=(?:"([^"]*)"|\{`([^`]*)`\})/g)) {
+      for (const cls of (match[1] ?? match[2] ?? '').split(/\s+/)) if (/^u-[\w-]+$/.test(cls)) used.set(cls, file)
+    }
+    inlineStyles += (source.match(/style=\{\{/g) ?? []).length
+  }
+  const undefinedClasses = [...used].filter(([cls]) => !defined.has(cls)).map(([cls, file]) => `${cls} (${file})`)
+  check(`las ${used.size} clases de utilidad en uso tienen su regla en styles/utilities.css`, undefinedClasses.length === 0, undefinedClasses.join(', '))
+  const unused = [...defined].filter((cls) => !used.has(cls))
+  check('styles/utilities.css no guarda reglas que ninguna pantalla use', unused.length === 0, unused.join(', '))
+  // Tope de estilos en línea (antes de v1.23.0 eran 771). Los que quedan son valores dinámicos o propios de un componente; si
+  // un cambio necesita más, primero se busca la clase de utilidad o de componente que corresponda.
+  const BUDGET = 200
+  check(`los estilos en línea no superan el tope (${inlineStyles} de ${BUDGET}; eran 771 antes de v1.23.0)`, inlineStyles <= BUDGET, `hay ${inlineStyles}`)
+}
+
 console.log(results.join('\n'))
 const failed = results.filter((line) => line.startsWith('FAIL')).length
 console.log(`\n${results.length - failed} PASS, ${failed} FAIL`)

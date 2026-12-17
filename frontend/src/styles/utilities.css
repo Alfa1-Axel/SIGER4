@@ -1,0 +1,61 @@
+/* ============================================================
+   SIGER4 - Clases de utilidad
+   ============================================================
+   Reemplazan los estilos en línea que se repetían en las pantallas (márgenes, filas flexibles, tamaños y colores de texto). Cada
+   clase hace una sola cosa y sale de los tokens (styles/tokens.css): la medida o el color se cambia en un único lugar.
+
+   Llevan !important a propósito: antes eran estilos en línea, que ganaban a cualquier regla de componente, y la clase debe
+   conservar ese comportamiento exacto. Se cargan después de styles.css. Una utilidad no reemplaza a una clase de componente:
+   si un patrón aparece en más de una pantalla con significado propio (tarjeta, fila de acciones), va a su clase en styles.css. */
+
+/* Márgenes */
+.u-mb-0 { margin-bottom: 0 !important; }
+.u-mb-4 { margin-bottom: var(--space-1) !important; }
+.u-mb-8 { margin-bottom: var(--space-2) !important; }
+.u-mb-10 { margin-bottom: 10px !important; }
+.u-mb-12 { margin-bottom: var(--space-3) !important; }
+.u-mb-16 { margin-bottom: var(--space-4) !important; }
+.u-mb-20 { margin-bottom: var(--space-5) !important; }
+.u-mb-24 { margin-bottom: var(--space-6) !important; }
+.u-mt-0 { margin-top: 0 !important; }
+.u-mt-4 { margin-top: var(--space-1) !important; }
+.u-mt-8 { margin-top: var(--space-2) !important; }
+.u-mt-12 { margin-top: var(--space-3) !important; }
+.u-mt-16 { margin-top: var(--space-4) !important; }
+.u-mt-n8 { margin-top: calc(var(--space-2) * -1) !important; }
+.u-m-0 { margin: 0 !important; }
+/* Filas y columnas */
+.u-flex { display: flex !important; }
+.u-inline-flex { display: inline-flex !important; }
+.u-flex-col { flex-direction: column !important; }
+.u-wrap { flex-wrap: wrap !important; }
+.u-items-center { align-items: center !important; }
+.u-items-start { align-items: flex-start !important; }
+.u-justify-between { justify-content: space-between !important; }
+.u-gap-4 { gap: var(--space-1) !important; }
+.u-gap-6 { gap: 6px !important; }
+.u-gap-8 { gap: var(--space-2) !important; }
+.u-gap-10 { gap: 10px !important; }
+.u-gap-12 { gap: var(--space-3) !important; }
+.u-gap-16 { gap: var(--space-4) !important; }
+.u-shrink-0 { flex-shrink: 0 !important; }
+.u-min-w-0 { min-width: 0 !important; }
+.u-w-auto { width: auto !important; }
+/* Campo que reparte el ancho de la fila y no baja de un mínimo (filtros y formularios en línea). */
+.u-grow-160 { flex: 1 !important; min-width: 160px !important; }
+.u-grow-140 { flex: 1 !important; min-width: 140px !important; }
+.u-grow-0 { flex: 1 !important; min-width: 0 !important; }
+/* Texto */
+.u-text-xs { font-size: var(--text-xs) !important; }
+.u-text-sm { font-size: var(--text-sm) !important; }
+.u-text-md { font-size: var(--text-md) !important; }
+.u-fw-600 { font-weight: 600 !important; }
+.u-fw-700 { font-weight: 700 !important; }
+.u-text-center { text-align: center !important; }
+.u-wrap-anywhere { overflow-wrap: anywhere !important; }
+.u-text-secondary { color: var(--color-text-secondary) !important; }
+.u-text-muted { color: var(--color-text-muted) !important; }
+.u-text-success { color: var(--color-success) !important; }
+.u-text-warning { color: var(--color-warning) !important; }
+.u-text-danger { color: var(--color-danger) !important; }
+.u-text-inherit { color: inherit !important; }

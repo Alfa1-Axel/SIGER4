@@ -92,18 +92,18 @@ function shortLabel(station: Pick<StationBasic, 'code' | 'name'>): string {
 function StationPopupContent({ station }: { station: MapStation }) {
   return (
     <div style={{ minWidth: 200 }}>
-      <div style={{ fontWeight: 700, fontSize: 13 }}>{station.name}</div>
-      <div style={{ fontSize: 12, color: 'var(--color-text-secondary)', marginBottom: 6 }}>
+      <div className="u-fw-700 u-text-sm">{station.name}</div>
+      <div className="u-text-xs u-text-secondary" style={{ marginBottom: 6 }}>
         {station.code}
         {station.subsede && ` · ${station.subsede.name}`}
       </div>
-      {station.address && <div style={{ fontSize: 12, marginBottom: 4 }}>{station.address}</div>}
+      {station.address && <div className="u-text-xs u-mb-4">{station.address}</div>}
       {station.map_notes && (
         <div style={{ fontSize: 12, color: 'var(--color-text-muted)', fontStyle: 'italic', marginBottom: 6 }}>
           {station.map_notes}
         </div>
       )}
-      <div className="contact-list" style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginBottom: 8 }}>
+      <div className="contact-list u-wrap u-gap-8 u-mb-8" style={{ flexDirection: 'row' }}>
         {station.phone && <ContactLink kind="phone" value={station.phone} />}
         {station.whatsapp_phone && <ContactLink kind="whatsapp" value={station.whatsapp_phone} />}
         {station.email && <ContactLink kind="email" value={station.email} />}
@@ -140,29 +140,29 @@ function ReferencePopupContent({
 }) {
   return (
     <div style={{ minWidth: 200 }}>
-      <div style={{ fontWeight: 700, fontSize: 13 }}>{point.name}</div>
-      <div style={{ fontSize: 12, color: 'var(--color-text-secondary)', marginBottom: 6 }}>
+      <div className="u-fw-700 u-text-sm">{point.name}</div>
+      <div className="u-text-xs u-text-secondary" style={{ marginBottom: 6 }}>
         {pointKindLabel(point.type, point.subtype)} · {scopeLabel}
       </div>
-      {point.description && <div style={{ fontSize: 12, marginBottom: 8 }}>{point.description}</div>}
+      {point.description && <div className="u-text-xs u-mb-8">{point.description}</div>}
       {supplyStatus && (
-        <div style={{ fontSize: 12, marginBottom: 8 }}>
+        <div className="u-text-xs u-mb-8">
           {SUPPLY_STATUS_LABEL[supplyStatus.status]}
           {supplyStatus.last_verified_on ? ` (${formatDateAr(supplyStatus.last_verified_on)})` : ''}
         </div>
       )}
-      <div style={{ marginBottom: 8 }}>
+      <div className="u-mb-8">
         <Link to={`/mapa/puntos/${point.id}`} className="link-muted">
           Ver ficha →
         </Link>
       </div>
       {!point.is_active && (
-        <span className="badge badge-warning" style={{ marginBottom: 8, display: 'inline-flex' }}>
+        <span className="badge badge-warning u-mb-8 u-inline-flex">
           Inactivo
         </span>
       )}
       {canManage && (
-        <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginTop: 4 }}>
+        <div className="u-flex u-gap-6 u-wrap u-mt-4">
           <button type="button" className="btn btn-outlined btn-sm" onClick={onEdit}>
             Editar
           </button>
@@ -490,7 +490,7 @@ export function MapaRegionalPage() {
 
   return (
     <AppShell title="Mapa Regional">
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 12, flexWrap: 'wrap', marginBottom: 12 }}>
+      <div className="u-flex u-justify-between u-items-start u-gap-12 u-wrap u-mb-12">
         <div>
           <h1 className="page-title">Mapa Regional</h1>
           <p className="page-subtitle">
@@ -518,9 +518,9 @@ export function MapaRegionalPage() {
       )}
 
       {!loading && (
-        <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap', marginBottom: 12, alignItems: 'flex-end' }}>
+        <div className="u-flex u-gap-12 u-wrap u-mb-12" style={{ alignItems: 'flex-end' }}>
           {subsedes.length > 0 && (
-            <div className="field" style={{ maxWidth: 280, marginBottom: 0 }}>
+            <div className="field u-mb-0" style={{ maxWidth: 280 }}>
               <label htmlFor="subsedeFilter">Filtrar por subsede</label>
               <select id="subsedeFilter" value={subsedeFilter} onChange={(e) => setSubsedeFilter(e.target.value)}>
                 <option value="">Todas las subsedes</option>
@@ -532,13 +532,13 @@ export function MapaRegionalPage() {
               </select>
             </div>
           )}
-          <label style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 13 }}>
-            <input type="checkbox" checked={showReferenceLayer} onChange={(e) => setShowReferenceLayer(e.target.checked)} style={{ width: 'auto' }} />
+          <label className="u-flex u-items-center u-gap-6 u-text-sm">
+            <input type="checkbox" checked={showReferenceLayer} onChange={(e) => setShowReferenceLayer(e.target.checked)} className="u-w-auto" />
             Referencias territoriales
           </label>
           {canManagePoints && (
-            <label style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 13 }}>
-              <input type="checkbox" checked={showInactivePoints} onChange={(e) => setShowInactivePoints(e.target.checked)} style={{ width: 'auto' }} />
+            <label className="u-flex u-items-center u-gap-6 u-text-sm">
+              <input type="checkbox" checked={showInactivePoints} onChange={(e) => setShowInactivePoints(e.target.checked)} className="u-w-auto" />
               Ver inactivos
             </label>
           )}
@@ -591,7 +591,7 @@ export function MapaRegionalPage() {
           </div>
 
           {formOpen && (
-            <div ref={formRef} className="card-solid anchor-target" style={{ marginBottom: 20 }}>
+            <div ref={formRef} className="card-solid anchor-target u-mb-20">
               <div className="section-header">
                 <h2 className="section-title">{editingId ? 'Editar punto de referencia' : 'Nuevo punto de referencia'}</h2>
               </div>
@@ -646,8 +646,8 @@ export function MapaRegionalPage() {
                   />
                 </div>
 
-                <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap' }}>
-                  <div className="field" style={{ flex: 1, minWidth: 140 }}>
+                <div className="u-flex u-gap-12 u-wrap">
+                  <div className="field u-grow-140">
                     <label htmlFor="pointLatitude">Latitud</label>
                     <input
                       id="pointLatitude"
@@ -661,7 +661,7 @@ export function MapaRegionalPage() {
                       placeholder="-31.420083"
                     />
                   </div>
-                  <div className="field" style={{ flex: 1, minWidth: 140 }}>
+                  <div className="field u-grow-140">
                     <label htmlFor="pointLongitude">Longitud</label>
                     <input
                       id="pointLongitude"
@@ -703,7 +703,7 @@ export function MapaRegionalPage() {
                     <option value="station">Un cuartel</option>
                   </select>
                   {!isAdmin && (
-                    <p style={{ fontSize: 12, color: 'var(--color-text-muted)', marginTop: 4 }}>
+                    <p className="u-text-xs u-text-muted u-mt-4">
                       Como Secretario Regional, solo podés cargar puntos dentro de tu propia Regional (podés acotarlos además a una subsede o cuartel puntual).
                     </p>
                   )}
@@ -785,7 +785,7 @@ export function MapaRegionalPage() {
                           </li>
                         ))}
                       </ul>
-                      <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+                      <div className="u-flex u-gap-8 u-wrap">
                         <button type="button" className="btn btn-outlined btn-sm" onClick={(e) => void handleSubmitForm(e as unknown as FormEvent, true)} disabled={submitting}>
                           No es ninguno: crear de todos modos
                         </button>
@@ -820,7 +820,7 @@ export function MapaRegionalPage() {
 
                 {formError && <p className="field-error">{formError}</p>}
 
-                <div style={{ display: 'flex', gap: 8, marginTop: 12 }}>
+                <div className="u-flex u-gap-8 u-mt-12">
                   <button type="submit" className="btn btn-primary" disabled={submitting}>
                     {submitting ? 'Guardando…' : 'Guardar punto'}
                   </button>
@@ -840,7 +840,7 @@ export function MapaRegionalPage() {
           {withoutCoordinates.length === 0 ? (
             <div className="empty-state">Todos los cuarteles de este filtro tienen coordenadas cargadas.</div>
           ) : (
-            <div className="card" style={{ padding: 0, marginBottom: 20 }}>
+            <div className="card u-mb-20" style={{ padding: 0 }}>
               {withoutCoordinates.map((station, i) => (
                 <Link
                   key={station.id}
@@ -851,7 +851,7 @@ export function MapaRegionalPage() {
                     borderTop: i === 0 ? 'none' : '1px solid var(--color-border)',
                   }}
                 >
-                  <span className="list-item-icon" style={{ color: 'var(--color-text-muted)' }}>
+                  <span className="list-item-icon u-text-muted">
                     <Icon name="mapPin" size={16} />
                   </span>
                   <div className="list-item-body">

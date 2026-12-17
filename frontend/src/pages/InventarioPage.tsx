@@ -8,6 +8,7 @@ import type { InventoryItem, InventoryLoanRequest, InventoryStatus } from '../ty
 import { useAuth } from '../hooks/useAuth'
 import { describeSupabaseError } from '../lib/api/errors'
 import { INVENTORY_CATEGORY_LABEL, INVENTORY_STATUS_LABEL } from '../lib/labels'
+import { SkeletonList } from '../components/ui/SkeletonList'
 
 
 
@@ -58,7 +59,7 @@ export function InventarioPage() {
 
   return (
     <AppShell title="Inventario Regional">
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 12 }}>
+      <div className="u-flex u-justify-between u-items-start u-gap-12">
         <div>
           <h1 className="page-title">Inventario Regional</h1>
           <p className="page-subtitle">
@@ -75,12 +76,12 @@ export function InventarioPage() {
         <div className="alert alert-danger" role="alert">{error}</div>
       )}
 
-      <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginBottom: 16 }}>
+      <div className="u-flex u-gap-8 u-wrap u-mb-16">
         <div className="search-input" style={{ flex: 1, minWidth: 200 }}>
           <Icon name="search" size={16} />
           <input placeholder="Buscar por nombre o descripción…" aria-label="Buscar en el inventario por nombre o descripción" value={query} onChange={(e) => setQuery(e.target.value)} />
         </div>
-        <select value={categoryFilter} aria-label="Filtrar por categoría" onChange={(e) => setCategoryFilter(e.target.value)} style={{ fontSize: 12 }}>
+        <select value={categoryFilter} aria-label="Filtrar por categoría" onChange={(e) => setCategoryFilter(e.target.value)} className="u-text-xs">
           <option value="">Todas las categorías</option>
           {Object.entries(INVENTORY_CATEGORY_LABEL).map(([value, label]) => (
             <option key={value} value={value}>
@@ -88,7 +89,7 @@ export function InventarioPage() {
             </option>
           ))}
         </select>
-        <select value={statusFilter} aria-label="Filtrar por estado" onChange={(e) => setStatusFilter(e.target.value)} style={{ fontSize: 12 }}>
+        <select value={statusFilter} aria-label="Filtrar por estado" onChange={(e) => setStatusFilter(e.target.value)} className="u-text-xs">
           <option value="">Todos los estados</option>
           {Object.entries(INVENTORY_STATUS_LABEL).map(([value, label]) => (
             <option key={value} value={value}>
@@ -98,10 +99,10 @@ export function InventarioPage() {
         </select>
       </div>
 
-      {loading && <div className="loading-state" role="status">Cargando inventario…</div>}
+      {loading && <SkeletonList label="Cargando inventario…" />}
       {!loading && filtered.length === 0 && <div className="empty-state">No hay elementos que coincidan.</div>}
 
-      <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+      <div className="u-flex u-flex-col u-gap-12">
         {filtered.map((item) => (
           <Link
             key={item.id}
@@ -116,15 +117,15 @@ export function InventarioPage() {
               color: 'inherit',
             }}
           >
-            <div style={{ flex: 1, minWidth: 0 }}>
+            <div className="u-grow-0">
               <span className="badge badge-info">
                 {item.category === 'otros' ? item.category_other_label : INVENTORY_CATEGORY_LABEL[item.category]}
               </span>
               <h3 style={{ margin: '8px 0 4px', fontSize: 15 }}>{item.name}</h3>
               {item.description && (
-                <p style={{ margin: '0 0 8px', fontSize: 13, color: 'var(--color-text-secondary)' }}>{item.description}</p>
+                <p className="u-text-sm u-text-secondary" style={{ margin: '0 0 8px' }}>{item.description}</p>
               )}
-              <p style={{ margin: 0, fontSize: 12, color: 'var(--color-text-muted)' }}>
+              <p className="u-m-0 u-text-xs u-text-muted">
                 {item.responsible_name && `Responsable: ${item.responsible_name}`}
                 {item.contact_info && ` · ${item.contact_info}`}
               </p>

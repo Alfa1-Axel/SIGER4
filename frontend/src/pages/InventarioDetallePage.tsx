@@ -108,12 +108,12 @@ export function InventarioDetallePage() {
         <div className="alert alert-danger" role="alert">{error}</div>
       )}
 
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 8 }}>
-        <h1 className="page-title" style={{ minWidth: 0 }}>
+      <div className="u-flex u-justify-between u-items-start u-gap-8">
+        <h1 className="page-title u-min-w-0">
           {item.name}
         </h1>
         {item.status === 'disponible' && activeLoan ? (
-          <span className="badge badge-warning" style={{ flexShrink: 0 }}>
+          <span className="badge badge-warning u-shrink-0">
             {activeLoan.status === 'retirada' ? 'Prestado' : 'Reservado'}
           </span>
         ) : (
@@ -126,8 +126,8 @@ export function InventarioDetallePage() {
         {item.category === 'otros' ? item.category_other_label : INVENTORY_CATEGORY_LABEL[item.category]}
       </p>
 
-      <div className="card-solid" style={{ marginBottom: 20 }}>
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 8, fontSize: 13 }}>
+      <div className="card-solid u-mb-20">
+        <div className="u-flex u-flex-col u-gap-8 u-text-sm">
           {item.description && <div>{item.description}</div>}
           <div>
             <strong>Ubicación:</strong> {stationName(item.station_id)}
@@ -138,18 +138,18 @@ export function InventarioDetallePage() {
             </div>
           )}
           {item.contact_info && (
-            <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+            <div className="u-flex u-items-center u-gap-6">
               <strong>Contacto:</strong> <ContactLink kind="auto" value={item.contact_info} />
             </div>
           )}
-          {item.observations && <div style={{ color: 'var(--color-text-secondary)' }}>{item.observations}</div>}
+          {item.observations && <div className="u-text-secondary">{item.observations}</div>}
         </div>
       </div>
 
       <div className={`card availability-card${isAvailable ? ' availability-card--ok' : ''}`} role="status" style={{ marginBottom: 16 }}>
-        <p style={{ margin: 0, fontSize: 14 }}>{availability}</p>
+        <p className="u-m-0 u-text-md">{availability}</p>
         {myPending && (
-          <p style={{ margin: '6px 0 0', fontSize: 13 }}>
+          <p className="u-text-sm" style={{ margin: '6px 0 0' }}>
             Tu cuartel ya lo pidió: <Link to={`/inventario/solicitudes/${myPending.id}`}>ver la solicitud pendiente</Link>.
           </p>
         )}
@@ -161,7 +161,7 @@ export function InventarioDetallePage() {
         )}
       </div>
 
-      <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginBottom: 20 }}>
+      <div className="u-flex u-gap-8 u-wrap u-mb-20">
         {isAvailable && canRequest && !myPending && (
           <Link to={`/inventario/${item.id}/solicitudes/nueva`} className="btn btn-primary">
             Solicitar préstamo
@@ -180,7 +180,7 @@ export function InventarioDetallePage() {
           <div className="section-header">
             <h2 className="section-title">Solicitudes de préstamo</h2>
           </div>
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 8, marginBottom: 20 }}>
+          <div className="u-flex u-flex-col u-gap-8 u-mb-20">
             {requests.map((request) => (
               <Link
                 key={request.id}
@@ -188,9 +188,9 @@ export function InventarioDetallePage() {
                 className="card-solid"
                 style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 12, textDecoration: 'none', color: 'inherit' }}
               >
-                <div style={{ fontSize: 12 }}>
+                <div className="u-text-xs">
                   <div>{stationName(request.requesting_station_id)}</div>
-                  <div style={{ color: 'var(--color-text-muted)' }}>
+                  <div className="u-text-muted">
                     {new Date(request.created_at).toLocaleDateString('es-AR', { dateStyle: 'medium' })}
                   </div>
                 </div>
@@ -207,7 +207,7 @@ export function InventarioDetallePage() {
             <h2 className="section-title">Historial</h2>
           </div>
           <div className="card">
-            <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+            <div className="u-flex u-flex-col u-gap-8">
               {history.map((entry) => (
                 <div key={entry.id} style={{ borderLeft: '2px solid var(--color-border)', paddingLeft: 8, fontSize: 12 }}>
                   {new Date(entry.created_at).toLocaleDateString('es-AR', { dateStyle: 'medium' })}

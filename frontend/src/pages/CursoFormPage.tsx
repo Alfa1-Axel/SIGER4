@@ -233,7 +233,7 @@ export function CursoFormPage() {
 
           <div className="field">
             <label>Cuarteles participantes</label>
-            <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+            <div className="u-flex u-gap-8 u-wrap">
               {stations.map((station) => (
                 <button
                   key={station.id}
@@ -250,7 +250,7 @@ export function CursoFormPage() {
 
           <div className="field">
             <label>Estado</label>
-            <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+            <div className="u-flex u-gap-8 u-wrap">
               {STATUS_OPTIONS.map((option) => (
                 <button
                   key={option.value}

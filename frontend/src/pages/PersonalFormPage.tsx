@@ -150,8 +150,8 @@ export function PersonalFormPage() {
       </p>
 
       {!loading && !['activo', 'licencia', 'aspirante'].includes(status) && (
-        <div className="card" style={{ marginBottom: 16 }}>
-          <p style={{ fontSize: 13 }}>
+        <div className="card u-mb-16">
+          <p className="u-text-sm">
             Este integrante está en estado "{status}". Podés seguir editando sus datos, pero el
             estado solo se cambia desde el detalle del cuartel.
           </p>
@@ -162,45 +162,45 @@ export function PersonalFormPage() {
         <div className="loading-state" role="status">Cargando datos del personal…</div>
       ) : (
         <form onSubmit={handleSubmit} className="card-solid">
-          <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap' }}>
-            <div className="field" style={{ flex: 1, minWidth: 160 }}>
+          <div className="u-flex u-gap-12 u-wrap">
+            <div className="field u-grow-160">
               <label htmlFor="firstName">Nombre</label>
               <input id="firstName" required value={firstName} onChange={(e) => setFirstName(e.target.value)} />
             </div>
-            <div className="field" style={{ flex: 1, minWidth: 160 }}>
+            <div className="field u-grow-160">
               <label htmlFor="lastName">Apellido</label>
               <input id="lastName" required value={lastName} onChange={(e) => setLastName(e.target.value)} />
             </div>
           </div>
 
-          <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap' }}>
-            <div className="field" style={{ flex: 1, minWidth: 160 }}>
+          <div className="u-flex u-gap-12 u-wrap">
+            <div className="field u-grow-160">
               <label htmlFor="rank">Jerarquía (opcional)</label>
               <input id="rank" value={rank} onChange={(e) => setRank(e.target.value)} placeholder="Bombero, Cabo, Oficial..." />
             </div>
-            <div className="field" style={{ flex: 1, minWidth: 160 }}>
+            <div className="field u-grow-160">
               <label htmlFor="roleFunction">Cargo / función (opcional)</label>
               <input id="roleFunction" value={roleFunction} onChange={(e) => setRoleFunction(e.target.value)} placeholder="Conductor, Tesorero..." />
             </div>
           </div>
 
-          <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap' }}>
-            <div className="field" style={{ flex: 1, minWidth: 160 }}>
+          <div className="u-flex u-gap-12 u-wrap">
+            <div className="field u-grow-160">
               <label htmlFor="department">Departamento (opcional)</label>
               <input id="department" value={department} onChange={(e) => setDepartment(e.target.value)} placeholder="Cuerpo Activo, Comisión..." />
             </div>
-            <div className="field" style={{ flex: 1, minWidth: 160 }}>
+            <div className="field u-grow-160">
               <label htmlFor="joinDate">Fecha de ingreso (opcional)</label>
               <input id="joinDate" type="date" value={joinDate} onChange={(e) => setJoinDate(e.target.value)} />
             </div>
           </div>
 
-          <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap' }}>
-            <div className="field" style={{ flex: 1, minWidth: 160 }}>
+          <div className="u-flex u-gap-12 u-wrap">
+            <div className="field u-grow-160">
               <label htmlFor="phone">Teléfono (opcional)</label>
               <input id="phone" type="tel" value={phone} onChange={(e) => setPhone(e.target.value)} />
             </div>
-            <div className="field" style={{ flex: 1, minWidth: 160 }}>
+            <div className="field u-grow-160">
               <label htmlFor="email">Email (opcional)</label>
               <input id="email" type="email" value={email} onChange={(e) => setEmail(e.target.value)} />
             </div>
@@ -219,7 +219,7 @@ export function PersonalFormPage() {
           {['activo', 'licencia', 'aspirante'].includes(status) && (
             <div className="field">
               <label>Estado</label>
-              <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+              <div className="u-flex u-gap-8 u-wrap">
                 {STATUS_OPTIONS.map((option) => (
                   <button
                     key={option.value}

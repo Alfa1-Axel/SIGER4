@@ -148,12 +148,12 @@ export function EventoHistoricoFormPage() {
             <input id="title" required value={title} onChange={(e) => setTitle(e.target.value)} placeholder="Inauguración del cuartel, cambio de comisión directiva..." />
           </div>
 
-          <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap' }}>
-            <div className="field" style={{ flex: 1, minWidth: 160 }}>
+          <div className="u-flex u-gap-12 u-wrap">
+            <div className="field u-grow-160">
               <label htmlFor="eventDate">Fecha del evento</label>
               <input id="eventDate" type="date" required value={eventDate} onChange={(e) => setEventDate(e.target.value)} />
             </div>
-            <div className="field" style={{ flex: 1, minWidth: 160 }}>
+            <div className="field u-grow-160">
               <label htmlFor="category">Categoría</label>
               <select id="category" value={category} onChange={(e) => setCategory(e.target.value as StationHistoryCategory)}>
                 {CATEGORY_OPTIONS.map((option) => (
@@ -171,8 +171,8 @@ export function EventoHistoricoFormPage() {
           </div>
 
           <div className="field">
-            <label style={{ display: 'flex', alignItems: 'center', gap: 8, cursor: 'pointer' }}>
-              <input type="checkbox" checked={isHighlighted} onChange={(e) => setIsHighlighted(e.target.checked)} style={{ width: 'auto' }} />
+            <label className="u-flex u-items-center u-gap-8" style={{ cursor: 'pointer' }}>
+              <input type="checkbox" checked={isHighlighted} onChange={(e) => setIsHighlighted(e.target.checked)} className="u-w-auto" />
               Marcar como evento destacado
             </label>
           </div>

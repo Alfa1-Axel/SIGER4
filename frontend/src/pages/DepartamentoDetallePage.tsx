@@ -614,11 +614,11 @@ export function DepartamentoDetallePage() {
           </Link>
         )}
       </div>
-      <div className="card row-list" style={{ marginBottom: 20 }}>
+      <div className="card row-list u-mb-20">
         {events.length === 0 && <div className="empty-state">No hay eventos próximos del departamento.</div>}
         {events.map((event) => (
           <Link key={event.id} to={`/calendario/${event.id}`} className="row-item">
-            <div style={{ minWidth: 0 }}>
+            <div className="u-min-w-0">
               <div className="row-item-title">{event.title}</div>
               <div className="row-item-meta">
                 {new Date(event.starts_at).toLocaleString('es-AR', { dateStyle: 'medium', timeStyle: event.all_day ? undefined : 'short' })}
@@ -633,7 +633,7 @@ export function DepartamentoDetallePage() {
         <h2 className="section-title">Datos del departamento</h2>
       </div>
       {canManage ? (
-        <form onSubmit={handleSaveDetails} className="card-solid" style={{ marginBottom: 20 }}>
+        <form onSubmit={handleSaveDetails} className="card-solid u-mb-20">
           <div className="field">
             <label htmlFor="name">Nombre</label>
             <input id="name" required value={name} onChange={(e) => setName(e.target.value)} />
@@ -660,7 +660,7 @@ export function DepartamentoDetallePage() {
             </div>
           )}
           {!isAdmin && (
-            <p className="field-help" style={{ marginTop: -4, marginBottom: 16 }}>
+            <p className="field-help u-mb-16" style={{ marginTop: -4 }}>
               Sos el coordinador de este departamento. Para cambiar de coordinador, pedíselo a Informática.
             </p>
           )}
@@ -669,8 +669,8 @@ export function DepartamentoDetallePage() {
             <input id="contactInfo" value={contactInfo} onChange={(e) => setContactInfo(e.target.value)} />
           </div>
           <div className="field">
-            <label style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-              <input type="checkbox" checked={isActive} onChange={(e) => setIsActive(e.target.checked)} style={{ width: 'auto' }} />
+            <label className="u-flex u-items-center u-gap-8">
+              <input type="checkbox" checked={isActive} onChange={(e) => setIsActive(e.target.checked)} className="u-w-auto" />
               Departamento activo
             </label>
           </div>
@@ -697,26 +697,26 @@ export function DepartamentoDetallePage() {
             {savingDetails ? 'Guardando…' : 'Guardar cambios'}
           </button>
           {detailsSaved && (
-            <p className="field-help" role="status" style={{ color: 'var(--color-success)', textAlign: 'center', marginTop: 8 }}>
+            <p className="field-help u-text-success u-text-center u-mt-8" role="status">
               Cambios guardados.
             </p>
           )}
           {isAdmin && (
-            <button type="button" className="btn btn-danger-outline btn-block" style={{ marginTop: 8 }} onClick={handleDelete}>
+            <button type="button" className="btn btn-danger-outline btn-block u-mt-8" onClick={handleDelete}>
               Eliminar departamento
             </button>
           )}
         </form>
       ) : (
-        <div className="card-solid" style={{ marginBottom: 20 }}>
-          {department.description && <p style={{ fontSize: 13, marginBottom: 8 }}>{department.description}</p>}
-          <p style={{ fontSize: 13, marginBottom: 8 }}>
+        <div className="card-solid u-mb-20">
+          {department.description && <p className="u-text-sm u-mb-8">{department.description}</p>}
+          <p className="u-text-sm u-mb-8">
             {department.coordinator_profile_id
               ? `Coordinador: ${coordinatorName ?? 'asignado'}`
               : 'Sin coordinador asignado'}
           </p>
           {department.contact_info && (
-            <div style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 13 }}>
+            <div className="u-flex u-items-center u-gap-6 u-text-sm">
               <span>Contacto:</span>
               <ContactLink kind="auto" value={department.contact_info} />
             </div>
@@ -733,13 +733,13 @@ export function DepartamentoDetallePage() {
           </Link>
         )}
       </div>
-      <div className="card" style={{ marginBottom: 20 }}>
+      <div className="card u-mb-20">
         {members.length === 0 && <div className="empty-state">Sin miembros cargados todavía.</div>}
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+        <div className="u-flex u-flex-col u-gap-10">
           {members.map((member) => (
-            <div key={member.member_id} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8 }}>
-              <div style={{ minWidth: 0 }}>
-                <div style={{ fontWeight: 600, fontSize: 13, overflowWrap: 'anywhere' }}>
+            <div key={member.member_id} className="u-flex u-justify-between u-items-center u-gap-8">
+              <div className="u-min-w-0">
+                <div className="u-fw-600 u-text-sm u-wrap-anywhere">
                   {member.full_name}
                   {!member.is_active && (
                     <span className="badge badge-warning" style={{ marginLeft: 6 }}>
@@ -747,10 +747,10 @@ export function DepartamentoDetallePage() {
                     </span>
                   )}
                 </div>
-                <div style={{ fontSize: 12, color: 'var(--color-text-secondary)', overflowWrap: 'anywhere' }}>
+                <div className="u-text-xs u-text-secondary u-wrap-anywhere">
                   {member.station_name ?? 'Sin cuartel asignado'}
                 </div>
-                <div className="contact-list" style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 12 }}>
+                <div className="contact-list u-wrap u-gap-12" style={{ flexDirection: 'row' }}>
                   <ContactLink kind="email" value={member.email} />
                   {member.phone && <ContactLink kind="phone" value={member.phone} />}
                 </div>
@@ -758,7 +758,7 @@ export function DepartamentoDetallePage() {
               {canManage && (
                 <button
                   type="button"
-                  className="btn btn-danger-outline btn-sm" style={{ flexShrink: 0 }}
+                  className="btn btn-danger-outline btn-sm u-shrink-0"
                   onClick={() => handleRemoveMember(member.member_id)}
                   aria-label="Quitar miembro"
                 >
@@ -770,8 +770,8 @@ export function DepartamentoDetallePage() {
         </div>
 
         {canManage && (
-          <div style={{ display: 'flex', gap: 8, marginTop: 16, flexWrap: 'wrap' }}>
-            <select value={newMemberProfileId} aria-label="Usuario a agregar como miembro" onChange={(e) => setNewMemberProfileId(e.target.value)} style={{ flex: 1, minWidth: 160 }}>
+          <div className="u-flex u-gap-8 u-mt-16 u-wrap">
+            <select value={newMemberProfileId} aria-label="Usuario a agregar como miembro" onChange={(e) => setNewMemberProfileId(e.target.value)} className="u-grow-160">
               <option value="">Seleccionar usuario…</option>
               {availableProfiles.map((p) => (
                 <option key={p.id} value={p.id}>
@@ -785,7 +785,7 @@ export function DepartamentoDetallePage() {
           </div>
         )}
         {canManage && !isAdmin && (
-          <p className="field-help" style={{ marginTop: 12, marginBottom: 0 }}>
+          <p className="field-help u-mt-12 u-mb-0">
             Para modificar datos de usuario o contraseña, consultá a Informática y Estadística.
           </p>
         )}
@@ -800,18 +800,17 @@ export function DepartamentoDetallePage() {
           </button>
         )}
       </div>
-      <p className="page-subtitle" style={{ marginTop: -8, marginBottom: 12 }}>
+      <p className="page-subtitle u-mt-n8 u-mb-12">
         Personas que integran el departamento sin cuenta en el sistema (no ocupan usuario ni requieren rol).
       </p>
-      <div className="card" style={{ marginBottom: 20 }}>
+      <div className="card u-mb-20">
         {manualMemberForm && (
           <form
             onSubmit={handleSaveManualMember}
-            className="card-solid"
-            style={{ marginBottom: 16, border: '1px solid var(--color-border)' }}
+            className="card-solid u-mb-16" style={{ border: '1px solid var(--color-border)' }}
           >
-            <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap' }}>
-              <div className="field" style={{ flex: 1, minWidth: 140 }}>
+            <div className="u-flex u-gap-12 u-wrap">
+              <div className="field u-grow-140">
                 <label htmlFor="manualFirstName">Nombre</label>
                 <input
                   id="manualFirstName"
@@ -820,7 +819,7 @@ export function DepartamentoDetallePage() {
                   onChange={(e) => setManualMemberForm({ ...manualMemberForm, firstName: e.target.value })}
                 />
               </div>
-              <div className="field" style={{ flex: 1, minWidth: 140 }}>
+              <div className="field u-grow-140">
                 <label htmlFor="manualLastName">Apellido</label>
                 <input
                   id="manualLastName"
@@ -830,8 +829,8 @@ export function DepartamentoDetallePage() {
                 />
               </div>
             </div>
-            <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap' }}>
-              <div className="field" style={{ flex: 1, minWidth: 160 }}>
+            <div className="u-flex u-gap-12 u-wrap">
+              <div className="field u-grow-160">
                 <label htmlFor="manualStation">Cuartel (opcional)</label>
                 <select
                   id="manualStation"
@@ -846,7 +845,7 @@ export function DepartamentoDetallePage() {
                   ))}
                 </select>
               </div>
-              <div className="field" style={{ flex: 1, minWidth: 160 }}>
+              <div className="field u-grow-160">
                 <label htmlFor="manualRoleFunction">Cargo / función (opcional)</label>
                 <input
                   id="manualRoleFunction"
@@ -874,18 +873,18 @@ export function DepartamentoDetallePage() {
             </div>
             {manualMemberForm.id && (
               <div className="field">
-                <label style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                <label className="u-flex u-items-center u-gap-8">
                   <input
                     type="checkbox"
                     checked={manualMemberForm.isActive}
                     onChange={(e) => setManualMemberForm({ ...manualMemberForm, isActive: e.target.checked })}
-                    style={{ width: 'auto' }}
+                    className="u-w-auto"
                   />
                   Integrante activo
                 </label>
               </div>
             )}
-            <div style={{ display: 'flex', gap: 8 }}>
+            <div className="u-flex u-gap-8">
               <button type="submit" className="btn btn-primary" disabled={savingManualMember}>
                 {savingManualMember ? 'Guardando…' : manualMemberForm.id ? 'Guardar cambios' : 'Agregar integrante'}
               </button>
@@ -899,7 +898,7 @@ export function DepartamentoDetallePage() {
         {manualMembers.filter((m) => m.is_active).length === 0 && !manualMemberForm && (
           <div className="empty-state">Sin integrantes manuales cargados todavía.</div>
         )}
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+        <div className="u-flex u-flex-col u-gap-10">
           {manualMembers
             .filter((m) => showInactiveManualMembers || m.is_active)
             .map((member) => (
@@ -907,8 +906,8 @@ export function DepartamentoDetallePage() {
                 key={member.id}
                 style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8, opacity: member.is_active ? 1 : 0.55 }}
               >
-                <div style={{ minWidth: 0 }}>
-                  <div style={{ fontWeight: 600, fontSize: 13, overflowWrap: 'anywhere' }}>
+                <div className="u-min-w-0">
+                  <div className="u-fw-600 u-text-sm u-wrap-anywhere">
                     {member.first_name} {member.last_name}
                     {!member.is_active && (
                       <span className="badge badge-info" style={{ marginLeft: 6, fontSize: 10 }}>
@@ -916,13 +915,13 @@ export function DepartamentoDetallePage() {
                       </span>
                     )}
                   </div>
-                  <div style={{ fontSize: 12, color: 'var(--color-text-secondary)', overflowWrap: 'anywhere' }}>
+                  <div className="u-text-xs u-text-secondary u-wrap-anywhere">
                     {[member.role_function, stationName(member.station_id)].filter(Boolean).join(' · ')}
                   </div>
                   {member.contact_info && <ContactLink kind="auto" value={member.contact_info} />}
                 </div>
                 {canLogActivity && (
-                  <div style={{ display: 'flex', gap: 6, flexShrink: 0 }}>
+                  <div className="u-flex u-gap-6 u-shrink-0">
                     <button
                       type="button"
                       className="btn btn-outlined btn-sm"
@@ -967,7 +966,7 @@ export function DepartamentoDetallePage() {
         )}
       </div>
 
-      <div className="card-grid" style={{ marginBottom: 20 }}>
+      <div className="card-grid u-mb-20">
         <div className="kpi-card">
           <div className="kpi-label">Actividades</div>
           <div className="kpi-value">{kpis.totalActivities}</div>
@@ -983,13 +982,13 @@ export function DepartamentoDetallePage() {
       </div>
 
       {reports.length > 0 && (
-        <div className="card" style={{ marginBottom: 20 }}>
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
+        <div className="card u-mb-20">
+          <div className="u-flex u-flex-col u-gap-16">
             <div>
-              <div className="kpi-label" style={{ marginBottom: 10 }}>
+              <div className="kpi-label u-mb-10">
                 Actividades por mes (últimos 6 meses)
               </div>
-              <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
+              <div className="u-flex u-flex-col u-gap-6">
                 {byMonth.map((m) => (
                   <SimpleBarRow key={m.key} label={m.label} value={m.activities} maxValue={Math.max(...byMonth.map((x) => x.activities), 1)} />
                 ))}
@@ -997,10 +996,10 @@ export function DepartamentoDetallePage() {
             </div>
 
             <div>
-              <div className="kpi-label" style={{ marginBottom: 10 }}>
+              <div className="kpi-label u-mb-10">
                 Horas por mes (últimos 6 meses)
               </div>
-              <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
+              <div className="u-flex u-flex-col u-gap-6">
                 {byMonth.map((m) => (
                   <SimpleBarRow
                     key={m.key}
@@ -1015,10 +1014,10 @@ export function DepartamentoDetallePage() {
 
             {byType.length > 0 && (
               <div>
-                <div className="kpi-label" style={{ marginBottom: 10 }}>
+                <div className="kpi-label u-mb-10">
                   Actividad por tipo
                 </div>
-                <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
+                <div className="u-flex u-flex-col u-gap-6">
                   {byType.map((row) => (
                     <SimpleBarRow key={row.type} label={row.label} value={row.count} maxValue={byType[0].count} />
                   ))}
@@ -1028,10 +1027,10 @@ export function DepartamentoDetallePage() {
 
             {byStation.length > 0 && (
               <div>
-                <div className="kpi-label" style={{ marginBottom: 10 }}>
+                <div className="kpi-label u-mb-10">
                   Cuarteles / subsedes involucrados
                 </div>
-                <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
+                <div className="u-flex u-flex-col u-gap-6">
                   {byStation.map((row) => (
                     <SimpleBarRow key={row.label} label={row.label} value={row.count} maxValue={byStation[0].count} />
                   ))}
@@ -1042,9 +1041,9 @@ export function DepartamentoDetallePage() {
         </div>
       )}
 
-      <div className="card" style={{ marginBottom: 20 }}>
+      <div className="card u-mb-20">
         <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginBottom: reports.length > 0 ? 16 : 0 }}>
-          <select value={typeFilter} aria-label="Filtrar por tipo de actividad" onChange={(e) => setTypeFilter(e.target.value)} style={{ fontSize: 12 }}>
+          <select value={typeFilter} aria-label="Filtrar por tipo de actividad" onChange={(e) => setTypeFilter(e.target.value)} className="u-text-xs">
             <option value="">Todos los tipos</option>
             {(Object.entries(DEPARTMENT_ACTIVITY_TYPE_LABEL) as [DepartmentActivityType, string][]).map(([value, label]) => (
               <option key={value} value={value}>
@@ -1052,7 +1051,7 @@ export function DepartamentoDetallePage() {
               </option>
             ))}
           </select>
-          <select value={stationFilter} aria-label="Filtrar por cuartel" onChange={(e) => setStationFilter(e.target.value)} style={{ fontSize: 12 }}>
+          <select value={stationFilter} aria-label="Filtrar por cuartel" onChange={(e) => setStationFilter(e.target.value)} className="u-text-xs">
             <option value="">Todos los cuarteles</option>
             {stations.map((s) => (
               <option key={s.id} value={s.id}>
@@ -1060,7 +1059,7 @@ export function DepartamentoDetallePage() {
               </option>
             ))}
           </select>
-          <select value={subsedeFilter} aria-label="Filtrar por subsede" onChange={(e) => setSubsedeFilter(e.target.value)} style={{ fontSize: 12 }}>
+          <select value={subsedeFilter} aria-label="Filtrar por subsede" onChange={(e) => setSubsedeFilter(e.target.value)} className="u-text-xs">
             <option value="">Todas las subsedes</option>
             {subsedes.map((s) => (
               <option key={s.id} value={s.id}>
@@ -1068,14 +1067,14 @@ export function DepartamentoDetallePage() {
               </option>
             ))}
           </select>
-          <input type="date" value={dateFromFilter} onChange={(e) => setDateFromFilter(e.target.value)} style={{ fontSize: 12 }} aria-label="Desde" />
-          <input type="date" value={dateToFilter} onChange={(e) => setDateToFilter(e.target.value)} style={{ fontSize: 12 }} aria-label="Hasta" />
+          <input type="date" value={dateFromFilter} onChange={(e) => setDateFromFilter(e.target.value)} className="u-text-xs" aria-label="Desde" />
+          <input type="date" value={dateToFilter} onChange={(e) => setDateToFilter(e.target.value)} className="u-text-xs" aria-label="Hasta" />
         </div>
 
         {reports.length === 0 && <div className="empty-state">Sin actividad registrada todavía. Cada reunión o capacitación que registres suma horas y asistentes a las estadísticas.</div>}
         {reports.length > 0 && filteredReports.length === 0 && <div className="empty-state">Ninguna actividad coincide con los filtros.</div>}
 
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+        <div className="u-flex u-flex-col u-gap-10">
           {filteredReports.map((report) => {
             // Editar: cualquiera con canLogActivity (coordinador, miembro, o
             // rol regional/admin) puede editar CUALQUIER informe del

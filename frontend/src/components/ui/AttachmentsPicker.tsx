@@ -108,10 +108,10 @@ export function AttachmentsPicker({
         {label}
         {!required && <span className="field-label-optional"> (opcional)</span>}
       </span>
-      {hint && <p className="field-help" style={{ marginBottom: 8 }}>{hint}</p>}
+      {hint && <p className="field-help u-mb-8">{hint}</p>}
 
       {reloadedWhilePicking && files.length === 0 && (
-        <div className="alert alert-warning" role="status" style={{ marginBottom: 4 }}>
+        <div className="alert alert-warning u-mb-4" role="status">
           <span className="alert-content">
             El celular recargó la página mientras elegías los archivos. Elegilos de nuevo para continuar.
           </span>
@@ -208,7 +208,7 @@ export function AttachmentsPicker({
       {errors.length > 0 && (
         <div className="field-error" role="alert">
           {errors.map((message) => (
-            <p key={message} style={{ margin: 0 }}>
+            <p key={message} className="u-m-0">
               {message}
             </p>
           ))}

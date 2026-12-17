@@ -5,6 +5,7 @@ import { EscuelaHeader } from '../components/EscuelaHeader'
 import { fetchAvalesDepartments, fetchSchoolAvalMovements } from '../lib/api/schoolAvales'
 import { describeSupabaseError } from '../lib/api/errors'
 import type { AvalesDepartment, SchoolAvalMovement } from '../types/database'
+import { SkeletonList } from '../components/ui/SkeletonList'
 
 const ALL = 'todos'
 
@@ -117,7 +118,7 @@ export function AvalMovimientosPage() {
         </div>
       )}
 
-      {loading && <div className="loading-state" role="status">Cargando movimientos…</div>}
+      {loading && <SkeletonList label="Cargando movimientos…" />}
 
       {!loading && loadError && (
         <div className="alert alert-danger" role="alert">

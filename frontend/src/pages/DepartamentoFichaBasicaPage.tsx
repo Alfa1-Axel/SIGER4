@@ -29,7 +29,7 @@ export function DepartamentoFichaBasicaPage() {
 
   return (
     <AppShell title="Departamento">
-      <div style={{ marginBottom: 16 }}>
+      <div className="u-mb-16">
         <Link to="/departamentos?todos=1" className="link-muted" style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}>
           ← Volver a Departamentos
         </Link>
@@ -49,36 +49,36 @@ export function DepartamentoFichaBasicaPage() {
 
       {department && (
         <>
-          <div className="card-solid" style={{ marginBottom: 20 }}>
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 12, flexWrap: 'wrap' }}>
-              <h1 style={{ margin: 0, fontSize: 20, minWidth: 0, overflowWrap: 'anywhere' }}>{department.name}</h1>
+          <div className="card-solid u-mb-20">
+            <div className="u-flex u-justify-between u-items-start u-gap-12 u-wrap">
+              <h1 className="u-m-0 u-min-w-0 u-wrap-anywhere" style={{ fontSize: 20 }}>{department.name}</h1>
               <span className={`badge ${department.is_active ? 'badge-success' : 'badge-danger'}`}>{department.is_active ? 'Activo' : 'Inactivo'}</span>
             </div>
-            {department.description && <p style={{ margin: '10px 0 0', fontSize: 14, color: 'var(--color-text-secondary)', overflowWrap: 'anywhere' }}>{department.description}</p>}
+            {department.description && <p className="u-text-md u-text-secondary u-wrap-anywhere" style={{ margin: '10px 0 0' }}>{department.description}</p>}
           </div>
 
           <div className="section-header">
             <h2 className="section-title">Coordinación y contacto</h2>
           </div>
-          <div className="card" style={{ marginBottom: 20 }}>
-            <p style={{ margin: 0, fontSize: 14 }}>
+          <div className="card u-mb-20">
+            <p className="u-m-0 u-text-md">
               {department.coordinator_name ? (
                 <>
-                  <span style={{ color: 'var(--color-text-muted)' }}>Coordinador: </span>
-                  <strong style={{ overflowWrap: 'anywhere' }}>{department.coordinator_name}</strong>
+                  <span className="u-text-muted">Coordinador: </span>
+                  <strong className="u-wrap-anywhere">{department.coordinator_name}</strong>
                 </>
               ) : (
                 'Este departamento todavía no tiene coordinador.'
               )}
             </p>
             {department.contact_info && (
-              <div className="contact-list" style={{ marginTop: 12 }}>
+              <div className="contact-list u-mt-12">
                 <ContactLink kind="auto" value={department.contact_info} />
               </div>
             )}
           </div>
 
-          <p className="field-help" style={{ marginBottom: 20 }}>
+          <p className="field-help u-mb-20">
             Esta es la ficha institucional del departamento, que ve cualquier usuario de SIGER4. Sus miembros, informes, actas, documentos, eventos y
             avisos los ven solo su coordinador y sus miembros.
           </p>

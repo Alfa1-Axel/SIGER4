@@ -290,8 +290,8 @@ export function CuartelFormPage() {
             <input id="zone" value={zone} onChange={(e) => setZone(e.target.value)} placeholder="Zona Norte" />
           </div>
 
-          <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap' }}>
-            <div className="field" style={{ flex: 1, minWidth: 140 }}>
+          <div className="u-flex u-gap-12 u-wrap">
+            <div className="field u-grow-140">
               <label htmlFor="latitude">Latitud (opcional)</label>
               <input
                 id="latitude"
@@ -304,7 +304,7 @@ export function CuartelFormPage() {
                 placeholder="-31.420083"
               />
             </div>
-            <div className="field" style={{ flex: 1, minWidth: 140 }}>
+            <div className="field u-grow-140">
               <label htmlFor="longitude">Longitud (opcional)</label>
               <input
                 id="longitude"
@@ -318,7 +318,7 @@ export function CuartelFormPage() {
               />
             </div>
           </div>
-          <p style={{ fontSize: 12, color: 'var(--color-text-muted)', marginTop: -8, marginBottom: 16 }}>
+          <p className="u-text-xs u-text-muted u-mt-n8 u-mb-16">
             Para el Mapa Regional. Cargá ambas juntas, o dejalas vacías si no tenés la ubicación exacta
             — el cuartel va a seguir apareciendo en el resto del sistema igual, solo no se va a poder
             ubicar en el mapa.
@@ -350,7 +350,7 @@ export function CuartelFormPage() {
               onChange={(e) => setWhatsappPhone(e.target.value)}
               placeholder="0351 4123456"
             />
-            <p style={{ fontSize: 12, color: 'var(--color-text-muted)', marginTop: 4 }}>
+            <p className="u-text-xs u-text-muted u-mt-4">
               Puede ser distinto al teléfono fijo. Dejalo vacío si el cuartel no tiene WhatsApp.
             </p>
           </div>
@@ -407,13 +407,13 @@ export function CuartelFormPage() {
             width={160}
             height={90}
           />
-          <p style={{ fontSize: 12, color: 'var(--color-text-muted)', marginTop: -8, marginBottom: 16 }}>
+          <p className="u-text-xs u-text-muted u-mt-n8 u-mb-16">
             Ambas imágenes se recortan automáticamente centradas, manteniendo su proporción sin deformarse.
           </p>
 
           <div className="field">
             <label>Estado</label>
-            <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+            <div className="u-flex u-gap-8 u-wrap">
               {STATUS_OPTIONS.map((option) => (
                 <button
                   key={option.value}

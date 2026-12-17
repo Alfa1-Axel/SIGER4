@@ -137,7 +137,7 @@ export function StationStaffingCard({ stationId, canEdit, currentTotal, onSaved 
           Efectivos del cuartel
         </h2>
       </div>
-      <div className="card staffing-card" style={{ marginBottom: 20 }}>
+      <div className="card staffing-card u-mb-20">
         <p className="staffing-intro">
           Cantidad de efectivos por categoría. Se actualiza cuando cambian; el total se calcula solo y no hace falta cargar nombres.
         </p>
@@ -250,17 +250,17 @@ export function StationStaffingCard({ stationId, canEdit, currentTotal, onSaved 
             </p>
 
             {saveError && (
-              <div className="alert alert-danger" role="alert" style={{ marginTop: 12 }}>
+              <div className="alert alert-danger u-mt-12" role="alert">
                 {saveError}
               </div>
             )}
             {justSaved && !dirty && (
-              <div className="alert alert-success" role="status" style={{ marginTop: 12 }}>
+              <div className="alert alert-success u-mt-12" role="status">
                 Efectivos guardados. Total: {saved?.total}.
               </div>
             )}
 
-            <div className="staffing-actions" style={{ marginTop: 12 }}>
+            <div className="staffing-actions u-mt-12">
               <button type="submit" className="btn btn-primary" disabled={saving || (!dirty && Boolean(saved))}>
                 {saving ? 'Guardando…' : 'Guardar efectivos'}
               </button>

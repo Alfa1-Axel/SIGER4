@@ -60,7 +60,7 @@ function GrantDelegateModal({ onClose, onDone }: { onClose: () => void; onDone: 
   return (
     <AlertModal title="Autorizar un delegado" onClose={onClose} locked={busy}>
       <form onSubmit={submit} noValidate>
-        <p className="modal-body" style={{ marginTop: 0 }}>
+        <p className="modal-body u-mt-0">
           Un delegado puede crear, administrar y levantar convocatorias mientras esté autorizado. No puede autorizar a otros ni cambiar la configuración. La autorización dura hasta que se revoque.
         </p>
         {person ? (

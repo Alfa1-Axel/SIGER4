@@ -260,7 +260,7 @@ export function UsuarioFormPage() {
           sistema le va a exigir cambiarla apenas ingrese, antes de poder usar cualquier otra
           pantalla:
         </p>
-        <div className="card-solid" style={{ marginBottom: 20, wordBreak: 'break-all' }}>
+        <div className="card-solid u-mb-20" style={{ wordBreak: 'break-all' }}>
           <code>{createdPassword}</code>
         </div>
         {departmentsWarning && (
@@ -268,13 +268,13 @@ export function UsuarioFormPage() {
             {departmentsWarning}
           </div>
         )}
-        <div className="card-solid" style={{ marginBottom: 20 }}>
-          <div className="kpi-label" style={{ marginBottom: 8 }}>
+        <div className="card-solid u-mb-20">
+          <div className="kpi-label u-mb-8">
             Roles y dónde aplican
           </div>
           <RoleAssignmentsList assignments={preview} />
         </div>
-        <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap' }}>
+        <div className="u-flex u-gap-12 u-wrap">
           <button
             type="button"
             className="btn btn-primary"
@@ -338,11 +338,11 @@ export function UsuarioFormPage() {
           <p className="form-section-help">Contraseña temporal para el primer ingreso. Compartila por un canal seguro.</p>
 
           <div className="field">
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-              <label htmlFor="password" style={{ marginBottom: 0 }}>
+            <div className="u-flex u-justify-between u-items-center">
+              <label htmlFor="password" className="u-mb-0">
                 Contraseña temporal
               </label>
-              <button type="button" className="link-muted" style={{ fontSize: 12 }} onClick={handleGeneratePassword}>
+              <button type="button" className="link-muted u-text-xs" onClick={handleGeneratePassword}>
                 Generar automáticamente
               </button>
             </div>
@@ -370,7 +370,7 @@ export function UsuarioFormPage() {
               autoComplete="new-password"
             />
           </div>
-          <p style={{ fontSize: 12, color: 'var(--color-text-muted)', marginTop: -8, marginBottom: 16 }}>
+          <p className="u-text-xs u-text-muted u-mt-n8 u-mb-16">
             El usuario deberá cambiar esta contraseña la primera vez que ingrese: no va a poder usar el
             resto del sistema hasta hacerlo.
           </p>
@@ -448,7 +448,7 @@ export function UsuarioFormPage() {
           )}
 
           {isJefeCuerpoActivo && (
-            <p style={{ fontSize: 13, color: 'var(--color-text-secondary)' }}>
+            <p className="u-text-sm u-text-secondary">
               Cuartel: {stations.find((s) => s.id === currentProfile?.station_id)?.name ?? 'tu cuartel'}
             </p>
           )}

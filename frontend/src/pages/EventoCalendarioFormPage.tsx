@@ -271,7 +271,7 @@ export function EventoCalendarioFormPage() {
           {canCreateGeneral && canCreateDepartmentEvents && departments.length > 0 && !isEditing && (
             <div className="field">
               <span className="field-label">¿De qué es el evento?</span>
-              <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+              <div className="u-flex u-gap-8 u-wrap">
                 <button type="button" className="chip" aria-pressed={!forDepartment} onClick={() => setForDepartment(false)}>
                   General
                 </button>
@@ -305,8 +305,8 @@ export function EventoCalendarioFormPage() {
             <input id="title" required value={title} onChange={(e) => setTitle(e.target.value)} placeholder="Reunión de comisión, vencimiento de matafuegos..." />
           </div>
 
-          <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap' }}>
-            <div className="field" style={{ flex: 1, minWidth: 160 }}>
+          <div className="u-flex u-gap-12 u-wrap">
+            <div className="field u-grow-160">
               <label htmlFor="eventType">Tipo</label>
               <select id="eventType" value={eventType} onChange={(e) => setEventType(e.target.value as CalendarEventType)}>
                 {allowedEventTypes.map((value) => (
@@ -316,20 +316,20 @@ export function EventoCalendarioFormPage() {
                 ))}
               </select>
             </div>
-            <div className="field" style={{ flex: 1, minWidth: 160 }}>
+            <div className="field u-grow-160">
               <label style={{ display: 'flex', alignItems: 'center', gap: 8, cursor: 'pointer', marginTop: 20 }}>
-                <input type="checkbox" checked={allDay} onChange={(e) => setAllDay(e.target.checked)} style={{ width: 'auto' }} />
+                <input type="checkbox" checked={allDay} onChange={(e) => setAllDay(e.target.checked)} className="u-w-auto" />
                 Todo el día
               </label>
             </div>
           </div>
 
-          <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap' }}>
-            <div className="field" style={{ flex: 1, minWidth: 160 }}>
+          <div className="u-flex u-gap-12 u-wrap">
+            <div className="field u-grow-160">
               <label htmlFor="startsAt">Inicio</label>
               <input id="startsAt" type={allDay ? 'date' : 'datetime-local'} required value={allDay ? startsAt.slice(0, 10) : startsAt} onChange={(e) => setStartsAt(e.target.value)} />
             </div>
-            <div className="field" style={{ flex: 1, minWidth: 160 }}>
+            <div className="field u-grow-160">
               <label htmlFor="endsAt">Fin (opcional)</label>
               <input id="endsAt" type={allDay ? 'date' : 'datetime-local'} value={allDay ? endsAt.slice(0, 10) : endsAt} onChange={(e) => setEndsAt(e.target.value)} />
             </div>
@@ -344,10 +344,10 @@ export function EventoCalendarioFormPage() {
             <div className="field">
               <label>Alcance</label>
               {stationLocked ? (
-                <p style={{ fontSize: 13, color: 'var(--color-text-secondary)' }}>Este evento va a quedar dentro de tu propio cuartel.</p>
+                <p className="u-text-sm u-text-secondary">Este evento va a quedar dentro de tu propio cuartel.</p>
               ) : (
                 <>
-                  <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginBottom: 10 }}>
+                  <div className="u-flex u-gap-8 u-wrap u-mb-10">
                     {(['region', 'subsede', 'station'] as ScopeTarget[]).map((option) => (
                       <button
                         key={option}
@@ -396,14 +396,14 @@ export function EventoCalendarioFormPage() {
           )}
 
           {!forDepartment && isScopeless && (
-            <p style={{ fontSize: 13, color: 'var(--color-text-secondary)' }}>
+            <p className="u-text-sm u-text-secondary">
               Los eventos de Escuela/Capacitación son regionales por definición, sin alcance territorial propio.
             </p>
           )}
 
           <div className="field">
-            <label style={{ display: 'flex', alignItems: 'center', gap: 8, cursor: 'pointer' }}>
-              <input type="checkbox" checked={notifyOnCreate} onChange={(e) => setNotifyOnCreate(e.target.checked)} style={{ width: 'auto' }} />
+            <label className="u-flex u-items-center u-gap-8" style={{ cursor: 'pointer' }}>
+              <input type="checkbox" checked={notifyOnCreate} onChange={(e) => setNotifyOnCreate(e.target.checked)} className="u-w-auto" />
               Notificar al crear
             </label>
           </div>

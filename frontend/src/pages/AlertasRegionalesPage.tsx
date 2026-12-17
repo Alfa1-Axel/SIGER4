@@ -10,6 +10,7 @@ import { fetchAlerts } from '../lib/api/regionalAlerts'
 import type { AlertListItem } from '../lib/api/regionalAlerts'
 import { describeSupabaseError } from '../lib/api/errors'
 import { ALERTS_PATH, ALERT_STATUS_LABEL, formatDateTime, isOpenStatus, levelLabel, stationStateLabel, statusTone, toneBadgeClass } from '../lib/regionalAlerts'
+import { SkeletonList } from '../components/ui/SkeletonList'
 
 type Tab = 'activas' | 'historial' | 'simulacros'
 
@@ -202,7 +203,7 @@ function AlertasRegionalesPageContent() {
           {error}
         </p>
       )}
-      {items === null && !error && <p className="loading-state">Cargando…</p>}
+      {items === null && !error && <SkeletonList label="Cargando convocatorias…" />}
       {items !== null && list.length === 0 && (
         <p className="empty-state">
           {tab === 'activas' ? 'No hay convocatorias activas.' : tab === 'historial' ? 'Todavía no hay convocatorias finalizadas.' : 'No hay simulacros registrados.'}

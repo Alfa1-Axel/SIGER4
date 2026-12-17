@@ -54,7 +54,7 @@ export function DepartmentReportsSection({ departmentId, departmentActive }: Pro
   const newHref = (mode: 'redactar' | 'cargar') => `/departamentos/informes/nuevo?modo=${mode}&departamento=${departmentId}`
 
   return (
-    <section aria-labelledby="informes-title" style={{ marginBottom: 24 }}>
+    <section aria-labelledby="informes-title" className="u-mb-24">
       <div className="section-header">
         <h2 className="section-title" id="informes-title">
           Informes y actas
@@ -62,16 +62,16 @@ export function DepartmentReportsSection({ departmentId, departmentActive }: Pro
       </div>
 
       {!allowed ? (
-        <div className="card" style={{ display: 'flex', gap: 10, alignItems: 'flex-start' }}>
+        <div className="card u-flex u-gap-10 u-items-start">
           <Icon name="lock" size={18} />
-          <p style={{ margin: 0, fontSize: 14, color: 'var(--color-text-secondary)' }}>
+          <p className="u-m-0 u-text-md u-text-secondary">
             Los informes y actas de este departamento los ven su coordinador, sus miembros e Informática.
           </p>
         </div>
       ) : (
         <>
           {reports.length > 0 && (
-            <div className="filters-row" style={{ display: 'flex', flexWrap: 'wrap', gap: 12, alignItems: 'center', marginBottom: 12 }}>
+            <div className="filters-row u-flex u-wrap u-gap-12 u-items-center u-mb-12">
               <label className="sr-only" htmlFor="report-type-filter">
                 Filtrar por tipo
               </label>
@@ -89,7 +89,7 @@ export function DepartmentReportsSection({ departmentId, departmentActive }: Pro
                 ))}
               </select>
               {archivedCount > 0 && (
-                <label className="check-row" style={{ margin: 0 }}>
+                <label className="check-row u-m-0">
                   <input type="checkbox" checked={showArchived} onChange={(e) => setShowArchived(e.target.checked)} />
                   Mostrar archivados ({archivedCount})
                 </label>
@@ -106,7 +106,7 @@ export function DepartmentReportsSection({ departmentId, departmentActive }: Pro
             <div className="empty-state empty-state-action">
               <span>Todavía no hay informes. Cargá un acta o redactá el informe de una actividad.</span>
               {departmentActive ? (
-                <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', justifyContent: 'center' }}>
+                <div className="u-flex u-gap-8 u-wrap" style={{ justifyContent: 'center' }}>
                   <Link to={newHref('cargar')} className="btn btn-primary">
                     <Icon name="file" size={16} />
                     Cargar informe o acta
@@ -117,7 +117,7 @@ export function DepartmentReportsSection({ departmentId, departmentActive }: Pro
                   </Link>
                 </div>
               ) : (
-                <span style={{ fontSize: 13 }}>El departamento está inactivo: no admite informes nuevos.</span>
+                <span className="u-text-sm">El departamento está inactivo: no admite informes nuevos.</span>
               )}
             </div>
           )}
@@ -139,14 +139,14 @@ export function DepartmentReportsSection({ departmentId, departmentActive }: Pro
                 ].filter(Boolean)
                 return (
                   <Link key={r.id} to={`/departamentos/informes/${r.id}`} className="row-item">
-                    <div style={{ minWidth: 0 }}>
+                    <div className="u-min-w-0">
                       <div className="row-item-title">{r.title}</div>
                       <div className="row-item-meta">
                         {formatDate(r.report_date)} · {r.created_by_name ?? 'usuario eliminado'}
                         {parts.length > 0 && ` · ${parts.join(', ')}`}
                       </div>
                     </div>
-                    <div style={{ display: 'flex', gap: 6, alignItems: 'center', flexShrink: 0 }}>
+                    <div className="u-flex u-gap-6 u-items-center u-shrink-0">
                       {r.is_archived && <span className="badge badge-warning">Archivado</span>}
                       <span className="badge badge-info">{DEPARTMENT_REPORT_TYPE_LABEL[r.report_type]}</span>
                     </div>

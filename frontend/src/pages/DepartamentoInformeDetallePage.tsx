@@ -214,11 +214,11 @@ export function DepartamentoInformeDetallePage() {
         <div className="alert alert-danger" role="alert">{actionError}</div>
       )}
 
-      <div className="card-solid" style={{ marginBottom: 20 }}>
+      <div className="card-solid u-mb-20">
         {report.body ? (
           <p className="report-body">{report.body}</p>
         ) : (
-          <p className="field-help" style={{ margin: 0 }}>
+          <p className="field-help u-m-0">
             Este informe no tiene texto: el contenido está en los archivos adjuntos.
           </p>
         )}
@@ -227,7 +227,7 @@ export function DepartamentoInformeDetallePage() {
             <h2 className="section-title" style={{ marginTop: 20, marginBottom: 6 }}>
               Observaciones
             </h2>
-            <p className="report-body" style={{ fontSize: 14 }}>
+            <p className="report-body u-text-md">
               {report.observations}
             </p>
           </>
@@ -251,19 +251,19 @@ export function DepartamentoInformeDetallePage() {
               <div className="section-header">
                 <h2 className="section-title">Documentos ({documents.length})</h2>
               </div>
-              <div className="card row-list" style={{ marginBottom: 20 }}>
+              <div className="card row-list u-mb-20">
                 {documents.map((f) => (
                   <div key={f.id} className="row-item">
-                    <div style={{ display: 'flex', alignItems: 'center', gap: 10, minWidth: 0 }}>
+                    <div className="u-flex u-items-center u-gap-10 u-min-w-0">
                       <span className="list-item-icon">
                         <Icon name="file" size={18} />
                       </span>
-                      <div style={{ minWidth: 0 }}>
-                        <div className="row-item-title" style={{ overflowWrap: 'anywhere' }}>{f.file_name}</div>
+                      <div className="u-min-w-0">
+                        <div className="row-item-title u-wrap-anywhere">{f.file_name}</div>
                         <div className="row-item-meta">{formatBytes(f.file_size)}</div>
                       </div>
                     </div>
-                    <div style={{ display: 'flex', gap: 6, flexShrink: 0 }}>
+                    <div className="u-flex u-gap-6 u-shrink-0">
                       <button type="button" className="btn btn-outlined btn-sm" onClick={() => handleOpen(f, false)} disabled={busy !== null}>
                         {busy === `open:${f.id}` ? 'Abriendo…' : 'Ver'}
                       </button>
@@ -289,7 +289,7 @@ export function DepartamentoInformeDetallePage() {
               <div className="section-header">
                 <h2 className="section-title">Fotos ({images.length})</h2>
               </div>
-              <div className="photo-grid" style={{ marginBottom: 20 }}>
+              <div className="photo-grid u-mb-20">
                 {images.map((f) => {
                   const url = mediaUrls.get(f.storage_path)
                   return (
@@ -322,14 +322,14 @@ export function DepartamentoInformeDetallePage() {
               <div className="section-header">
                 <h2 className="section-title">Videos ({videos.length})</h2>
               </div>
-              <div style={{ display: 'flex', flexDirection: 'column', gap: 16, marginBottom: 20 }}>
+              <div className="u-flex u-flex-col u-gap-16 u-mb-20">
                 {videos.map((f) => {
                   const url = mediaUrls.get(f.storage_path)
                   return (
                     <div key={f.id} className="card-solid video-item">
                       {url && <video src={url} controls preload="metadata" playsInline />}
-                      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8, marginTop: 8 }}>
-                        <span className="row-item-meta" style={{ overflowWrap: 'anywhere' }}>
+                      <div className="u-flex u-justify-between u-items-center u-gap-8 u-mt-8">
+                        <span className="row-item-meta u-wrap-anywhere">
                           {f.file_name} · {formatBytes(f.file_size)}
                         </span>
                         <button type="button" className="btn btn-ghost btn-sm" onClick={() => handleOpen(f, true)} disabled={busy !== null}>

@@ -144,7 +144,7 @@ export function CarpetaFormPage() {
         {!stationLocked && (
           <div className="field">
             <label>Alcance</label>
-            <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginBottom: 10 }}>
+            <div className="u-flex u-gap-8 u-wrap u-mb-10">
               {FOLDER_SCOPE_OPTIONS.map((option) => (
                 <button
                   key={option.value}
@@ -205,7 +205,7 @@ export function CarpetaFormPage() {
         )}
 
         {stationLocked && (
-          <p style={{ fontSize: 13, color: 'var(--color-text-secondary)', marginBottom: 16 }}>
+          <p className="u-text-sm u-text-secondary u-mb-16">
             Esta carpeta va a quedar dentro de tu propio cuartel.
           </p>
         )}

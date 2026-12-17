@@ -258,7 +258,7 @@ export function InventarioFormPage() {
 
           <div className="field">
             <label>Estado</label>
-            <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+            <div className="u-flex u-gap-8 u-wrap">
               {Object.entries(INVENTORY_STATUS_LABEL).map(([value, label]) => (
                 <button
                   key={value}
@@ -309,7 +309,7 @@ export function InventarioFormPage() {
           </button>
 
           {isEditing && (
-            <button type="button" className="btn btn-outlined btn-block" style={{ marginTop: 8 }} onClick={handleDelete}>
+            <button type="button" className="btn btn-outlined btn-block u-mt-8" onClick={handleDelete}>
               Eliminar
             </button>
           )}
@@ -322,7 +322,7 @@ export function InventarioFormPage() {
             <h2 className="section-title">Historial</h2>
           </div>
           <div className="card">
-            <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+            <div className="u-flex u-flex-col u-gap-8">
               {history.map((entry) => (
                 <div key={entry.id} style={{ borderLeft: '2px solid var(--color-border)', paddingLeft: 8, fontSize: 12 }}>
                   {new Date(entry.created_at).toLocaleDateString('es-AR', { dateStyle: 'medium' })}

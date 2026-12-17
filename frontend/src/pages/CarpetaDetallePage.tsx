@@ -216,7 +216,7 @@ export function CarpetaDetallePage() {
       </Link>
 
       {editingFolder && folder ? (
-        <form onSubmit={handleSaveFolder} className="card-solid" style={{ marginBottom: 20 }}>
+        <form onSubmit={handleSaveFolder} className="card-solid u-mb-20">
           <div className="field">
             <label htmlFor="name">Nombre</label>
             <input id="name" required value={name} onChange={(e) => setName(e.target.value)} />
@@ -241,7 +241,7 @@ export function CarpetaDetallePage() {
               onClose={() => setFolderConflict(null)}
             />
           )}
-          <div style={{ display: 'flex', gap: 8 }}>
+          <div className="u-flex u-gap-8">
             <button type="submit" className="btn btn-primary" disabled={saving}>
               {saving ? 'Guardando…' : 'Guardar carpeta'}
             </button>
@@ -251,13 +251,13 @@ export function CarpetaDetallePage() {
           </div>
         </form>
       ) : (
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: 16 }}>
+        <div className="u-flex u-justify-between u-items-start u-mb-16">
           <div>
             <h1 className="page-title">{title}</h1>
             {subtitle && <p className="page-subtitle">{subtitle}</p>}
           </div>
           {canManageFolders && folder && (
-            <div style={{ display: 'flex', gap: 8 }}>
+            <div className="u-flex u-gap-8">
               <button type="button" className="btn btn-outlined btn-sm" onClick={() => setEditingFolder(true)} aria-label="Editar carpeta">
                 <Icon name="edit" size={14} />
               </button>
@@ -295,7 +295,7 @@ export function CarpetaDetallePage() {
         </div>
       )}
 
-      <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+      <div className="u-flex u-flex-col u-gap-10">
         {documents.map((doc) => (
           <DocumentRow
             key={doc.id}

@@ -146,13 +146,13 @@ export function LoginPage() {
               </button>
             </div>
             {capsLock && (
-              <p id="caps-warning" className="field-help" style={{ color: 'var(--color-warning)' }}>
+              <p id="caps-warning" className="field-help u-text-warning">
                 Bloq Mayús está activado.
               </p>
             )}
           </div>
 
-          <label className="check-row" style={{ marginBottom: 16 }}>
+          <label className="check-row u-mb-16">
             <input type="checkbox" checked={rememberEmail} onChange={(e) => setRememberEmail(e.target.checked)} disabled={busy} />
             Recordar mi email en este dispositivo
           </label>

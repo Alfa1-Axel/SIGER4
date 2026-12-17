@@ -78,7 +78,7 @@ function GrantModal({ alerts, preset, onClose, onDone }: { alerts: AlertListItem
   return (
     <AlertModal title="Dar acceso temporal a un informe" onClose={onClose} locked={busy}>
       <form onSubmit={submit} noValidate>
-        <p className="modal-body" style={{ marginTop: 0 }}>
+        <p className="modal-body u-mt-0">
           El acceso dura 24 horas y se vence solo. Queda registrado quién lo otorgó y a quién.
         </p>
         <div className="field">

@@ -117,7 +117,7 @@ export function DocumentosDepartamentoPage() {
       <Link to="/documentos" className="back-link">
         ← Volver a Documentos
       </Link>
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 12, marginBottom: 16, flexWrap: 'wrap' }}>
+      <div className="u-flex u-justify-between u-items-start u-gap-12 u-mb-16 u-wrap">
         <div>
           <h1 className="page-title">Documentos de {department.name}</h1>
           <p className="page-subtitle">
@@ -153,7 +153,7 @@ export function DocumentosDepartamentoPage() {
         </div>
       )}
 
-      <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+      <div className="u-flex u-flex-col u-gap-10">
         {documents.map((doc) => (
           <DocumentRow
             key={doc.id}

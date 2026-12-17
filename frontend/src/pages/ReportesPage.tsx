@@ -280,7 +280,7 @@ export function ReportesPage() {
       <h1 className="page-title">Reportes</h1>
       <p className="page-subtitle">Elegí el tipo de reporte y el alcance: SIGER4 arma el PDF con los datos cargados.</p>
 
-      <div className="card-solid" style={{ marginBottom: 20 }}>
+      <div className="card-solid u-mb-20">
         <div className="field">
           <label htmlFor="reportType">Tipo de reporte</label>
           <select id="reportType" value={reportKey} onChange={(e) => selectReport(e.target.value as ReportKey)}>
@@ -292,12 +292,12 @@ export function ReportesPage() {
           </select>
         </div>
 
-        <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap' }}>
-          <div className="field" style={{ flex: 1, minWidth: 140 }}>
+        <div className="u-flex u-gap-12 u-wrap">
+          <div className="field u-grow-140">
             <label htmlFor="periodStart">Desde</label>
             <input id="periodStart" type="date" value={periodStart} onChange={(e) => setPeriodStart(e.target.value)} />
           </div>
-          <div className="field" style={{ flex: 1, minWidth: 140 }}>
+          <div className="field u-grow-140">
             <label htmlFor="periodEnd">Hasta</label>
             <input id="periodEnd" type="date" value={periodEnd} onChange={(e) => setPeriodEnd(e.target.value)} />
           </div>
@@ -317,20 +317,20 @@ export function ReportesPage() {
               ))}
             </select>
             {isDepartmentCoordinator && (
-              <p style={{ fontSize: 12, color: 'var(--color-text-secondary)', marginTop: 4 }}>
+              <p className="u-text-xs u-text-secondary u-mt-4">
                 Solo podés generar reportes de los departamentos que coordinás.
               </p>
             )}
           </div>
         ) : reportKey === 'departamentos_general' ? (
-          <p style={{ fontSize: 13, color: 'var(--color-text-secondary)' }}>
+          <p className="u-text-sm u-text-secondary">
             Este reporte incluye todos los departamentos regionales, sin filtro de Regional, subsede o cuartel.
           </p>
         ) : (
-          <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap' }}>
+          <div className="u-flex u-gap-12 u-wrap">
             {!isStationOnly && (
               <>
-                <div className="field" style={{ flex: 1, minWidth: 160 }}>
+                <div className="field u-grow-160">
                   <label htmlFor="regionFilter">Regional</label>
                   <select
                     id="regionFilter"
@@ -349,7 +349,7 @@ export function ReportesPage() {
                     ))}
                   </select>
                 </div>
-                <div className="field" style={{ flex: 1, minWidth: 160 }}>
+                <div className="field u-grow-160">
                   <label htmlFor="subsedeFilter">Subsede</label>
                   <select
                     id="subsedeFilter"
@@ -367,14 +367,14 @@ export function ReportesPage() {
                     ))}
                   </select>
                   {isEscuelaRegional && (
-                    <p style={{ fontSize: 12, color: 'var(--color-text-secondary)', marginTop: 4 }}>
+                    <p className="u-text-xs u-text-secondary u-mt-4">
                       Solo podés generar reportes de tu propia Regional.
                     </p>
                   )}
                 </div>
               </>
             )}
-            <div className="field" style={{ flex: 1, minWidth: 160 }}>
+            <div className="field u-grow-160">
               <label htmlFor="stationFilter">
                 Cuartel {reportDef.needsStation && <span style={{ color: 'var(--color-link)' }}>*</span>}
               </label>
@@ -387,7 +387,7 @@ export function ReportesPage() {
                 ))}
               </select>
               {isStationOnly && (
-                <p style={{ fontSize: 12, color: 'var(--color-text-secondary)', marginTop: 4 }}>
+                <p className="u-text-xs u-text-secondary u-mt-4">
                   Solo podés generar reportes de tu propio cuartel.
                 </p>
               )}
@@ -415,13 +415,13 @@ export function ReportesPage() {
         </button>
 
         {confirmedKey === reportKey && (
-          <p style={{ fontSize: 12, color: 'var(--color-text-secondary)', marginTop: 8, fontStyle: 'italic' }}>
+          <p className="u-text-xs u-text-secondary u-mt-8" style={{ fontStyle: 'italic' }}>
             Reporte generado y descargado. Queda registrado en Auditoría.
           </p>
         )}
       </div>
 
-      <div className="card-grid" style={{ marginBottom: 24 }}>
+      <div className="card-grid u-mb-24">
         {availableReportTypesWithCoordinator.map((report) => (
           <button
             key={report.key}
@@ -431,7 +431,7 @@ export function ReportesPage() {
             onClick={() => selectReport(report.key)}
           >
             <Icon name="chart" size={20} />
-            <h3 style={{ margin: '8px 0 0', fontSize: 14 }}>{report.label}</h3>
+            <h3 className="u-text-md" style={{ margin: '8px 0 0' }}>{report.label}</h3>
           </button>
         ))}
       </div>

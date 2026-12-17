@@ -268,7 +268,7 @@ export function AvalFormPage() {
       <AppShell title={pageTitle}>
         <EscuelaHeader />
         <div className="empty-state">
-          <p style={{ marginBottom: 12 }}>
+          <p className="u-mb-12">
             Los datos de un aval ya cargado los edita la autoridad del área (Informática R4, el Coordinador de Escuela o el coordinador del departamento).
             {existing && existing.is_archived === false && ' Si es el tuyo, podés renovarlo para reemplazar el archivo.'}
           </p>
@@ -312,7 +312,7 @@ export function AvalFormPage() {
 
       {!loading && !loadError && notFound && (
         <div className="empty-state">
-          <p style={{ marginBottom: 12 }}>No encontramos ese aval. Puede haber sido eliminado, o no tenés permiso para verlo.</p>
+          <p className="u-mb-12">No encontramos ese aval. Puede haber sido eliminado, o no tenés permiso para verlo.</p>
           <Link to="/escuela/avales" className="btn btn-outlined">
             Volver a Avales
           </Link>
@@ -375,7 +375,7 @@ export function AvalFormPage() {
                 De otra persona (lo cargo yo)
               </label>
               {forOther && (
-                <div className="field" style={{ marginTop: 8 }}>
+                <div className="field u-mt-8">
                   <label htmlFor="person-name">Nombre de la persona</label>
                   <input
                     id="person-name"
@@ -425,7 +425,7 @@ export function AvalFormPage() {
           {isEditing && existing ? (
             <div className="field">
               <span className="field-label">Archivo</span>
-              <p className="field-help" style={{ fontSize: 14, overflowWrap: 'anywhere' }}>
+              <p className="field-help u-text-md u-wrap-anywhere">
                 {existing.file_name} · {formatBytes(existing.file_size)} · subido por {existing.uploaded_by_name ?? 'usuario eliminado'} el{' '}
                 {formatDateTime(existing.created_at)}
                 {existing.renewed_at && ` · renovado por ${existing.renewed_by_name ?? 'usuario eliminado'} el ${formatDateTime(existing.renewed_at)}`}
@@ -511,7 +511,7 @@ export function AvalFormPage() {
           </button>
 
           {!isEditing && (
-            <p className="field-help" style={{ marginTop: 10, textAlign: 'center' }}>
+            <p className="field-help u-text-center" style={{ marginTop: 10 }}>
               Una vez subido, solo vos y la autoridad del área pueden verlo. Para cambiarlo, renovalo; archivarlo o eliminarlo lo hace la autoridad del área.
             </p>
           )}

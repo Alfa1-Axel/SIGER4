@@ -94,7 +94,7 @@ export function ReceiverPickerModal({ stationId, stationName, title, initial, co
 
   return (
     <AlertModal title={title ?? `Receptores de ${stationName}`} onClose={onClose} wide locked={busy}>
-      <p className="modal-body" style={{ marginTop: 0 }}>
+      <p className="modal-body u-mt-0">
         Las personas elegidas reciben el aviso de este cuartel. La primera que confirma queda como responsable y corta las repeticiones.
       </p>
       {!candidates && !error && <p className="loading-state">Cargando…</p>}

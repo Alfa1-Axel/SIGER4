@@ -7,6 +7,7 @@ import { fetchVisibleDepartments } from '../lib/api/departments'
 import type { DocumentFolder, DocumentRecord, VisibleDepartment } from '../types/database'
 import { useAuth } from '../hooks/useAuth'
 import { describeSupabaseError } from '../lib/api/errors'
+import { SkeletonList } from '../components/ui/SkeletonList'
 
 // Documentos se organiza en espacios y carpetas:
 //   - General: lo publicado para todos (visibilidad "Visible para todos").
@@ -113,7 +114,7 @@ export function DocumentosPage() {
 
   return (
     <AppShell title="Documentos">
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 12 }}>
+      <div className="u-flex u-justify-between u-items-start u-gap-12">
         <div>
           <h1 className="page-title">Documentos</h1>
           <p className="page-subtitle">Documentación institucional: lo publicado para todos, lo de tu departamento y lo de tu alcance, en carpetas.</p>
@@ -127,13 +128,13 @@ export function DocumentosPage() {
       </div>
 
       {isAdmin && pendingDocuments.length > 0 && (
-        <div className="card" style={{ marginBottom: 20 }}>
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 12, flexWrap: 'wrap' }}>
-            <span style={{ fontSize: 13 }}>
+        <div className="card u-mb-20">
+          <div className="u-flex u-justify-between u-items-center u-gap-12 u-wrap">
+            <span className="u-text-sm">
               Hay {pendingDocuments.length} documento{pendingDocuments.length === 1 ? '' : 's'} sin archivo subido (carga
               interrumpida) — no son visibles para el resto de los usuarios.
             </span>
-            <div style={{ display: 'flex', gap: 8 }}>
+            <div className="u-flex u-gap-8">
               <button type="button" className="btn btn-outlined btn-sm" onClick={() => setShowPendingList((prev) => !prev)}>
                 {showPendingList ? 'Ocultar' : 'Ver detalle'}
               </button>
@@ -143,7 +144,7 @@ export function DocumentosPage() {
             </div>
           </div>
           {showPendingList && (
-            <div style={{ marginTop: 12, display: 'flex', flexDirection: 'column', gap: 6 }}>
+            <div className="u-mt-12 u-flex u-flex-col u-gap-6">
               {pendingDocuments.map((doc) => (
                 <div key={doc.id} style={{ fontSize: 12, color: 'var(--color-text-secondary)', padding: '6px 0', borderTop: '1px solid var(--color-border)' }}>
                   <strong>{doc.title}</strong> · {doc.category} · creado el{' '}
@@ -159,14 +160,14 @@ export function DocumentosPage() {
         <div className="alert alert-danger" role="alert">{error}</div>
       )}
 
-      {loading && <div className="loading-state" role="status">Cargando carpetas…</div>}
+      {loading && <SkeletonList label="Cargando carpetas…" />}
 
       {!loading && (
         <>
           <div className="section-header">
             <h2 className="section-title">Espacios</h2>
           </div>
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 10, marginBottom: 20 }}>
+          <div className="u-flex u-flex-col u-gap-10 u-mb-20">
             <Link to="/documentos/carpetas/general" className="card-solid list-item">
               <span className="list-item-icon">
                 <Icon name="file" size={18} />
@@ -206,7 +207,7 @@ export function DocumentosPage() {
           <div className="section-header">
             <h2 className="section-title">Carpetas</h2>
           </div>
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+          <div className="u-flex u-flex-col u-gap-10">
             {folders
               .filter((folder) => folder.is_active)
               .map((folder) => (

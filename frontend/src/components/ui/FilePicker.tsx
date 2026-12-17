@@ -84,7 +84,7 @@ export function FilePicker({
       </span>
 
       {reloadedWhilePicking && !file && (
-        <div className="alert alert-warning" role="status" style={{ marginBottom: 4 }}>
+        <div className="alert alert-warning u-mb-4" role="status">
           <span className="alert-content">
             El celular recargó la página mientras elegías el archivo. Elegilo de nuevo para continuar.
           </span>

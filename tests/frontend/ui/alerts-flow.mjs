@@ -798,6 +798,44 @@ async function soundOptionFlow(browser) {
   }
 }
 
+// Diagnóstico de recepción en Mi perfil y ajustes: lo ve quien participa de las alertas, dice cada estado y el sonido se apaga y se
+// enciende. Quien no participa no lo ve.
+async function receptionCardFlow(browser) {
+  for (const [width, theme] of [[320, 'light'], [1366, 'dark']]) {
+    const tag = 'diagnóstico de recepción ' + width + 'px ' + theme
+    const { context, page } = await open(browser, 'informatica', { width, theme })
+    try {
+      await page.goto(BASE + '/ajustes', { timeout: 30000 })
+      const card = page.locator('.ra-reception')
+      await card.waitFor({ timeout: 10000 })
+      check((await card.locator('.ra-reception-row').count()) === 5, tag + ': el diagnóstico no muestra las cinco comprobaciones')
+      const text = (await card.innerText()).replace(/\s+/g, ' ')
+      check(/Permiso de notificaciones/.test(text) && /Avisos con la aplicación cerrada/.test(text) && /Última notificación recibida/.test(text) && /Sonido dentro de la aplicación/.test(text), tag + ': faltan comprobaciones (' + text.slice(0, 200) + ')')
+      await card.locator('summary').click()
+      check(/SIGER4 no puede/.test(await card.innerText()) && /No molestar/.test(await card.innerText()), tag + ': no explica lo que depende del teléfono')
+      await card.getByRole('checkbox').uncheck()
+      check((await page.evaluate(() => localStorage.getItem('siger4-alert-sound'))) === 'off', tag + ': apagar el sonido no se guardó')
+      check(/Apagado/.test(await card.innerText()), tag + ': el diagnóstico no refleja el sonido apagado')
+      check(await noHorizontalScroll(page), tag + ': desborde horizontal')
+    } catch (error) {
+      await fail(page, tag, error)
+    } finally {
+      await context.close()
+    }
+  }
+  const tag = 'diagnóstico de recepción sin acceso'
+  const { context, page } = await open(browser, 'integrante', { width: 360 })
+  try {
+    await page.goto(BASE + '/ajustes', { timeout: 30000 })
+    await page.getByRole('heading', { name: 'Notificaciones push' }).waitFor({ timeout: 10000 })
+    check((await page.locator('.ra-reception').count()) === 0, tag + ': una persona sin acceso a las alertas ve el diagnóstico')
+  } catch (error) {
+    await fail(page, tag, error)
+  } finally {
+    await context.close()
+  }
+}
+
 const app = await startApp()
 const browser = await chromium.launch(process.env.CHROME_PATH ? { executablePath: process.env.CHROME_PATH } : { channel: 'chrome' })
 try {
@@ -837,6 +875,7 @@ try {
   await offlineFlow(browser)
   await landscapeFlow(browser)
   await soundOptionFlow(browser)
+  await receptionCardFlow(browser)
 } finally {
   await browser.close()
   app?.kill()

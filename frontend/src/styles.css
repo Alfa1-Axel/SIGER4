@@ -5168,6 +5168,122 @@ p.ra-muted {
   }
 }
 
+/* ---- Diagnóstico de recepción (Mi perfil y ajustes) ---- */
+
+.ra-reception {
+  margin-bottom: 20px;
+}
+
+.ra-reception-intro {
+  margin: 0 0 12px;
+  color: var(--color-text-secondary);
+  font-size: 13px;
+}
+
+.ra-reception-list {
+  display: grid;
+  gap: 8px;
+  margin: 0 0 14px;
+  padding: 0;
+  list-style: none;
+}
+
+.ra-reception-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 10px 12px;
+  border: 1px solid var(--color-border);
+  border-left-width: 4px;
+  border-radius: var(--radius-md);
+  background: var(--color-surface-subtle);
+}
+
+.ra-reception-row.is-ok {
+  border-left-color: var(--color-success);
+}
+
+.ra-reception-row.is-warn {
+  border-left-color: var(--color-warning);
+}
+
+.ra-reception-row.is-bad {
+  border-left-color: var(--color-danger);
+}
+
+.ra-reception-icon {
+  display: inline-flex;
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+
+.ra-reception-row.is-ok .ra-reception-icon {
+  color: var(--color-success);
+}
+
+.ra-reception-row.is-warn .ra-reception-icon {
+  color: var(--color-warning);
+}
+
+.ra-reception-row.is-bad .ra-reception-icon {
+  color: var(--color-danger);
+}
+
+.ra-reception-text {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+
+.ra-reception-text span {
+  color: var(--color-text-secondary);
+}
+
+.ra-reception-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+
+.ra-reception-toggle {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: var(--control-height);
+  font-size: 14px;
+}
+
+.ra-reception-toggle input {
+  width: 20px;
+  height: 20px;
+  margin: 0;
+  accent-color: var(--color-primary);
+}
+
+.ra-reception-help {
+  font-size: 13px;
+}
+
+.ra-reception-help summary {
+  min-height: var(--control-height-sm);
+  cursor: pointer;
+  color: var(--color-link);
+  font-weight: 600;
+}
+
+.ra-reception-help ul {
+  display: grid;
+  gap: 8px;
+  margin: 6px 0 0;
+  padding-left: 18px;
+  color: var(--color-text-secondary);
+}
+
 /* ---- Simulacro ---- */
 
 .ra-drill-banner {

@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { AppShell } from '../components/layout/AppShell'
 import { Icon } from '../components/ui/Icon'
+import { ActivityBar } from '../components/ui/ActivityBar'
 import { AlertFacts } from '../components/regionalAlerts/AlertFacts'
 import { AlertTimeline } from '../components/regionalAlerts/AlertTimeline'
 import { SheetSummary } from '../components/regionalAlerts/SheetSummary'
@@ -22,6 +23,7 @@ function AlertaInformePageContent() {
   const [error, setError] = useState<string | null>(null)
   const [denied, setDenied] = useState(false)
   const [busy, setBusy] = useState<'pdf' | 'csv' | null>(null)
+  const [downloaded, setDownloaded] = useState<'pdf' | 'csv' | null>(null)
   const [downloadError, setDownloadError] = useState<string | null>(null)
 
   useEffect(() => {
@@ -43,6 +45,7 @@ function AlertaInformePageContent() {
   async function download(format: 'pdf' | 'csv') {
     if (!id) return
     setBusy(format)
+    setDownloaded(null)
     setDownloadError(null)
     try {
       // La base vuelve a comprobar el permiso de descarga y la registra; con sus datos se arma el archivo.
@@ -54,6 +57,7 @@ function AlertaInformePageContent() {
         const doc = await generateRegionalAlertReport(data, profile?.full_name ?? 'Usuario SIGER4')
         doc.save(reportFileName(data, 'pdf'))
       }
+      setDownloaded(format)
     } catch (err) {
       setDownloadError(describeSupabaseError(err, 'No pudimos descargar el informe.'))
     } finally {
@@ -108,14 +112,16 @@ function AlertaInformePageContent() {
           </p>
         </div>
         <div className="ra-actions-row">
-          <button type="button" className="btn btn-primary" onClick={() => download('pdf')} disabled={busy !== null}>
+          <button type="button" className="btn btn-primary" onClick={() => download('pdf')} disabled={busy !== null} aria-busy={busy === 'pdf' || undefined}>
             <Icon name="download" size={16} /> {busy === 'pdf' ? 'Preparando…' : 'Descargar PDF'}
           </button>
-          <button type="button" className="btn btn-outlined" onClick={() => download('csv')} disabled={busy !== null}>
+          <button type="button" className="btn btn-outlined" onClick={() => download('csv')} disabled={busy !== null} aria-busy={busy === 'csv' || undefined}>
             <Icon name="download" size={16} /> {busy === 'csv' ? 'Preparando…' : 'Descargar CSV'}
           </button>
         </div>
       </header>
+      {busy && <ActivityBar label={`Preparando el informe en ${busy === 'pdf' ? 'PDF' : 'CSV'}…`} />}
+      {!busy && downloaded && <ActivityBar state="done" label={`El informe en ${downloaded === 'pdf' ? 'PDF' : 'CSV'} se descargó.`} />}
       {downloadError && (
         <p className="alert alert-danger" role="alert">
           {downloadError}

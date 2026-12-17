@@ -178,6 +178,14 @@ function AlertaNuevaPageContent() {
   }
 
   return (
+    <>
+    {/* Detrás del formulario (que ocupa la pantalla) queda el título de la página: es lo que ve y lee quien tiene el formulario cerrado o un lector de pantalla. */}
+    <div className="page-header">
+      <div>
+        <h1 className="page-title">{drill ? 'Nuevo simulacro' : 'Nueva convocatoria'}</h1>
+        <p className="page-subtitle">Completá los datos y elegí los cuarteles a convocar. Los avisos salen apenas se emite.</p>
+      </div>
+    </div>
     <FormSheet
       title={drill ? 'Nuevo simulacro' : 'Nueva convocatoria'}
       subtitle={drill ? undefined : 'Los avisos salen apenas la emitís.'}
@@ -290,6 +298,7 @@ function AlertaNuevaPageContent() {
         )}
       </form>
     </FormSheet>
+    </>
   )
 }
 

@@ -506,7 +506,7 @@ export function AvalFormPage() {
             />
           )}
 
-          <button type="submit" className="btn btn-primary btn-block" disabled={submitting || (!isEditing && Boolean(duplicate))}>
+          <button type="submit" className="btn btn-primary btn-block" disabled={submitting || (!isEditing && Boolean(duplicate))} aria-busy={submitting || undefined}>
             {submitting ? (isEditing ? 'Guardando…' : 'Subiendo archivo…') : isEditing ? 'Guardar cambios' : 'Subir aval'}
           </button>
 

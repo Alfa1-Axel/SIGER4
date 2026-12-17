@@ -99,6 +99,13 @@ function AlertaSimulacroRapidoContent() {
   const patch = (next: Partial<DrillScenario>) => setScenario((prev) => ({ ...prev, ...next }))
 
   return (
+    <>
+    <div className="page-header">
+      <div>
+        <h1 className="page-title">Simulacro rápido</h1>
+        <p className="page-subtitle">Elegí a quién se convoca y con qué nivel arranca el simulacro. No se moviliza ningún recurso real.</p>
+      </div>
+    </div>
     <FormSheet
       title="Simulacro rápido"
       subtitle="Elegí a quién se convoca y con qué nivel arranca."
@@ -199,6 +206,7 @@ function AlertaSimulacroRapidoContent() {
         </p>
       </form>
     </FormSheet>
+    </>
   )
 }
 

@@ -594,7 +594,7 @@ export function DocumentoFormPage() {
             />
           )}
 
-          <button type="submit" className="btn btn-primary btn-block" disabled={submitting}>
+          <button type="submit" className="btn btn-primary btn-block" disabled={submitting} aria-busy={submitting || undefined}>
             {submitting ? (selectedFile ? 'Subiendo archivo…' : 'Guardando…') : isEditing ? 'Guardar cambios' : 'Subir documento'}
           </button>
 

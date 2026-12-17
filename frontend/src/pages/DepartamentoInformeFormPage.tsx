@@ -570,7 +570,7 @@ export function DepartamentoInformeFormPage() {
 
         <DraftStatusLine draft={draft} isNew={!isEditing} onApply={applyDraft} />
 
-        <button type="submit" className="btn btn-primary btn-block" disabled={submitting}>
+        <button type="submit" className="btn btn-primary btn-block" disabled={submitting} aria-busy={submitting || undefined}>
           {submitting ? (uploads ? 'Subiendo archivos…' : 'Guardando…') : isEditing ? 'Guardar cambios' : 'Guardar informe'}
         </button>
       </form>

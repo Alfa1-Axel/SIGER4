@@ -419,11 +419,11 @@ export function AvalesPage() {
                     </div>
                   </div>
                   <div className="list-item-actions">
-                    <button type="button" className="btn btn-outlined" disabled={isBusy} onClick={() => handleOpen(doc)} aria-label="Ver documento">
+                    <button type="button" className="btn btn-outlined" disabled={isBusy} aria-busy={(isBusy && busy?.action === 'open') || undefined} onClick={() => handleOpen(doc)} aria-label="Ver documento">
                       <Icon name="file" size={13} />
                       <span className="btn-label-full">{isBusy && busy?.action === 'open' ? 'Abriendo…' : 'Ver'}</span>
                     </button>
-                    <button type="button" className="btn btn-outlined" disabled={isBusy} onClick={() => handleDownload(doc)} aria-label="Descargar documento">
+                    <button type="button" className="btn btn-outlined" disabled={isBusy} aria-busy={(isBusy && busy?.action === 'download') || undefined} onClick={() => handleDownload(doc)} aria-label="Descargar documento">
                       <Icon name="download" size={13} />
                       <span className="btn-label-full">{isBusy && busy?.action === 'download' ? 'Descargando…' : 'Descargar'}</span>
                     </button>

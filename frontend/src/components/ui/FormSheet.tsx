@@ -95,9 +95,9 @@ export function FormSheet({ title, subtitle, dirty = false, busy = false, discar
       <div ref={dialogRef} role="dialog" aria-modal="true" aria-labelledby={titleId} className="form-sheet">
         <header className="form-sheet-head">
           <div className="form-sheet-titles">
-            <h1 id={titleId} className="form-sheet-title">
+            <h2 id={titleId} className="form-sheet-title">
               {title}
-            </h1>
+            </h2>
             {subtitle && <p className="form-sheet-subtitle">{subtitle}</p>}
           </div>
           <button type="button" className="btn btn-icon btn-ghost form-sheet-close" onClick={() => void requestClose()} aria-label="Cerrar" disabled={busy}>

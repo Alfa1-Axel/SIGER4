@@ -426,12 +426,12 @@ export function ReportesPage() {
           <button
             key={report.key}
             type="button"
-            className="card-solid"
-            style={{ textAlign: 'left', cursor: 'pointer', border: reportKey === report.key ? '2px solid var(--color-primary)' : undefined }}
+            className="card-solid card-choice"
+            aria-pressed={reportKey === report.key}
             onClick={() => selectReport(report.key)}
           >
             <Icon name="chart" size={20} />
-            <h3 className="u-text-md" style={{ margin: '8px 0 0' }}>{report.label}</h3>
+            <h3 className="u-text-md">{report.label}</h3>
           </button>
         ))}
       </div>

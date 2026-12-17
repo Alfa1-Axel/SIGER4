@@ -516,11 +516,11 @@ async function overlayFlow(browser, { width, theme }) {
       const r = (el) => (el ? el.getBoundingClientRect() : null)
       const primary = r(document.querySelector('.ra-ov-primary'))
       const frame = r(document.querySelector('.ra-ov-frame'))
-      return { vh: innerHeight, vw: innerWidth, primary, frame, theme: document.querySelector('meta[name="theme-color"]')?.getAttribute('content') }
+      return { vh: innerHeight, vw: innerWidth, primary, frame, theme: document.querySelector('meta[name="theme-color"]')?.getAttribute('content'), rest: getComputedStyle(document.documentElement).getPropertyValue('--color-header-bg').trim() }
     })
     check(m.primary && m.primary.bottom <= m.vh + 1 && m.primary.top >= 0 && m.primary.height >= 48, `${tag}: el botón de confirmar no está a la vista sin desplazarse (${JSON.stringify(m.primary)}, alto ${m.vh})`)
     check(m.frame.width >= Math.min(m.vw, 720) - 1 && m.frame.height >= m.vh - 1, `${tag}: el aviso no ocupa toda la pantalla`)
-    check(/^#[0-9a-f]{6}$/i.test(m.theme ?? '') && m.theme !== '#284f86', `${tag}: la barra de estado no toma el color de la alerta (${m.theme})`)
+    check(/^#[0-9a-f]{6}$/i.test(m.theme ?? '') && m.theme !== m.rest, `${tag}: la barra de estado no toma el color de la alerta (${m.theme}, reposo ${m.rest})`)
     const text = (await overlay(page).innerText()).replace(/\s+/g, ' ')
     check(/ALERTA ROJA/.test(text) && /Receptor:/.test(text) && /Cuartel/.test(text) && /desde las \d{2}:\d{2}/.test(text), `${tag}: el aviso no muestra nivel, cuartel, receptor y hora (${text.slice(0, 160)})`)
     check(!/Latitud|Longitud|\(-?\d+\.\d{4,}/.test(text), `${tag}: el aviso muestra coordenadas`)
@@ -533,7 +533,7 @@ async function overlayFlow(browser, { width, theme }) {
     const v = await page.evaluate(() => window.__vibrate)
     check(v.length === 0 || v.at(-1) === 0, `${tag}: la vibración no se detuvo al confirmar (${JSON.stringify(v)})`)
     const themeAfter = await page.evaluate(() => document.querySelector('meta[name="theme-color"]')?.getAttribute('content'))
-    check(themeAfter === '#284f86', `${tag}: la barra de estado no volvió a su color (${themeAfter})`)
+    check(themeAfter === m.rest, `${tag}: la barra de estado no volvió al color del tema (${themeAfter}, esperado ${m.rest})`)
   } catch (error) {
     await fail(page, tag, error)
   } finally {

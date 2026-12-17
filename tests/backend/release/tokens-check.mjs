@@ -203,6 +203,20 @@ check('los componentes no usan colores sueltos (hex/rgb): todo sale de un token'
   check('las capas (z-index) salen de la escala --z-* y no de números sueltos', literalZ.length === 0, [...new Set(literalZ)].join(', '))
 }
 
+// Foco de los campos: el borde enfocado sale del token del anillo de foco (el contraste de ese token con cada superficie ya se exige
+// arriba, 3:1 en claro y en oscuro). Con el azul del botón principal el foco quedaba por debajo de 3:1 en el tema oscuro.
+{
+  const focusBorder = (selector) => {
+    const start = components.indexOf(selector + ' {')
+    if (start < 0) return null
+    return components.slice(start, components.indexOf('}', start)).match(/border-color:\s*([^;]+);/)?.[1].trim() ?? null
+  }
+  for (const selector of [':where(input, select, textarea):focus', '.search-input:focus-within']) {
+    const value = focusBorder(selector)
+    check(`el borde enfocado de ${selector} usa --color-focus-ring`, value === 'var(--color-focus-ring)', `usa ${value ?? 'nada (no se encontró la regla)'}`)
+  }
+}
+
 // Utilidades: cada clase u-* que usa una pantalla tiene su regla, y los estilos en línea no vuelven a crecer.
 {
   const utilities = read('styles/utilities.css')

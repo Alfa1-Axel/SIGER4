@@ -5,7 +5,9 @@
 //   - el ítem activo del menú lateral queda a la vista aunque la lista de ítems se complete después de montarse el menú;
 //   - las listas muestran un esqueleto (no un círculo girando) mientras cargan, con el texto para el lector de pantalla, y no
 //     provocan desborde;
-//   - toda clase de utilidad (u-*) que usa una pantalla tiene su regla en styles/utilities.css.
+//   - toda clase de utilidad (u-*) que usa una pantalla tiene su regla en styles/utilities.css;
+//   - la barra de estado del teléfono (theme-color) acompaña al tema: toma el color del encabezado en el ingreso y dentro de la
+//     aplicación, y cambia al alternar entre claro y oscuro.
 // No toca ningún servidor real. Corre con: npm run test:shell   (hace falta Google Chrome; ver README.md)
 import { chromium } from 'playwright-core'
 import { spawn } from 'node:child_process'
@@ -236,7 +238,50 @@ async function utilityClassesFlow(browser) {
   }
 }
 
-// SHELL_ONLY=encabezado,menu,esqueleto,utilidades corre solo esas partes (por defecto, todas).
+// ---- 5. Color de la barra de estado ----
+async function statusBarFlow(browser) {
+  const read = (page) => page.evaluate(() => ({
+    meta: document.querySelector('meta[name="theme-color"]')?.getAttribute('content') ?? '',
+    token: window.getComputedStyle(document.documentElement).getPropertyValue('--color-header-bg').trim(),
+    theme: document.documentElement.getAttribute('data-theme'),
+  }))
+  const seen = {}
+  for (const theme of ['light', 'dark']) {
+    const tag = `barra de estado · ${theme}`
+    const login = await open(browser, 'informatica', { width: 360, height: 800, theme })
+    try {
+      await login.page.addInitScript(() => localStorage.removeItem('sb-mock-auth-token'))
+      await login.page.goto(BASE + '/login', { timeout: 30000 })
+      await login.page.locator('.login-title').waitFor()
+      const l = await read(login.page)
+      check(/^#[0-9a-f]{6}$/i.test(l.token) && l.meta === l.token, `${tag}: en el ingreso la barra no toma el color del encabezado (barra ${l.meta}, encabezado ${l.token})`)
+    } catch (error) {
+      failures.push(`${tag} (ingreso): ${String(error.message).split('\n')[0].slice(0, 160)}`)
+    } finally {
+      await login.context.close()
+    }
+    const app = await open(browser, 'informatica', { width: 360, height: 800, theme })
+    try {
+      await app.page.goto(BASE + route('panel'), { timeout: 30000 })
+      await app.page.locator('.app-header-title').waitFor()
+      await app.page.waitForTimeout(600)
+      const a = await read(app.page)
+      seen[theme] = a.token
+      check(a.theme === theme && a.meta === a.token, `${tag}: dentro de la aplicación la barra no toma el color del encabezado (barra ${a.meta}, encabezado ${a.token})`)
+      await app.page.getByRole('button', { name: /Cambiar a modo (claro|oscuro)/ }).click()
+      await app.page.waitForTimeout(400)
+      const b = await read(app.page)
+      check(b.theme !== theme && b.meta === b.token && b.token !== a.token, `${tag}: al alternar el tema la barra no cambió (antes ${a.meta}, después ${b.meta}, encabezado ${b.token})`)
+    } catch (error) {
+      failures.push(`${tag} (aplicación): ${String(error.message).split('\n')[0].slice(0, 160)}`)
+    } finally {
+      await app.context.close()
+    }
+  }
+  check(seen.light && seen.dark && seen.light !== seen.dark, `barra de estado: el tema claro y el oscuro usan el mismo color (${seen.light} / ${seen.dark})`)
+}
+
+// SHELL_ONLY=encabezado,menu,esqueleto,utilidades,barra corre solo esas partes (por defecto, todas).
 const only = (process.env.SHELL_ONLY ?? '').split(',').filter(Boolean)
 const wanted = (part) => only.length === 0 || only.includes(part)
 
@@ -264,6 +309,10 @@ try {
   if (wanted('utilidades')) {
     console.log('  clases de utilidad')
     await utilityClassesFlow(browser)
+  }
+  if (wanted('barra')) {
+    console.log('  barra de estado')
+    await statusBarFlow(browser)
   }
 } finally {
   await browser.close()

@@ -16,8 +16,25 @@ function readStoredTheme(): Theme {
   }
 }
 
+// La barra de estado del teléfono toma el color del encabezado del tema vigente (token --color-header-bg): sin esto, con el tema
+// oscuro quedaba una franja azul clara sobre un encabezado oscuro. Mientras la pantalla operativa de una alerta pinta la barra con
+// su propio color (data-alert, ver RegionalAlertGate), el tema no la pisa: al terminar la alerta se restaura el color del tema.
+function syncStatusBarColor() {
+  const meta = document.querySelector('meta[name="theme-color"]')
+  if (!meta || meta.hasAttribute('data-alert')) return
+  const color = window.getComputedStyle(document.documentElement).getPropertyValue('--color-header-bg').trim()
+  if (color) meta.setAttribute('content', color)
+}
+
 function applyTheme(theme: Theme) {
   document.documentElement.setAttribute('data-theme', theme)
+  syncStatusBarColor()
+}
+
+// Se llama una vez al arrancar, antes de dibujar: el tema guardado ya está en <html> (theme-init.js) y la barra lo acompaña
+// también en las pantallas sin encabezado (ingreso).
+export function applyStoredTheme() {
+  applyTheme(readStoredTheme())
 }
 
 export function useTheme(): { theme: Theme; toggleTheme: () => void } {

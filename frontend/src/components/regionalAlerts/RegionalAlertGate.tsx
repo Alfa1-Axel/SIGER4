@@ -41,8 +41,13 @@ function useStatusBarColor(active: boolean, tone: GateTone | null) {
     const previous = meta.getAttribute('content') ?? ''
     const token = tone === 'yellow' ? '--alert-yellow' : tone === 'return' ? '--color-info' : '--alert-red'
     const color = window.getComputedStyle(document.documentElement).getPropertyValue(token).trim()
-    if (color) meta.setAttribute('content', color)
+    if (color) {
+      meta.setAttribute('content', color)
+      // Marca para que el cambio de tema (useTheme) no pise este color mientras la alerta está a la vista.
+      meta.setAttribute('data-alert', '')
+    }
     return () => {
+      meta.removeAttribute('data-alert')
       meta.setAttribute('content', previous)
     }
   }, [active, tone])

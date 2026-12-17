@@ -10,8 +10,10 @@ import './styles/utilities.css'
 import { reportSwUpdateAvailable } from './lib/swUpdate'
 import { ErrorBoundary } from './components/ErrorBoundary'
 import { installGlobalErrorHandlers } from './lib/clientErrors'
+import { applyStoredTheme } from './hooks/useTheme'
 
 installGlobalErrorHandlers()
+applyStoredTheme()
 
 // Registro manual del service worker (ver vite.config.ts, injectRegister:
 // false) — a diferencia del <script> que el plugin inyectaría solo, esto

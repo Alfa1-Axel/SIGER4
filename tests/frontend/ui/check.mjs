@@ -5,6 +5,7 @@
 //   - fallas de accesibilidad de gravedad seria o crítica (axe-core, WCAG 2.0/2.1 A y AA), contraste incluido;
 //   - una pantalla sin título (<h1>) o con más de uno;
 //   - controles táctiles de menos de 40 px en celular y tablet.
+// Además del recorrido por rol, el ingreso se prueba aparte, sin sesión (es la única pantalla que se ve así).
 // No toca ningún servidor real: todo el tráfico a Supabase lo contesta el simulado dentro del navegador.
 //
 //   npm run test:ui                         recorrido corto: 4 variantes de rol, celular claro y escritorio oscuro
@@ -119,7 +120,8 @@ function measure(page, width) {
         if ((r.right > W + 1 || (r.left < -1 && r.right > 1)) && !inScroller(el)) overflow.push(`${label(el)} r=${Math.round(r.right)}`)
         if (overflow.length >= 3) break
       }
-      const main = document.querySelector('main.app-content')
+      // Las pantallas de la aplicación tienen main.app-content; las de acceso (ingreso, cambio de contraseña) solo un <main>.
+      const main = document.querySelector('main.app-content') ?? document.querySelector('main')
       const docOverflow = document.documentElement.scrollWidth - document.documentElement.clientWidth
       const mainOverflow = main ? main.scrollWidth - main.clientWidth : 0
       const small = []
@@ -164,6 +166,27 @@ async function runAxe(page) {
   })
 }
 
+// Una vista: abre la ruta y aplica todos los controles. Las fallas se agregan a `failures`.
+async function inspectView(page, { where, path, width, mobile }) {
+  try {
+    await page.goto(BASE + path, { timeout: 30000 })
+    // Cada pantalla es su propio archivo: la primera vez puede tardar en bajar. Se espera a que tenga contenido (hasta 8 s);
+    // una pantalla que de verdad queda en blanco sigue contando como falla.
+    await page.waitForFunction(() => (document.querySelector('main')?.innerText ?? '').trim().length > 20, undefined, { timeout: 8000 }).catch(() => undefined)
+    await page.waitForTimeout(700)
+    const m = await measure(page, width)
+    if (m.textLen < 20 && !m.denied) failures.push(`${where}: pantalla en blanco`)
+    if (m.docOverflow > 1 || m.mainOverflow > 1 || m.overflow.length) failures.push(`${where}: desborde horizontal (${m.docOverflow > 1 ? `página +${m.docOverflow}px` : m.mainOverflow > 1 ? `contenido +${m.mainOverflow}px` : m.overflow[0]})`)
+    if (m.spill.length) failures.push(`${where}: texto que se sale de su botón o etiqueta (${m.spill.slice(0, 2).join(' | ')})`)
+    if (m.titleCut) failures.push(`${where}: el título del encabezado se corta con puntos suspensivos`)
+    if (m.h1Count !== 1) failures.push(`${where}: ${m.h1Count} títulos <h1> (tiene que haber uno)`)
+    if (mobile && m.small.length) failures.push(`${where}: controles táctiles de menos de 40 px (${m.small.slice(0, 2).join(' | ')})`)
+    if (!args.noaxe) for (const v of await runAxe(page)) failures.push(`${where}: accesibilidad ${v}`)
+  } catch (e) {
+    failures.push(`${where}: no abrió (${String(e.message).split('\n')[0].slice(0, 100)})`)
+  }
+}
+
 // ---------- Recorrido ----------
 const app = await startApp()
 const browser = await chromium.launch(process.env.CHROME_PATH ? { executablePath: process.env.CHROME_PATH } : { channel: 'chrome' })
@@ -193,27 +216,39 @@ try {
       for (const [name, path] of persona.routes ? routes.filter(([n]) => persona.routes.some((r) => n === r || (r.endsWith('*') && n.startsWith(r.slice(0, -1))))) : routes) {
         const where = `${pid} · ${name} · ${width}px · ${theme}`
         views++
-        try {
-          await page.goto(BASE + path, { timeout: 30000 })
-          // Cada pantalla es su propio archivo: la primera vez puede tardar en bajar. Se espera a que tenga contenido (hasta 8 s);
-          // una pantalla que de verdad queda en blanco sigue contando como falla.
-          await page.waitForFunction(() => (document.querySelector('main')?.innerText ?? '').trim().length > 20, undefined, { timeout: 8000 }).catch(() => undefined)
-          await page.waitForTimeout(700)
-          const m = await measure(page, width)
-          if (m.textLen < 20 && !m.denied) failures.push(`${where}: pantalla en blanco`)
-          if (m.docOverflow > 1 || m.mainOverflow > 1 || m.overflow.length) failures.push(`${where}: desborde horizontal (${m.docOverflow > 1 ? `página +${m.docOverflow}px` : m.mainOverflow > 1 ? `contenido +${m.mainOverflow}px` : m.overflow[0]})`)
-          if (m.spill.length) failures.push(`${where}: texto que se sale de su botón o etiqueta (${m.spill.slice(0, 2).join(' | ')})`)
-          if (m.titleCut) failures.push(`${where}: el título del encabezado se corta con puntos suspensivos`)
-          if (m.h1Count !== 1) failures.push(`${where}: ${m.h1Count} títulos <h1> (tiene que haber uno)`)
-          if (mobile && m.small.length) failures.push(`${where}: controles táctiles de menos de 40 px (${m.small.slice(0, 2).join(' | ')})`)
-          if (!args.noaxe) for (const v of await runAxe(page)) failures.push(`${where}: accesibilidad ${v}`)
-        } catch (e) {
-          failures.push(`${where}: no abrió (${String(e.message).split('\n')[0].slice(0, 100)})`)
-        }
+        await inspectView(page, { where, path, width, mobile })
         found.push(name)
       }
       await context.close()
       process.stdout.write(`  ${pid} · ${width}px · ${theme}: ${found.length} pantallas\n`)
+    }
+  }
+  // Pantallas de acceso: el ingreso se ve sin sesión (con sesión, /login lleva al Inicio) y el cambio de contraseña solo se abre con una
+  // cuenta marcada para cambiarla (si no, lleva al Inicio). Van aparte del recorrido por rol, una vez por ancho y tema.
+  const access = [
+    { name: 'ingreso', path: '/login', who: null },
+    { name: 'cambio de contraseña', path: '/cambiar-password', who: 'carga' },
+  ].filter((a) => !args.routes || args.routes.split(',').some((s) => a.name.includes(s) || a.path.includes(s)))
+  for (const [vp, theme] of combos) {
+    const [width, height] = VIEWPORTS[vp] ?? [vp, 800]
+    const mobile = width <= 768
+    for (const screen of access) {
+      const context = await browser.newContext({ viewport: { width, height }, isMobile: mobile, hasTouch: mobile, userAgent: mobile ? ANDROID : undefined, locale: 'es-AR' })
+      context.setDefaultTimeout(8000)
+      await installMock(context, { who: screen.who ?? PERSONAS.informatica.who, v70: true, v71: true, v73: true, v80: true, mapRls: true })
+      await context.addInitScript(({ s, t }) => {
+        try {
+          if (s) localStorage.setItem('sb-mock-auth-token', JSON.stringify(s))
+          localStorage.setItem('siger4-theme', t)
+        } catch {
+          // sin almacenamiento: la prueba lo va a informar como pantalla en blanco
+        }
+      }, { s: screen.who ? sessionFor(screen.who) : null, t: theme })
+      const page = await context.newPage()
+      views++
+      await inspectView(page, { where: `${screen.who ? 'cuenta con cambio pendiente' : 'sin sesión'} · ${screen.name} · ${width}px · ${theme}`, path: screen.path, width, mobile })
+      await context.close()
+      process.stdout.write(`  ${screen.name} · ${width}px · ${theme}\n`)
     }
   }
 } finally {

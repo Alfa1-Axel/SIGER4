@@ -62,7 +62,7 @@ export function CambiarPasswordPage() {
   }
 
   return (
-    <div className="login-page">
+    <main className="login-page">
       <div className="login-card">
         <div className="login-logos">
           <img src="/logos/logo-escuela.png" alt="SIGER4" />
@@ -112,6 +112,6 @@ export function CambiarPasswordPage() {
         </button>
       </div>
       <Footer />
-    </div>
+    </main>
   )
 }

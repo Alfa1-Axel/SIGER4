@@ -86,7 +86,7 @@ export function LoginPage() {
   const busy = submitting || passkeyBusy
 
   return (
-    <div className="login-page">
+    <main className="login-page">
       <div className="login-card">
         <div className="login-logos">
           <img src="/logos/logo-escuela.png" alt="SIGER4" />
@@ -196,6 +196,6 @@ export function LoginPage() {
         <SupportContact variant="inline" />
       </div>
       <Footer />
-    </div>
+    </main>
   )
 }

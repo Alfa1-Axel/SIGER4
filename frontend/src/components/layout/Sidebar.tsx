@@ -67,7 +67,10 @@ export function Sidebar({ open, onClose, modal = false }: SidebarProps) {
   useDialogFocus(asideRef, onClose, closeRef, modal && open)
 
   // Con muchos ítems (Informática) el menú scrollea: si el ítem activo quedó
-  // fuera de vista, se lo centra moviendo solo el menú, no la página.
+  // fuera de vista, se lo centra moviendo solo el menú, no la página. Los ítems
+  // visibles dependen de los permisos, que pueden llegar después de montarse el
+  // menú: se vuelve a calcular cuando cambia la cantidad (si no, el ítem activo
+  // quedaba tapado por el bloque de la cuenta).
   useEffect(() => {
     const nav = navRef.current
     const active = nav?.querySelector<HTMLElement>('.sidebar-link.active')
@@ -77,7 +80,7 @@ export function Sidebar({ open, onClose, modal = false }: SidebarProps) {
     if (box.top < navBox.top || box.bottom > navBox.bottom) {
       nav.scrollTop += box.top - navBox.top - (navBox.height - box.height) / 2
     }
-  }, [pathname, open])
+  }, [pathname, open, visibleItems.length])
 
   return (
     <aside

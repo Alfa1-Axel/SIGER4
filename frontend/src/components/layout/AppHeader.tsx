@@ -24,34 +24,82 @@ export function AppHeader({ title, onOpenMenu }: AppHeaderProps) {
 
   // El título cabe en la fila de arriba cuando hay lugar; si no (un nombre largo como "Informática y
   // Estadística" en un celular, con los íconos a la derecha), pasa a una segunda fila de ancho
-  // completo y se lee entero. Se mide con el título en una sola línea: si se está recortando con
-  // puntos suspensivos, se apila. Corre antes de pintar, así que no hay saltos visibles.
+  // completo y se lee entero. Se decide por cálculo, no probando: se suma lo que necesita la fila
+  // (botones de la izquierda, ancho del texto del título, huecos y zona de acciones) y se compara con
+  // el ancho del encabezado. Ninguna de esas medidas depende de si el título está apilado, así que
+  // el resultado es siempre el mismo (antes se medía quitando y poniendo la clase, y según el momento
+  // el título quedaba recortado con puntos suspensivos hasta que alguna medición posterior lo corregía).
+  // Corre antes de pintar y se repite cuando cambia el ancho del encabezado, el de la zona de acciones
+  // (aparece el indicador de alerta o el contador de notificaciones) o la tipografía.
   useLayoutEffect(() => {
     const header = headerRef.current
     const el = titleRef.current
     if (!header || !el) return
+    const lead = header.querySelector<HTMLElement>('.app-header-lead')
+    const actions = header.querySelector<HTMLElement>('.app-header-actions')
+    if (!lead || !actions) return
     const range = document.createRange()
     const measure = () => {
-      header.classList.remove('app-header--stacked')
-      // Ancho real del texto (con decimales) contra el del lugar que tiene: scrollWidth y clientWidth redondean y dejaban
-      // pasar un título que se pasa por menos de un píxel, que igual se cortaba con puntos suspensivos.
       range.selectNodeContents(el)
-      if (range.getBoundingClientRect().width > el.getBoundingClientRect().width + 0.1) header.classList.add('app-header--stacked')
+      const textWidth = range.getBoundingClientRect().width
+      const headerStyle = window.getComputedStyle(header)
+      const leadStyle = window.getComputedStyle(lead)
+      const available = header.clientWidth - (parseFloat(headerStyle.paddingLeft) || 0) - (parseFloat(headerStyle.paddingRight) || 0)
+      let fixed = 0
+      let items = 1 // el título
+      for (const child of Array.from(lead.children)) {
+        if (child === el) continue
+        const width = child.getBoundingClientRect().width
+        if (width > 0) {
+          fixed += width
+          items += 1
+        }
+      }
+      const leadGap = parseFloat(leadStyle.columnGap) || 0
+      const headerGap = parseFloat(headerStyle.columnGap) || 0
+      const needed = fixed + leadGap * (items - 1) + textWidth + headerGap + actions.getBoundingClientRect().width
+      header.classList.toggle('app-header--stacked', needed > available + 0.1)
     }
     measure()
-    window.addEventListener('resize', measure)
-    // El primer cálculo puede ser anterior a que termine de acomodarse el encabezado (íconos, tipografía): se repite unas
-    // veces durante el primer par de segundos.
-    const timers = [120, 450, 1100, 2500].map((ms) => window.setTimeout(measure, ms))
-    // Una tipografía que termina de cargar después del primer cálculo (p. ej. el peso en negrita del
-    // título) cambia el ancho del texto: se vuelve a medir cada vez que se carga una.
+    let frame = 0
+    const remeasure = () => {
+      if (frame) return
+      frame = window.requestAnimationFrame(() => {
+        frame = 0
+        measure()
+      })
+    }
+    window.addEventListener('resize', remeasure)
+    // Se vuelve a calcular si cambia el ancho del encabezado o de la zona de acciones. Solo el ancho: el alto del
+    // encabezado cambia al apilarse el título y no influye en la decisión. Se difiere un cuadro para no provocar
+    // avisos de "ResizeObserver loop".
+    const widths = new Map<unknown, number>()
+    const observer =
+      typeof window.ResizeObserver !== 'undefined'
+        ? new window.ResizeObserver((entries) => {
+            let changed = false
+            for (const entry of entries) {
+              const width = Math.round(entry.contentRect.width)
+              if (widths.get(entry.target) !== width) {
+                widths.set(entry.target, width)
+                changed = true
+              }
+            }
+            if (changed) remeasure()
+          })
+        : null
+    observer?.observe(header)
+    observer?.observe(actions)
+    // Una tipografía que termina de cargar después del primer cálculo (p. ej. el peso en negrita del título) cambia el
+    // ancho del texto: se vuelve a calcular cada vez que se carga una.
     const fonts = typeof document !== 'undefined' ? document.fonts : undefined
-    if (fonts?.ready) fonts.ready.then(measure).catch(() => undefined)
-    fonts?.addEventListener?.('loadingdone', measure)
+    if (fonts?.ready) fonts.ready.then(remeasure).catch(() => undefined)
+    fonts?.addEventListener?.('loadingdone', remeasure)
     return () => {
-      window.removeEventListener('resize', measure)
-      fonts?.removeEventListener?.('loadingdone', measure)
-      timers.forEach((timer) => window.clearTimeout(timer))
+      window.removeEventListener('resize', remeasure)
+      fonts?.removeEventListener?.('loadingdone', remeasure)
+      observer?.disconnect()
+      if (frame) window.cancelAnimationFrame(frame)
     }
   }, [title])
 

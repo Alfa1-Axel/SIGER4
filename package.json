@@ -17,6 +17,7 @@
     "test:backend": "npm run test:release && npm run test:db",
     "test:ui": "node tests/frontend/ui/check.mjs",
     "test:alerts": "node tests/frontend/ui/alerts-flow.mjs",
+    "test:shell": "node tests/frontend/ui/shell-flow.mjs",
     "test:release": "node tests/backend/release/check.mjs && node tests/backend/release/alerts-check.mjs && node tests/backend/release/alerts-app-check.mjs && node tests/backend/release/tokens-check.mjs",
     "test:db": "node tests/backend/db/run.mjs",
     "security:check": "node backend/scripts/security-check.mjs",

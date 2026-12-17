@@ -78,6 +78,11 @@
   --dur-fast: 160ms;
   --dur-normal: 220ms;
   --dur-emphasis: 360ms;
+  /* Indicadores de carga (giro y pulso del relleno): son bucles, no entradas; con "reducir movimiento" el giro se enlentece y el pulso se detiene. */
+  --dur-spin: 700ms;
+  --dur-loop: 1400ms;
+  /* Espera antes de mostrar un relleno de carga: una carga más rápida no deja ni un parpadeo. */
+  --delay-loading: 150ms;
   --ease-standard: cubic-bezier(0.4, 0, 0.2, 1);
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
   --ease-in: cubic-bezier(0.4, 0, 1, 1);

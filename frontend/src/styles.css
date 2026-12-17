@@ -83,22 +83,7 @@ h3 {
   color: var(--color-primary-soft-text);
 }
 
-@media (prefers-reduced-motion: reduce) {
-  *,
-  *::before,
-  *::after {
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
-    scroll-behavior: auto !important;
-  }
-  /* Un indicador de carga que no gira parece colgado: sigue girando, más despacio. */
-  .spinner,
-  .loading-state::before {
-    animation-duration: 1.6s !important;
-    animation-iteration-count: infinite !important;
-  }
-}
+/* Movimiento y "reducir movimiento": ver styles/motion.css. */
 
 /* ============================================================
    Layout shell
@@ -128,7 +113,7 @@ h3 {
   height: 100vh;
   height: 100dvh;
   padding: 16px 12px;
-  transition: transform 0.2s ease;
+  transition: transform var(--dur-normal) var(--ease-standard);
 }
 
 /* min-height: 0 permite que .app-content (hijo flex con overflow) se
@@ -192,7 +177,7 @@ h3 {
   justify-content: center;
   flex-shrink: 0;
   border-radius: var(--radius-md);
-  transition: opacity 0.15s ease, box-shadow 0.15s ease;
+  transition: opacity var(--dur-fast) var(--ease-standard), box-shadow var(--dur-fast) var(--ease-standard);
 }
 
 .app-header-avatar-link {
@@ -467,7 +452,7 @@ h3 {
   text-decoration: none;
   font-size: var(--text-md);
   font-weight: 500;
-  transition: background-color 0.12s ease, color 0.12s ease;
+  transition: background-color var(--dur-instant) var(--ease-standard), color var(--dur-instant) var(--ease-standard);
 }
 
 .sidebar-link svg {
@@ -686,7 +671,7 @@ a.card,
 a.card-solid {
   text-decoration: none;
   color: inherit;
-  transition: border-color 0.12s ease, background-color 0.12s ease;
+  transition: border-color var(--dur-instant) var(--ease-standard), background-color var(--dur-instant) var(--ease-standard);
 }
 
 a.card:hover,
@@ -758,7 +743,7 @@ a.card-solid:focus-visible {
   border-radius: var(--radius-lg);
   color: var(--color-text-primary);
   text-decoration: none;
-  transition: border-color 0.15s ease, background 0.15s ease;
+  transition: border-color var(--dur-fast) var(--ease-standard), background var(--dur-fast) var(--ease-standard);
 }
 
 .quick-action:hover {
@@ -955,7 +940,7 @@ a.row-item:focus-visible {
   text-decoration: none;
   cursor: pointer;
   user-select: none;
-  transition: background-color 0.12s ease, border-color 0.12s ease, color 0.12s ease;
+  transition: background-color var(--dur-instant) var(--ease-standard), border-color var(--dur-instant) var(--ease-standard), color var(--dur-instant) var(--ease-standard);
 }
 
 .btn:focus-visible {
@@ -1159,7 +1144,7 @@ a.row-item:focus-visible {
   font-size: var(--text-sm);
   font-weight: 500;
   cursor: pointer;
-  transition: background-color 0.12s ease, border-color 0.12s ease, color 0.12s ease;
+  transition: background-color var(--dur-instant) var(--ease-standard), border-color var(--dur-instant) var(--ease-standard), color var(--dur-instant) var(--ease-standard);
 }
 
 .chip:hover {
@@ -1321,7 +1306,7 @@ button.tab {
   min-height: var(--control-height);
   padding: 7px 12px;
   max-width: 100%;
-  transition: border-color 0.12s ease, box-shadow 0.12s ease;
+  transition: border-color var(--dur-instant) var(--ease-standard), box-shadow var(--dur-instant) var(--ease-standard);
 }
 
 :where(select) {
@@ -1551,7 +1536,7 @@ input[type='file']::file-selector-button:hover {
   min-height: var(--control-height);
   padding: 0 12px;
   color: var(--color-text-muted);
-  transition: border-color 0.12s ease, box-shadow 0.12s ease;
+  transition: border-color var(--dur-instant) var(--ease-standard), box-shadow var(--dur-instant) var(--ease-standard);
 }
 
 .search-input:focus-within {
@@ -3012,7 +2997,7 @@ kbd {
   border-radius: 50%;
   border: 2px solid var(--color-border-strong);
   border-top-color: var(--color-primary);
-  animation: spin 0.7s linear infinite;
+  animation: spin var(--dur-spin) linear infinite;
 }
 
 .spinner {
@@ -3021,7 +3006,7 @@ kbd {
   border-radius: 50%;
   border: 3px solid var(--color-border);
   border-top-color: var(--color-primary);
-  animation: spin 0.7s linear infinite;
+  animation: spin var(--dur-spin) linear infinite;
 }
 
 @keyframes spin {
@@ -3038,7 +3023,7 @@ kbd {
   height: 1em;
   border-radius: var(--radius-sm);
   background: var(--color-surface-pressed);
-  animation: skeleton-pulse 1.4s var(--ease-standard) infinite;
+  animation: skeleton-pulse var(--dur-loop) var(--ease-standard) infinite;
   vertical-align: middle;
 }
 
@@ -3055,7 +3040,7 @@ kbd {
 /* Lista que carga: filas con la forma de una fila real (título y detalle). Aparece después de 150 ms, para que una carga rápida no
    deje un parpadeo (hasta entonces es transparente y no ocupa un lugar distinto). */
 .skeleton-list {
-  animation: motion-fade var(--dur-normal) var(--ease-out) 150ms backwards;
+  animation: motion-fade var(--dur-normal) var(--ease-out) var(--delay-loading) backwards;
 }
 
 .skeleton-rows {
@@ -3783,7 +3768,7 @@ kbd {
   font-family: inherit;
   cursor: pointer;
   min-width: 0;
-  transition: border-color 0.12s ease, background-color 0.12s ease;
+  transition: border-color var(--dur-instant) var(--ease-standard), background-color var(--dur-instant) var(--ease-standard);
 }
 
 .role-option:hover:not(:disabled) {
@@ -4812,7 +4797,7 @@ p.ra-muted {
 
 /* Pulso limitado del ícono de la alerta roja (solo mientras la pantalla está a la vista; con "reducir movimiento" se anula). */
 .ra-overlay-red .ra-overlay-icon svg {
-  animation: ra-icon-pulse var(--motion-pulse-red) var(--motion-ease-inout) infinite;
+  animation: ra-icon-pulse var(--motion-pulse-red) var(--ease-standard) infinite;
 }
 
 @keyframes ra-icon-pulse {
@@ -6338,260 +6323,4 @@ p.ra-muted {
 .ra-drill-summary dd {
   margin: 2px 0 0;
   overflow-wrap: anywhere;
-}
-
-/* ============================================================
-   Sistema de movimiento
-   ============================================================
-   Reglas:
-   - Toda duración y curva sale de los tokens --motion-* (definidos arriba). Nada de valores sueltos en componentes.
-   - Solo transform y opacity (compositor): mueven poco, no recalculan el layout y gastan poca batería en teléfonos de gama media.
-   - Nada bloquea una acción: los elementos son tocables desde el primer cuadro, y la interfaz funciona igual sin animaciones.
-   - Con "reducir movimiento" los tokens valen cero (ver el final de esta sección) y se apagan los pulsos.
-   - Lo único que se anima de forma permanente es el halo de una alerta activa (ver .ra-alert-card) y los indicadores de carga. */
-
-@keyframes motion-fade {
-  from {
-    opacity: 0;
-  }
-}
-
-@keyframes motion-rise {
-  from {
-    opacity: 0;
-    transform: translateY(var(--motion-shift));
-  }
-}
-
-@keyframes motion-pop {
-  from {
-    opacity: 0;
-    transform: scale(var(--motion-scale-in)) translateY(var(--motion-shift));
-  }
-}
-
-@keyframes motion-sheet {
-  from {
-    opacity: 0.6;
-    transform: translateY(var(--motion-shift-lg));
-  }
-}
-
-@keyframes motion-drop {
-  from {
-    opacity: 0;
-    transform: translateY(calc(var(--motion-shift) * -0.5));
-  }
-}
-
-/* Cambio de pantalla: el contenido entra con un fundido corto y un leve ascenso, apenas escalonado. La primera pieza (la alerta,
-   si la hay) entra sin demora. `backwards` y no `both`: al terminar no queda ninguna transformación aplicada. */
-.app-content > :not(.fab, .fab-menu) {
-  animation: motion-rise var(--motion-normal) var(--motion-ease-out) backwards;
-}
-
-.app-content > :not(.fab, .fab-menu):nth-child(2) {
-  animation-delay: 40ms;
-}
-
-.app-content > :not(.fab, .fab-menu):nth-child(n + 3) {
-  animation-delay: 80ms;
-}
-
-/* Ingreso: la tarjeta aparece con suavidad; no demora el acceso (el formulario ya se puede usar). */
-.login-card {
-  animation: motion-rise var(--motion-slow) var(--motion-ease-out) backwards;
-}
-
-.login-page > .login-card ~ * {
-  animation: motion-fade var(--motion-slow) var(--motion-ease-out) 80ms backwards;
-}
-
-/* Ventanas, paneles y aviso. Entran; al cerrarse desaparecen sin demora (nada espera a una animación de salida). */
-.modal-overlay {
-  animation: motion-fade var(--motion-fast) var(--motion-ease-out) backwards;
-}
-
-.modal {
-  animation: motion-pop var(--motion-normal) var(--motion-ease-out) backwards;
-}
-
-.form-sheet-overlay {
-  animation: motion-fade var(--motion-fast) var(--motion-ease-out) backwards;
-}
-
-.form-sheet {
-  animation: motion-sheet var(--motion-normal) var(--motion-ease-out) backwards;
-}
-
-/* El aviso de alerta es lo más importante de la pantalla: aparece en un solo cuadro de fundido, sin desplazamientos. */
-.ra-overlay {
-  animation: motion-fade var(--motion-fast) linear backwards;
-}
-
-/* Menú lateral del celular. */
-.sidebar-drawer-backdrop {
-  animation: motion-fade var(--motion-normal) var(--motion-ease-out) backwards;
-}
-
-/* Menús desplegables y avisos de resultado. */
-.action-menu-list,
-.fab-menu-panel {
-  animation: motion-pop var(--motion-fast) var(--motion-ease-out) backwards;
-  transform-origin: top;
-}
-
-.alert {
-  animation: motion-drop var(--motion-normal) var(--motion-ease-out) backwards;
-}
-
-.empty-state {
-  animation: motion-fade var(--motion-slow) var(--motion-ease-out) backwards;
-}
-
-/* Botones y tarjetas tocables: respuesta inmediata al toque y, con mouse, un leve realce. */
-.btn {
-  transition:
-    background-color var(--motion-fast) var(--motion-ease-out),
-    border-color var(--motion-fast) var(--motion-ease-out),
-    color var(--motion-fast) var(--motion-ease-out),
-    box-shadow var(--motion-fast) var(--motion-ease-out),
-    transform var(--motion-fast) var(--motion-ease-out);
-}
-
-.btn:active:not(:disabled, [aria-disabled='true']) {
-  transform: scale(var(--motion-press));
-}
-
-.quick-action,
-.sidebar-link {
-  transition:
-    background-color var(--motion-fast) var(--motion-ease-out),
-    border-color var(--motion-fast) var(--motion-ease-out),
-    transform var(--motion-fast) var(--motion-ease-out);
-}
-
-.quick-action:active {
-  transform: scale(var(--motion-press));
-}
-
-@media (hover: hover) and (pointer: fine) {
-  .quick-action:hover {
-    transform: translateY(-2px);
-  }
-}
-
-.app-sidebar {
-  transition: transform var(--motion-normal) var(--motion-ease-inout);
-}
-
-/* Trabajo en curso en un botón (guardar, descargar, subir): se ve, no se puede tocar dos veces y el lector de pantalla lo anuncia. */
-.btn[aria-busy='true'] {
-  position: relative;
-  pointer-events: none;
-}
-
-.btn[aria-busy='true']::before {
-  content: '';
-  flex-shrink: 0;
-  width: 14px;
-  height: 14px;
-  border: 2px solid currentColor;
-  border-right-color: transparent;
-  border-radius: 50%;
-  animation: spin 0.7s linear infinite;
-}
-
-/* Barra de actividad: sin porcentaje inventado. Si no se conoce el avance real, es indeterminada (una franja que recorre la pista). */
-.activity-bar {
-  display: grid;
-  gap: 6px;
-  padding: 10px 12px;
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-md);
-  background: var(--color-surface);
-  animation: motion-drop var(--motion-normal) var(--motion-ease-out) backwards;
-}
-
-.activity-bar-label {
-  margin: 0;
-  color: var(--color-text-secondary);
-  font-size: var(--text-sm);
-}
-
-.activity-bar-track {
-  position: relative;
-  height: 6px;
-  overflow: hidden;
-  border-radius: var(--radius-full);
-  background: var(--color-surface-pressed, var(--color-border));
-}
-
-.activity-bar-fill {
-  position: absolute;
-  inset: 0 auto 0 0;
-  width: 40%;
-  border-radius: var(--radius-full);
-  background: var(--color-primary);
-  animation: activity-slide 1.2s var(--motion-ease-inout) infinite;
-}
-
-/* Avance real conocido (subida con progreso medido): se llena según el valor. */
-.activity-bar-fill.is-determinate {
-  width: 100%;
-  transform-origin: left;
-  animation: none;
-  transition: transform var(--motion-normal) var(--motion-ease-out);
-}
-
-.activity-bar.is-done .activity-bar-fill {
-  width: 100%;
-  background: var(--color-success);
-  animation: none;
-}
-
-.activity-bar.is-error .activity-bar-fill {
-  width: 100%;
-  background: var(--color-danger);
-  animation: none;
-}
-
-@keyframes activity-slide {
-  from {
-    transform: translateX(-100%);
-  }
-  to {
-    transform: translateX(250%);
-  }
-}
-
-/* Cierre de sesión: la pantalla baja de intensidad mientras se cierra, y el ingreso confirma que se cerró. */
-body.is-leaving .app-shell {
-  opacity: 0.55;
-  transition: opacity var(--motion-slow) var(--motion-ease-inout);
-  pointer-events: none;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  :root {
-    --motion-fast: 0.01ms;
-    --motion-normal: 0.01ms;
-    --motion-slow: 0.01ms;
-    --motion-shift: 0px;
-    --motion-shift-lg: 0px;
-    --motion-scale-in: 1;
-    --motion-press: 1;
-  }
-  /* Sin pulsos: el borde grueso, el color y el ícono de la alerta siguen distinguiéndola. */
-  .ra-alert-card::before {
-    display: none;
-  }
-  /* Una barra indeterminada quieta no se ve "colgada": queda a medio llenar. */
-  .activity-bar-fill {
-    width: 60%;
-    animation: none;
-  }
-  .quick-action:hover {
-    transform: none;
-  }
 }

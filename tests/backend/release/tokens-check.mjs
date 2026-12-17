@@ -190,6 +190,15 @@ check('los componentes no usan colores sueltos (hex/rgb): todo sale de un token'
   check('los componentes usan la escala tipográfica (--text-*) y no tamaños de letra sueltos', literalFont.length === 0, [...new Set(literalFont)].join(', '))
   const literalGap = [...components.matchAll(/(?:^|[\s;{])gap:\s*(?:4|8|12|16|20)px(?:\s+(?:4|8|12|16|20)px)?\s*;/g)].map((m) => m[0].trim())
   check('los componentes usan la escala de espaciado (--space-*) en los huecos', literalGap.length === 0, [...new Set(literalGap)].join(', '))
+  const literalTime = [...components.matchAll(/(?:transition|animation)(?:-duration|-delay)?:[^;{}]*?\b\d*\.?\d+m?s\b/g)].map((m) => m[0].replace(/\s+/g, ' '))
+  check('las duraciones de movimiento salen de los tokens (--dur-*, --delay-*), no de segundos sueltos', literalTime.length === 0, literalTime.slice(0, 4).join(' | '))
+  const motion = read('styles/motion.css').replace(/\/\*[\s\S]*?\*\//g, '')
+  const motionTime = [...motion.matchAll(/(?:transition|animation)(?:-duration|-delay)?:[^;{}]*?\b\d*\.?\d+m?s\b/g)].map((m) => m[0].replace(/\s+/g, ' '))
+  // Fuera de los tokens solo quedan los retardos escalonados de la entrada de pantalla (40 y 80 ms), la entrada del ingreso (80 ms),
+  // el ciclo de la barra de actividad (1,2 s) y el modo de reducir movimiento (0,01 ms y el giro lento de 1,6 s).
+  const allowed = /animation-delay: (?:40|80|0)ms|\) 80ms|activity-slide 1\.2s|0\.01ms|1\.6s/
+  const strayMotion = motionTime.filter((line) => !allowed.test(line))
+  check('motion.css no fija duraciones propias fuera de los tokens (salvo los retardos escalonados y los bucles de carga)', strayMotion.length === 0, strayMotion.slice(0, 4).join(' | '))
   const literalZ = [...components.matchAll(/z-index:\s*(25|100|9000|9010|9800|10000|10010|10020|10030)\s*;/g)].map((m) => m[0])
   check('las capas (z-index) salen de la escala --z-* y no de números sueltos', literalZ.length === 0, [...new Set(literalZ)].join(', '))
 }

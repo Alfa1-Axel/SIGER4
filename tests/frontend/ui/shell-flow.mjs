@@ -463,6 +463,105 @@ async function bottomNavFlow(browser) {
   }
 }
 
+// ---- Panel lateral de detalle en las listas (escritorio) y regreso al elemento (celular) ----
+async function detailPanelFlow(browser) {
+  const tag = 'panel de detalle'
+  for (const [route, rowSelector, search] of [['/cuarteles', 'a.card-solid[data-list-item]', 'main .search-input input'], ['/usuarios', 'a.row-item[data-list-item]', 'main .search-input input']]) {
+    const { context, page } = await open(browser, 'informatica', { width: 1440, height: 900 })
+    try {
+      await page.goto(BASE + route, { timeout: 30000 })
+      const rows = page.locator(rowSelector)
+      await rows.nth(1).waitFor({ timeout: 10000 })
+      const total = await rows.count()
+      check(total >= 2, tag + ' ' + route + ': hacen falta al menos dos filas (' + total + ')')
+      const panel = page.locator('[data-testid=detail-panel]')
+      check((await panel.count()) === 0, tag + ' ' + route + ': no debe haber panel antes de elegir una fila')
+      // Con un filtro aplicado: el panel no lo pierde.
+      const firstText = (await rows.first().locator('h3, .u-fw-600').first().innerText()).trim()
+      await page.locator(search).fill(firstText.slice(0, 4))
+      await page.waitForTimeout(200)
+      const filteredCount = await rows.count()
+      const startUrl = page.url()
+      const id = await rows.first().getAttribute('data-list-item')
+      const href = await rows.first().getAttribute('href')
+      await rows.first().click()
+      await panel.waitFor({ timeout: 4000 })
+      check(page.url().includes('ver=' + id) && !/\/(cuarteles|usuarios)\/[^?]/.test(new URL(page.url()).pathname), tag + ' ' + route + ': el clic debe abrir el panel sin salir de la lista (' + page.url() + ')')
+      check((await rows.first().getAttribute('aria-current')) === 'true', tag + ' ' + route + ': la fila abierta debe marcarse (aria-current)')
+      check((await panel.locator('a.btn-primary').getAttribute('href')) === href, tag + ' ' + route + ': el panel debe llevar a la ficha completa (' + (await panel.locator('a.btn-primary').getAttribute('href')) + ' vs ' + href + ')')
+      check((await page.locator(search).inputValue()) === firstText.slice(0, 4) && (await rows.count()) === filteredCount, tag + ' ' + route + ': abrir el panel no debe perder el filtro')
+      const focused = await page.evaluate(() => document.activeElement?.className ?? '')
+      check(/detail-panel-title/.test(focused), tag + ' ' + route + ': el foco debe pasar al título del panel (' + focused + ')')
+      // Escape cierra y el foco vuelve a la fila.
+      await page.keyboard.press('Escape')
+      await panel.waitFor({ state: 'detached', timeout: 4000 })
+      check((await page.evaluate(() => document.activeElement?.getAttribute('data-list-item'))) === id, tag + ' ' + route + ': al cerrar con Escape el foco debe volver a la fila')
+      // Atrás cierra el panel (y no sale de la lista); Adelante lo reabre.
+      await rows.first().click()
+      await panel.waitFor({ timeout: 4000 })
+      await page.goBack()
+      await panel.waitFor({ state: 'detached', timeout: 4000 })
+      check(page.url() === startUrl, tag + ' ' + route + ': Atrás debe volver a la lista sin panel (' + page.url() + ')')
+      await page.goForward()
+      await panel.waitFor({ timeout: 4000 })
+      // Pasar de una fila a otra reemplaza (no apila) y cambia el contenido.
+      await page.locator(search).fill('')
+      await page.waitForTimeout(200)
+      await rows.nth(1).click()
+      await page.waitForFunction((other) => new URL(location.href).searchParams.get('ver') === other, await rows.nth(1).getAttribute('data-list-item'))
+      check((await panel.count()) === 1, tag + ' ' + route + ': debe haber un solo panel al cambiar de fila')
+      // Con un modificador el enlace actúa como enlace: abre la ficha completa en lugar del panel.
+      await page.keyboard.press('Escape')
+      await panel.waitFor({ state: 'detached', timeout: 4000 })
+      await page.goBack().catch(() => undefined)
+      await page.goto(BASE + route, { timeout: 30000 })
+      await rows.nth(1).waitFor({ timeout: 10000 })
+      const target = await rows.first().getAttribute('href')
+      await rows.first().click({ modifiers: ['Shift'] }).catch(() => undefined)
+      await page.waitForTimeout(400)
+      check((await page.locator('[data-testid=detail-panel]').count()) === 0, tag + ' ' + route + ': con Mayús no debe abrir el panel (' + target + ')')
+      // Dirección directa con ?ver=: abre el panel y deja la fila a la vista; una dirección inventada no abre nada.
+      await page.goto(BASE + route + '?ver=' + id, { timeout: 30000 })
+      await panel.waitFor({ timeout: 10000 })
+      await page.goto(BASE + route + '?ver=no-existe', { timeout: 30000 })
+      await rows.first().waitFor({ timeout: 10000 })
+      check((await page.locator('[data-testid=detail-panel]').count()) === 0, tag + ' ' + route + ': una dirección inventada no debe abrir un panel')
+    } catch (error) {
+      failures.push(tag + ' ' + route + ': ' + String(error.message).split('\n')[0].slice(0, 200))
+    } finally {
+      await context.close()
+    }
+    // Celular: sin panel; la ficha es la pantalla completa y al volver la lista queda en el elemento de origen.
+    const mobile = await open(browser, 'informatica', { width: 390, height: 844 })
+    try {
+      await mobile.page.goto(BASE + route, { timeout: 30000 })
+      const rows = mobile.page.locator(rowSelector)
+      await rows.nth(1).waitFor({ timeout: 10000 })
+      const count = await rows.count()
+      const last = rows.nth(count - 1)
+      const lastId = await last.getAttribute('data-list-item')
+      await last.scrollIntoViewIfNeeded()
+      await last.tap()
+      await mobile.page.waitForURL((url) => new URL(url).pathname !== route, { timeout: 8000 })
+      check((await mobile.page.locator('[data-testid=detail-panel]').count()) === 0, tag + ' ' + route + ' celular: no debe haber panel')
+      await mobile.page.goBack()
+      await rows.nth(1).waitFor({ timeout: 10000 })
+      await mobile.page.waitForTimeout(500)
+      const visible = await mobile.page.evaluate((wanted) => {
+        const el = Array.from(document.querySelectorAll('[data-list-item]')).find((node) => node.getAttribute('data-list-item') === wanted)
+        if (!el) return null
+        const box = el.getBoundingClientRect()
+        return { top: box.top, bottom: box.bottom, vh: window.innerHeight, focused: document.activeElement === el }
+      }, lastId)
+      check(visible !== null && visible.top >= 0 && visible.bottom <= visible.vh, tag + ' ' + route + ' celular: al volver, la lista debe dejar a la vista el elemento de origen (' + JSON.stringify(visible) + ')')
+    } catch (error) {
+      failures.push(tag + ' ' + route + ' celular: ' + String(error.message).split('\n')[0].slice(0, 200))
+    } finally {
+      await mobile.context.close()
+    }
+  }
+}
+
 const only = (process.env.SHELL_ONLY ?? '').split(',').filter(Boolean)
 const wanted = (part) => only.length === 0 || only.includes(part)
 
@@ -488,6 +587,10 @@ try {
   if (wanted('bottom')) {
     console.log('  barra inferior del celular')
     await bottomNavFlow(browser)
+  }
+  if (wanted('detalle')) {
+    console.log('  panel lateral de detalle')
+    await detailPanelFlow(browser)
   }
   if (wanted('esqueleto')) {
     for (const [width, theme] of [[360, 'light'], [360, 'dark'], [1366, 'light'], [1366, 'dark']]) {

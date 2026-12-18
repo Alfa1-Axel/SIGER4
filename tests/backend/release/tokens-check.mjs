@@ -307,6 +307,15 @@ check('los componentes no usan colores sueltos (hex/rgb): todo sale de un token'
   const nav = read('styles/navigation.css')
   check('menú lateral: se expande sobre el contenido sin desplazarlo (el panel principal tiene un margen fijo igual a la columna)', /\.app-main-column \{\s*margin-left: var\(--sidebar-rail\)/.test(nav) && /\.app-sidebar\.is-expanded \{\s*width: var\(--sidebar-width\)/.test(nav))
   check('barra inferior del celular: dentro de la columna (no flota), con área segura y sin tapar botones flotantes', /\.bottom-nav \{[^}]*env\(safe-area-inset-bottom\)/.test(nav) && !/\.bottom-nav \{[^}]*position:\s*fixed/.test(nav) && /\.fab,\s*\.fab-menu \{\s*bottom: calc\(var\(--bottom-nav-height\)/.test(nav))
+
+  // Vidrio: solo con soporte, sin "reducir transparencia" y solo en el menú expandido y los diálogos; el resto es sólido.
+  const glassStart = nav.indexOf('@supports (backdrop-filter')
+  const glassBlock = glassStart >= 0 ? nav.slice(glassStart) : ''
+  check('el vidrio existe solo dentro de @supports (backdrop-filter y color-mix) y respeta «reducir transparencia»', glassStart > 0 && /color-mix/.test(glassBlock.slice(0, 160)) && /prefers-reduced-transparency: no-preference/.test(glassBlock))
+  check('fuera de ese bloque ninguna regla usa backdrop-filter (el respaldo siempre es sólido)', !/backdrop-filter/.test(nav.slice(0, glassStart)))
+  const glassSelectors = [...glassBlock.matchAll(/([.\w:-][^{}]*)\{/g)].map((m) => m[1].trim()).filter((s) => s.startsWith('.'))
+  check('el vidrio solo se aplica al menú expandido y a los diálogos', glassSelectors.length === 3 && glassSelectors.every((s) => /^\.(app-sidebar\.is-expanded|modal-overlay|modal)$/.test(s)), glassSelectors.join(' | '))
+  check('los tokens del vidrio se calculan con color-mix de los colores del tema (sin colores sueltos)', /--glass-surface: color-mix\(in srgb, var\(--color-surface\)/.test(readFileSync(new URL('../../../frontend/src/styles/tokens.css', import.meta.url), 'utf8')))
 }
 
 console.log(results.join('\n'))

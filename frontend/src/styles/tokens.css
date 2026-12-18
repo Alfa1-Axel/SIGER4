@@ -57,12 +57,18 @@
   --control-height: 36px;
   --control-height-sm: 30px;
   --sidebar-width: 240px;
+  /* Columna de íconos del menú de escritorio (se expande sobre el contenido) y barra inferior del celular. */
+  --sidebar-rail: 64px;
   --header-height: 56px;
+  --bottom-nav-height: 58px;
 
   /* ---- Capas (z-index): contenido y mapa 0-10 < botón flotante < encabezado < menú lateral móvil < hoja de formulario <
      modales < avisos del sistema < pantalla de alerta (siempre por encima de todo) ---- */
   --z-fab: 25;
   --z-header: 100;
+  --z-sidebar: 110;
+  --z-splash: 9500;
+  --z-bottom-nav: 90;
   --z-drawer-backdrop: 9000;
   --z-drawer: 9010;
   --z-sheet: 9800;
@@ -83,6 +89,16 @@
   --dur-loop: 1400ms;
   /* Espera antes de mostrar un relleno de carga: una carga más rápida no deja ni un parpadeo. */
   --delay-loading: 150ms;
+  /* Botones y fichas tocables con mouse: realce de 140 ms, escala máxima 1.035 y elevación de 2 px; al presionar, 0.97. */
+  --dur-hover: 140ms;
+  --motion-hover-scale: 1.035;
+  --motion-hover-lift: 2px;
+  /* Menú lateral de escritorio: abre en 200 ms, espera 90 ms antes de cerrar (si el puntero vuelve se cancela) y cierra en 160 ms. */
+  --dur-menu-open: 200ms;
+  --dur-menu-close: 160ms;
+  --delay-menu-close: 90ms;
+  /* Pantalla del logo después de un ingreso nuevo (hasta 480 ms). */
+  --dur-splash: 480ms;
   --ease-standard: cubic-bezier(0.4, 0, 0.2, 1);
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
   --ease-in: cubic-bezier(0.4, 0, 1, 1);
@@ -131,7 +147,7 @@
   --color-header-fg: #ffffff;
   --color-header-hover: rgba(255, 255, 255, 0.14);
   --color-header-border: #203f6c;
-  --color-header-accent: #5b8bd0;
+  --color-header-accent: #7cc4f0;
   --color-header-badge-border: #ffffff;
   --color-sidebar-bg: #f1f5fb;
   --color-sidebar-border: #d9e2ef;
@@ -140,6 +156,12 @@
   --color-sidebar-active-fg: #ffffff;
 
   /* ---- Acento institucional (rojo): marca y avisos puntuales ---- */
+  /* ---- Acento celeste: indicadores (ruta activa, línea del encabezado, anillos de realce). Nunca es un color de texto ni de
+     alerta. En claro 4.8:1 sobre blanco; en oscuro, el mismo celeste claro sobre azul noche. ---- */
+  --color-sky: #0b7bb8;
+  --color-sky-soft: #e0f1fb;
+  --color-hover-glow: rgba(40, 79, 134, 0.2);
+
   --color-accent: #b3261e;
   --color-accent-fill: #b3261e;
 
@@ -204,21 +226,21 @@
 }
 
 :root[data-theme='dark'] {
-  /* Tema oscuro: azul grafito, no negro. Los fondos llevan el mismo matiz azul del tema claro y se separan por escalones de
+  /* Tema oscuro: azul noche, no negro. Los fondos llevan el mismo matiz azul del tema claro y se separan por escalones de
      luminosidad (fondo < superficie < superficie elevada), los bordes se ven sobre cada uno y los estados (hover, presionado,
      seleccionado) se distinguen del reposo. El azul institucional se aclara lo justo para que el blanco sobre él siga
-     cumpliendo 4.5:1. */
-  --color-bg-app: #0f1620;
-  --color-surface: #172130;
-  --color-surface-raised: #1e2a3c;
-  --color-surface-subtle: #1b2638;
-  --color-surface-hover: #243349;
-  --color-surface-pressed: #2d3f5a;
+     cumpliendo 4.5:1; el acento celeste marca la ruta activa, el foco y los enlaces. */
+  --color-bg-app: #0a1220;
+  --color-surface: #111c2f;
+  --color-surface-raised: #182640;
+  --color-surface-subtle: #152238;
+  --color-surface-hover: #1e3050;
+  --color-surface-pressed: #283f66;
   /* Divisores 1.5:1 y bordes de tarjetas y listas 2.4:1 sobre la superficie; los controles (campos y botones con borde) usan
      --color-input-border, 3:1. */
-  --color-border: #2f3f57;
-  --color-border-strong: #475b7c;
-  --color-input-border: #6d83a4;
+  --color-border: #2a3d5e;
+  --color-border-strong: #43597f;
+  --color-input-border: #6f87ab;
 
   --color-text-primary: #e8eef7;
   --color-text-secondary: #b6c3d6;
@@ -230,21 +252,24 @@
   --color-primary-soft: #1a2e4d;
   --color-primary-soft-text: #bdd3f2;
   --color-on-primary: #ffffff;
-  --color-link: #8db4ec;
+  --color-link: #7cc4f0;
+  --color-sky: #6ccaf5;
+  --color-sky-soft: #12304a;
+  --color-hover-glow: rgba(108, 202, 245, 0.28);
 
   /* Identidad: el encabezado y el menú lateral conservan un azul propio (más profundo que las superficies) con una línea de
-     acento del color de acción. */
-  --color-header-bg: #112036;
+     acento celeste. */
+  --color-header-bg: #0c1a30;
   --color-header-fg: #e8eef7;
   --color-header-hover: rgba(255, 255, 255, 0.1);
-  --color-header-border: #263a57;
-  --color-header-accent: #3868b0;
-  --color-header-badge-border: #112036;
-  --color-sidebar-bg: #121c2c;
-  --color-sidebar-border: #26364e;
-  --color-sidebar-hover: #1b2a40;
-  --color-sidebar-active-bg: #203b66;
-  --color-sidebar-active-fg: #dbe8fb;
+  --color-header-border: #223652;
+  --color-header-accent: #6ccaf5;
+  --color-header-badge-border: #0c1a30;
+  --color-sidebar-bg: #0d192b;
+  --color-sidebar-border: #223652;
+  --color-sidebar-hover: #172740;
+  --color-sidebar-active-bg: #17375f;
+  --color-sidebar-active-fg: #e1f1ff;
 
   --color-accent: #ea6c64;
   --color-accent-fill: #c0392b;
@@ -260,13 +285,13 @@
   --color-danger-hover: #c8433a;
   --color-danger-soft: #331c20;
   --color-danger-border: #62303a;
-  --color-info: #8db4ec;
-  --color-info-soft: #172b45;
-  --color-info-border: #2c4c78;
+  --color-info: #7cc4f0;
+  --color-info-soft: #12263f;
+  --color-info-border: #29517f;
 
-  --color-focus-ring: #82aee6;
-  --color-focus-ring-soft: rgba(130, 174, 230, 0.3);
-  --color-disabled-bg: #1c2739;
+  --color-focus-ring: #6ccaf5;
+  --color-focus-ring-soft: rgba(108, 202, 245, 0.3);
+  --color-disabled-bg: #16233a;
   --color-overlay: rgba(4, 8, 14, 0.66);
   --alert-red: #cf3427;
   --alert-yellow: #e9ad27;

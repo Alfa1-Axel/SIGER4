@@ -41,6 +41,7 @@
 .u-shrink-0 { flex-shrink: 0 !important; }
 .u-min-w-0 { min-width: 0 !important; }
 .u-w-auto { width: auto !important; }
+.u-size-28 { width: 28px !important; height: 28px !important; }
 /* Campo que reparte el ancho de la fila y no baja de un mínimo (filtros y formularios en línea). */
 .u-grow-160 { flex: 1 !important; min-width: 160px !important; }
 .u-grow-140 { flex: 1 !important; min-width: 140px !important; }

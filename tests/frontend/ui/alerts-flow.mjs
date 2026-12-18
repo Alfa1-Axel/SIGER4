@@ -613,7 +613,8 @@ async function gateFlow(browser, { width, theme }) {
     await page.goto(BASE + '/calendario', { timeout: 30000 })
     await page.waitForTimeout(1200)
     check((await overlay(page).count()) === 0, tag + ': hay pantalla de alerta sin que haya alerta')
-    const bellBefore = await page.locator('[aria-label^="Notificaciones"]').count()
+    // La campanita del encabezado (desde la 1.24.0 el menú lateral también tiene un enlace «Notificaciones» con nombre accesible).
+    const bellBefore = await page.locator('.app-header [aria-label^="Notificaciones"]').count()
     S.lifted = false
     await pushMessage(page)
     await overlay(page).waitFor({ timeout: 6000 })

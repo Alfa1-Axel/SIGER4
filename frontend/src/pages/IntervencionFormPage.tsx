@@ -145,12 +145,12 @@ export function IntervencionFormPage() {
         <div className="loading-state" role="status">Cargando datos del resumen…</div>
       ) : (
         <form onSubmit={handleSubmit} className="card-solid">
-          <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap' }}>
-            <div className="field" style={{ flex: 1, minWidth: 160 }}>
+          <div className="u-flex u-gap-12 u-wrap">
+            <div className="field u-grow-160">
               <label htmlFor="periodStart">Inicio del período</label>
               <input id="periodStart" type="date" required value={periodStart} onChange={(e) => setPeriodStart(e.target.value)} />
             </div>
-            <div className="field" style={{ flex: 1, minWidth: 160 }}>
+            <div className="field u-grow-160">
               <label htmlFor="periodEnd">Fin del período</label>
               <input id="periodEnd" type="date" required value={periodEnd} onChange={(e) => setPeriodEnd(e.target.value)} />
             </div>
@@ -169,7 +169,7 @@ export function IntervencionFormPage() {
 
           <div className="field">
             <label>Franja horaria predominante (opcional)</label>
-            <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+            <div className="u-flex u-gap-8 u-wrap">
               {TIME_OF_DAY_OPTIONS.map((option) => (
                 <button
                   key={option.value}
@@ -184,8 +184,8 @@ export function IntervencionFormPage() {
             </div>
           </div>
 
-          <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap' }}>
-            <div className="field" style={{ flex: 1, minWidth: 140 }}>
+          <div className="u-flex u-gap-12 u-wrap">
+            <div className="field u-grow-140">
               <label htmlFor="totalCount">Cantidad total</label>
               <input
                 id="totalCount"
@@ -198,7 +198,7 @@ export function IntervencionFormPage() {
                 placeholder="3"
               />
             </div>
-            <div className="field" style={{ flex: 1, minWidth: 140 }}>
+            <div className="field u-grow-140">
               <label htmlFor="personnelCount">Personal que intervino</label>
               <input
                 id="personnelCount"
@@ -212,8 +212,8 @@ export function IntervencionFormPage() {
             </div>
           </div>
 
-          <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap' }}>
-            <div className="field" style={{ flex: 1, minWidth: 140 }}>
+          <div className="u-flex u-gap-12 u-wrap">
+            <div className="field u-grow-140">
               <label htmlFor="vehiclesCount">Cantidad de móviles</label>
               <input
                 id="vehiclesCount"
@@ -225,7 +225,7 @@ export function IntervencionFormPage() {
                 placeholder="2"
               />
             </div>
-            <div className="field" style={{ flex: 1, minWidth: 140 }}>
+            <div className="field u-grow-140">
               <label htmlFor="workHours">Horas de trabajo</label>
               <input
                 id="workHours"

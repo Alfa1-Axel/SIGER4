@@ -40,7 +40,7 @@ export function ReasonModal({ title, description, confirmLabel, reasonLabel = 'M
     <AlertModal title={title} onClose={onClose} locked={busy}>
       <form onSubmit={submit} noValidate>
         {description && (
-          <p className="modal-body" style={{ marginTop: 0 }}>
+          <p className="modal-body u-mt-0">
             {description}
           </p>
         )}

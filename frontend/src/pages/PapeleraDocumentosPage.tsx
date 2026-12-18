@@ -14,6 +14,7 @@ import { useAuth } from '../hooks/useAuth'
 import { useDocumentAccess } from '../hooks/useDocumentAccess'
 import { describeSupabaseError } from '../lib/api/errors'
 import { useConfirm } from '../hooks/useConfirm'
+import { SkeletonList } from '../components/ui/SkeletonList'
 
 const RETENTION_DAYS = 30
 
@@ -185,16 +186,16 @@ export function PapeleraDocumentosPage() {
         <div className="alert alert-danger" role="alert">{error}</div>
       )}
       {info && (
-        <div className="card" style={{ marginBottom: 16 }}>
-          <p style={{ fontSize: 13, color: 'var(--color-success)', margin: 0 }}>{info}</p>
+        <div className="card u-mb-16">
+          <p className="u-text-sm u-text-success u-m-0">{info}</p>
         </div>
       )}
 
-      {loading && <div className="loading-state" role="status">Cargando papelera…</div>}
+      {loading && <SkeletonList label="Cargando papelera…" />}
       {!loading && manageable.length === 0 && <div className="empty-state">La papelera está vacía.</div>}
 
       {!loading && manageable.length > 0 && (
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 12, marginBottom: 20 }}>
+        <div className="u-flex u-flex-col u-gap-12 u-mb-20">
           {manageable.map((doc) => {
             const remaining = daysRemaining(doc.purge_after)
             const deletedBy = doc.deleted_by_profile_id ? profileById.get(doc.deleted_by_profile_id)?.full_name : null

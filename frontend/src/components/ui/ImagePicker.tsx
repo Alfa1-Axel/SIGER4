@@ -89,7 +89,7 @@ export function ImagePicker({
   return (
     <div className="field">
       <span className="field-label">{label}</span>
-      <div style={{ display: 'flex', alignItems: 'center', gap: 12, flexWrap: 'wrap' }}>
+      <div className="u-flex u-items-center u-gap-12 u-wrap">
         <div
           style={{
             width,

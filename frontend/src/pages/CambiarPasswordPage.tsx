@@ -62,7 +62,7 @@ export function CambiarPasswordPage() {
   }
 
   return (
-    <div className="login-page">
+    <main className="login-page">
       <div className="login-card">
         <div className="login-logos">
           <img src="/logos/logo-escuela.png" alt="SIGER4" />
@@ -107,11 +107,11 @@ export function CambiarPasswordPage() {
           </button>
         </form>
 
-        <button type="button" className="btn btn-outlined btn-block" style={{ marginTop: 12 }} onClick={() => signOut()}>
+        <button type="button" className="btn btn-outlined btn-block u-mt-12" onClick={() => signOut()}>
           Cerrar sesión
         </button>
       </div>
       <Footer />
-    </div>
+    </main>
   )
 }

@@ -58,12 +58,12 @@ export function DeleteUserConfirmModal({ fullName, onConfirm, onClose }: DeleteU
             <Icon name="close" size={16} />
           </button>
         </div>
-        <p className="modal-body" style={{ marginTop: 0, marginBottom: 8 }}>
+        <p className="modal-body u-mt-0 u-mb-8">
           Esta acción eliminará el usuario del sistema: cuenta de acceso, roles y alcances. No se puede deshacer. Si el
           usuario tenía documentos personales dirigidos a él, esos documentos también se eliminan (el resto de los
           registros institucionales que lo referencian se preserva, sin el vínculo).
         </p>
-        <p className="modal-body" style={{ marginTop: 0, marginBottom: 12 }}>
+        <p className="modal-body u-mt-0 u-mb-12">
           Para confirmar, escribí el nombre completo del usuario: <strong>{fullName}</strong>
         </p>
         <div className="field">

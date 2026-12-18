@@ -61,7 +61,7 @@ export function ReasonPromptModal({ title, description, confirmLabel = 'Confirma
           </button>
         </div>
         {description && (
-          <p className="modal-body" style={{ marginTop: 0, marginBottom: 12 }}>{description}</p>
+          <p className="modal-body u-mt-0 u-mb-12">{description}</p>
         )}
         <div className="field">
           <label htmlFor="reason">Motivo</label>

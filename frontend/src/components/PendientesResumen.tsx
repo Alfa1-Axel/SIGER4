@@ -12,7 +12,7 @@ export function PendientesResumen() {
   const shown = items.slice(0, MAX_PENDIENTES_INICIO)
 
   return (
-    <section aria-labelledby="pendientes-title" className="pending-summary" style={{ marginBottom: 24 }}>
+    <section aria-labelledby="pendientes-title" className="pending-summary u-mb-24">
       <div className="section-header">
         <h2 id="pendientes-title" className="section-title">
           Pendientes
@@ -40,7 +40,7 @@ export function PendientesResumen() {
           </span>
           <div>
             <strong>No tenés pendientes</strong>
-            <p style={{ margin: 0, fontSize: 13, color: 'var(--color-text-secondary)' }}>Cuando algo necesite tu acción, aparece acá.</p>
+            <p className="u-m-0 u-text-sm u-text-secondary">Cuando algo necesite tu acción, aparece acá.</p>
           </div>
         </div>
       )}

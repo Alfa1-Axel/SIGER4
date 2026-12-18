@@ -24,6 +24,7 @@ import type { Notification, Region, Station, Subsede } from '../types/database'
 import { useAuth } from '../hooks/useAuth'
 import { useSchoolAvalesAccess } from '../hooks/useSchoolAvalesAccess'
 import { describeSupabaseError } from '../lib/api/errors'
+import { SkeletonList } from '../components/ui/SkeletonList'
 
 type StatusFilter = 'todas' | 'no_leidas' | 'importantes'
 const CATEGORY_ORDER: NotificationCategory[] = ['sistema', 'escuela', 'inventario', 'documentos', 'calendario', 'departamentos', 'cuarteles']
@@ -206,7 +207,7 @@ export function NotificacionesPage() {
         <div className="alert alert-danger" role="alert">{error}</div>
       )}
 
-      {loading && <div className="loading-state" role="status">Cargando notificaciones…</div>}
+      {loading && <SkeletonList label="Cargando notificaciones…" />}
       {!loading && visible.length === 0 && (
         <div className="empty-state empty-state-action">
           <Icon name="bell" size={22} />

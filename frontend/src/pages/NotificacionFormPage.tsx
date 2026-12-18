@@ -216,7 +216,7 @@ export function NotificacionFormPage() {
       <form onSubmit={handleSubmit} className="card-solid">
         <div className="field">
           <label>Tipo</label>
-          <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+          <div className="u-flex u-gap-8 u-wrap">
             {typeOptions.map((option) => (
               <button
                 key={option.value}
@@ -243,7 +243,7 @@ export function NotificacionFormPage() {
 
         <div className="field">
           <label>Alcance</label>
-          <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginBottom: 10 }}>
+          <div className="u-flex u-gap-8 u-wrap u-mb-10">
             {visibleScopeOptions.map((option) => (
               <button
                 key={option.value}

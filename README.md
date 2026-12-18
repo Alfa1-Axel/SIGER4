@@ -42,11 +42,13 @@ Todos se corren desde la raíz.
 | `npm run build` | Compila la interfaz para producción en `frontend/dist` (lo mismo que corre Vercel) |
 | `npm run preview` | Sirve en local el build de producción |
 | `npm run lint` | Revisa la interfaz con ESLint |
-| `npm test` | Todas las pruebas: primero las del backend, después las de pantalla y los recorridos de Alertas Regionales |
+| `npm test` | Todas las pruebas: primero las del backend, después las de pantalla, los recorridos de Alertas Regionales, los del armazón y los de movimiento |
 | `npm run test:frontend` | Pruebas de pantalla por rol, ancho y tema, con Supabase simulado (es `test:ui`) |
 | `npm run test:alerts` | Recorridos de Alertas Regionales en el navegador (aviso, formulario móvil, simulacro rápido, Inicio, ficha, consola), con Supabase simulado |
+| `npm run test:shell` | Recorridos del armazón en el navegador: título del encabezado, menú lateral, esqueletos de carga, clases de utilidad y barra de estado del teléfono, con Supabase simulado |
+| `npm run test:motion` | Reglas del movimiento en el navegador: bucles solo en alertas y cargas, animaciones de 420 ms o menos con solo `transform` y `opacity`, respuesta al presionar y "reducir movimiento" |
 | `npm run test:backend` | `test:release` y `test:db` |
-| `npm run test:release` | Contrato, Edge Function y comando de anuncio de versiones, sin red ni base |
+| `npm run test:release` | Contrato, Edge Function y comando de anuncio de versiones, lógica de Alertas Regionales y sistema visual (tokens y contraste), sin red ni base |
 | `npm run test:db` | Todas las migraciones desde una base vacía, suites SQL y auditoría, contra un PostgreSQL 16 local |
 | `npm run security:check` | Revisión de seguridad del repositorio; con `-- --url https://<sitio>` revisa también el sitio publicado |
 | `npm run release:announce` | Anuncia una versión ya publicada, a mano ([DEPLOYMENT.md](DEPLOYMENT.md), sección 75) |
@@ -69,4 +71,7 @@ El procedimiento completo y el historial de cada versión están en [DEPLOYMENT.
 - [docs/desarrollo.md](docs/desarrollo.md): instalación, trabajo diario y errores frecuentes.
 - [docs/variables-de-entorno.md](docs/variables-de-entorno.md): qué variable va dónde y cuáles son secretas.
 - [frontend/README.md](frontend/README.md) y [backend/README.md](backend/README.md): lo propio de cada parte.
+- [docs/sistema-visual.md](docs/sistema-visual.md): el sistema visual (tokens, tema claro y oscuro, componentes y movimiento).
+- [docs/alertas-regionales.md](docs/alertas-regionales.md): el módulo de Alertas Regionales, sus límites reales y la lista de
+  pruebas físicas.
 - [tests/README.md](tests/README.md): las pruebas.

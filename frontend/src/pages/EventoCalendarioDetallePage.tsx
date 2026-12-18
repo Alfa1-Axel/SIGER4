@@ -145,7 +145,7 @@ export function EventoCalendarioDetallePage() {
         ← Volver a Calendario
       </Link>
 
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: 4 }}>
+      <div className="u-flex u-justify-between u-items-start u-mb-4">
         <h1 className="page-title">{event.title}</h1>
         <span className={`badge ${event.status === 'cancelado' ? 'badge-danger' : event.status === 'finalizado' ? 'badge-info' : 'badge-success'}`}>
           {EVENT_STATUS_LABEL[event.status]}
@@ -159,8 +159,8 @@ export function EventoCalendarioDetallePage() {
         <div className="alert alert-danger" role="alert">{error}</div>
       )}
 
-      <div className="card-solid" style={{ marginBottom: 20 }}>
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 8, fontSize: 13 }}>
+      <div className="card-solid u-mb-20">
+        <div className="u-flex u-flex-col u-gap-8 u-text-sm">
           <div>
             <strong>Inicio:</strong>{' '}
             {event.all_day
@@ -173,10 +173,10 @@ export function EventoCalendarioDetallePage() {
             </div>
           )}
           {event.description && (
-            <div style={{ whiteSpace: 'pre-wrap', color: 'var(--color-text-secondary)' }}>{event.description}</div>
+            <div className="u-text-secondary" style={{ whiteSpace: 'pre-wrap' }}>{event.description}</div>
           )}
           {event.notify_before_minutes && (
-            <div style={{ color: 'var(--color-text-secondary)' }}>
+            <div className="u-text-secondary">
               Recordatorio previo: {event.notify_before_minutes} minutos antes
               {event.reminder_sent_at ? ' (ya enviado)' : ''}.
             </div>
@@ -185,7 +185,7 @@ export function EventoCalendarioDetallePage() {
       </div>
 
       {canManage && (
-        <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+        <div className="u-flex u-gap-8 u-wrap">
           <Link to={`/calendario/${event.id}/editar`} className="btn btn-outlined btn-sm">
             <Icon name="edit" size={14} />
             Editar

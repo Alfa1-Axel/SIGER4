@@ -61,7 +61,7 @@ export function DepartmentDashboard({ departments }: { departments: VisibleDepar
 
       <div className="card-solid dept-dashboard-card">
         <div className="dept-dashboard-header">
-          <div style={{ minWidth: 0 }}>
+          <div className="u-min-w-0">
             <h3 className="dept-dashboard-title">{selected.name}</h3>
             <p className="dept-dashboard-meta">
               {isCoordinator ? 'Coordinás este departamento' : 'Sos miembro de este departamento'} ·{' '}

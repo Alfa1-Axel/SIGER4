@@ -22,7 +22,7 @@ export function DepartmentChecklist({ id, label, help, departments, selected, on
   return (
     <fieldset className="field department-checklist" aria-describedby={error ? `${id}-error` : `${id}-help`}>
       <legend className="field-label">{label}</legend>
-      <p id={`${id}-help`} className="field-help" style={{ marginTop: 0 }}>
+      <p id={`${id}-help`} className="field-help u-mt-0">
         {help}
       </p>
       <div className="department-assignments">
@@ -32,7 +32,7 @@ export function DepartmentChecklist({ id, label, help, departments, selected, on
           return (
             <label key={d.id} className="department-assignment department-check">
               <span className="department-assignment-name">
-                <input type="checkbox" checked={checked} onChange={() => toggle(d.id)} style={{ width: 'auto' }} />
+                <input type="checkbox" checked={checked} onChange={() => toggle(d.id)} className="u-w-auto" />
                 <span>{d.name}</span>
                 {!d.is_active && <span className="badge badge-warning">Inactivo</span>}
                 {replaces && <span className="department-assignment-note">Reemplaza a {replaces} como coordinador.</span>}

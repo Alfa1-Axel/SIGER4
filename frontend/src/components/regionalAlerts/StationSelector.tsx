@@ -58,7 +58,7 @@ export function StationSelector({ stations, value, onChange, drill, disabled = f
   return (
     <div className="ra-selector">
       <div className="ra-selector-tools">
-        <div className="field" style={{ marginBottom: 0 }}>
+        <div className="field u-mb-0">
           <label htmlFor="ra-st-filter">Buscar cuartel</label>
           <input id="ra-st-filter" type="search" value={filter} onChange={(event) => setFilter(event.target.value)} autoComplete="off" disabled={disabled} />
         </div>

@@ -1,7 +1,7 @@
 # Alertas Regionales (Alerta y Movilización Regional)
 
-Documento funcional y técnico del módulo, versión 1.22.0 (migraciones 0123 a 0129; la 1.22.0 no agrega ninguna). Cómo se despliega, qué correr y en qué
-orden está en la sección 78 de `DEPLOYMENT.md`. Este archivo explica **qué hace el módulo, quién puede qué, cómo funcionan los
+Documento funcional y técnico del módulo, versión 1.23.0 (migraciones 0123 a 0129; ni la 1.22.0 ni la 1.23.0 agregan ninguna). Cómo se despliega, qué correr y en qué
+orden está en las secciones 78 y 80 de `DEPLOYMENT.md`. Este archivo explica **qué hace el módulo, quién puede qué, cómo funcionan los
 avisos y dónde están sus límites**.
 
 ## 1. Qué es y qué no es
@@ -288,10 +288,12 @@ Solo la tercera cuenta como "cuartel informado". Un push enviado no significa qu
 | `/alertas-regionales/configuracion` | Receptores por cuartel y delegados (solo autoridad). |
 | `/alertas-regionales/informes` | Solicitudes y permisos de informes (autoridad) o historial propio (cuarteles). |
 
-Además: el **indicador del encabezado**, la **tarjeta de Alertas Regionales en el Inicio** y el **aviso a pantalla completa** (9.1:
-rojo, no se puede postergar ni cerrar con Escape; amarillo, se puede ocultar un minuto en esa pantalla, pero el aviso por
-notificación sigue repitiéndose hasta que alguien confirme). La pantalla se mantiene al día con Realtime y una consulta periódica
-de respaldo.
+Además: el **indicador del encabezado**, la **tarjeta de Alertas Regionales en el Inicio** y la **pantalla operativa a pantalla
+completa** (9.1: roja, no se puede postergar ni cerrar con Escape; amarilla, se puede ocultar un minuto en esa pantalla, pero el
+aviso por notificación sigue repitiéndose hasta que alguien confirme). Desde la 1.23.0 la pantalla operativa la muestra **una sola
+pieza global, la puerta (`RegionalAlertGate`, sección 14)**, que no depende del indicador del encabezado ni de la campanita. Se
+mantiene al día con Realtime, con los mensajes del service worker y con una consulta periódica de respaldo (cada 8 s si hay algo
+que atender, 30 s con Realtime sano).
 
 **Tarjeta del Inicio.** Va arriba de todo, para Informática, el Coordinador y los delegados (quien recibe el aviso de un cuartel ve
 la tarjeta de su aviso):
@@ -300,7 +302,10 @@ la tarjeta de su aviso):
   Informática y el Coordinador), **Convocatorias activas** e **Historial**.
 - **Con convocatorias abiertas**: una tarjeta por cada una (hasta 3; si hay más, un acceso a "Ver las N convocatorias abiertas"),
   la real antes que el simulacro y la roja antes que la amarilla. Cada variante se distingue por más que el color: **roja**,
-  **amarilla** o **simulacro** (borde punteado y la leyenda fija).
+  **amarilla** o **simulacro** (borde punteado y la leyenda fija). Desde la 1.23.0 cada tarjeta es una superficie sobria con una
+  barra lateral de estado de 8 px (el color comunica el nivel; el borde punteado y la leyenda, el simulacro), el recuadro **Sin
+  confirmar** relleno para que sea lo primero que se lea y un único botón de acción del color del nivel. El halo animado que la
+  rodea es lo único que se mueve en el Inicio y se apaga con "reducir movimiento".
 - **Los números son los de la base** (`regional_alert_list`), nunca se calculan ni se inventan en pantalla:
   **Convocados** (todos los cuarteles de la convocatoria), **Confirmaron** (de los que siguen vigentes, los que ya confirmaron la
   recepción), **Sin confirmar** (los vigentes que todavía no confirmaron, incluidos los "sin respuesta") y **Desplazándose**
@@ -322,6 +327,8 @@ SIGER4 es una aplicación web instalable (PWA), no una aplicación nativa. Hay *
 
 ### 9.1 Con la aplicación abierta (lo controla SIGER4)
 
+- **Aparece solo**: la puerta global (sección 14) muestra la pantalla operativa al abrir la aplicación, al volver del segundo plano,
+  al recuperar la conexión y al llegar el aviso del sistema, sin tocar la campanita ni el indicador del encabezado.
 - **Aviso a pantalla completa**: ocupa todo el alto visible (con las áreas seguras del teléfono), el contenido de atrás queda
   bloqueado, la roja no se puede postergar ni cerrar con Escape y la acción principal ("Confirmar recepción…") queda siempre a mano
   abajo, sin desplazarse. Si hay varias alertas, muestra la más urgente ("1/2") y deja las otras a un toque.
@@ -329,8 +336,8 @@ SIGER4 es una aplicación web instalable (PWA), no una aplicación nativa. Hay *
   navegadores bloquean el audio sin una acción de la persona; el aviso lo dice). Si el audio o la vibración fallan, la confirmación
   funciona igual. Al pasar la aplicación a segundo plano se detienen y, al volver, retoman si la alerta sigue pendiente.
   `navigator.vibrate` no existe en Safari de iPhone.
-- **Color de la barra de estado** (`theme-color`): rojo o amarillo mientras el aviso está a la vista; vuelve a su color al
-  confirmar.
+- **Color de la barra de estado** (`theme-color`): rojo o amarillo mientras el aviso está a la vista; al confirmar vuelve al color
+  del encabezado del tema vigente (claro u oscuro).
 - Lo que se muestra se corrige solo: un aviso levantado o confirmado por otra persona desaparece en la siguiente actualización.
 
 ### 9.2 Con la aplicación cerrada o el teléfono bloqueado (lo decide el sistema operativo)
@@ -364,7 +371,7 @@ Cerrada, solo existe **una notificación del sistema** (Web Push). SIGER4 no pue
 
 | Se puede decir | No se puede decir |
 |---|---|
-| "Con la aplicación abierta, el aviso ocupa toda la pantalla, suena (tras un toque) y vibra." | "La alerta abre la aplicación sola." |
+| "Con la aplicación abierta o al abrirla, el aviso aparece solo, ocupa toda la pantalla, suena (tras un toque) y vibra." | "La alerta abre la aplicación sola." |
 | "Con la aplicación cerrada, llega una notificación; al tocarla se abre la convocatoria." | "Suena como una alarma aunque el teléfono esté en silencio." |
 | "Si nadie confirma, el aviso se repite cada 60 segundos y a los 5 minutos la Coordinación recibe la orden de llamar." | "Enviado significa que lo vieron." |
 | "La confirmación queda registrada con nombre, hora y cuartel." | "Se puede confirmar desde la notificación." |
@@ -374,9 +381,11 @@ Cerrada, solo existe **una notificación del sistema** (Web Push). SIGER4 no pue
 | Qué | Comando | Qué cubre |
 |---|---|---|
 | Base de datos local (PostgreSQL 16) | `npm run test:db` | Migraciones desde cero, **227 comprobaciones del módulo** (permisos, estados, reglas, informes, reaplicación; incluye el simulacro rápido sin coordenadas ni enlace, la roja directa que sigue exigiendo la ficha rápida, la ubicación tomada del enlace y las coordenadas a medias rechazadas), auditoría de seguridad y **51 comprobaciones de concurrencia** (dos personas a la vez). |
-| Avisos, contrato y lógica del navegador | `npm run test:release` | Tres archivos: coincidencia de módulos con la base (122), contrato del push y despachador contra un Web Push y un Supabase simulados (88) y **`alerts-app-check.mjs` (67)**: lectura de enlaces de ubicación (Google, Apple, Waze, cortos, rechazos), escenario y datos del simulacro rápido, apertura desde la notificación con ventanas simuladas (enfocar, navegar, abrir, fallas, otro origen) y forma de la notificación en el service worker. |
-| Pantallas | `npm run test:ui` | Todas las pantallas del módulo (incluido el simulacro rápido) y las variantes de rol, en celular (320 y 360) y escritorio, claro y oscuro: sin desborde, accesibilidad, un `<h1>`, controles táctiles de 40 px. |
-| Recorridos del módulo | `npm run test:alerts` | **907 comprobaciones en 8 vistas** (320×568, 360×800, 390×844 y escritorio, claro y oscuro): aviso amarillo y rojo (sin "no puedo", pantalla de atrás bloqueada, ficha incompleta no se envía, no se posterga la roja, salida sin ficha rechazada, retorno), consola (llamada, WhatsApp, contacto), simulacro con leyenda, descarga real del informe en PDF y CSV, rol sin acceso, **formulario de convocatoria a pantalla completa** (encabezado y acciones fijas, teclado abierto, sin coordenadas, enlace con avisos de error, salida con confirmación), **simulacro rápido** (amarillo y rojo, alcance obligatorio, datos plegados), **tarjeta del Inicio** (con y sin convocatorias, números reales), **aviso con acción siempre a mano**, sonido y vibración que fallan, **dos convocatorias a la vez**, levantamiento, "reducir movimiento" e ingreso que vuelve a la convocatoria. |
+| Avisos, contrato y lógica del navegador | `npm run test:release` | Cuatro archivos: coincidencia de módulos con la base (122), contrato del push y despachador contra un Web Push y un Supabase simulados (88), **`alerts-app-check.mjs` (103)** y **`tokens-check.mjs` (23)**. `alerts-app-check.mjs`: la puerta global (reglas, orden, independencia de la campanita), el diagnóstico de recepción, lectura de enlaces de ubicación (Google, Apple, Waze, cortos, rechazos), escenario y datos del simulacro rápido, apertura desde la notificación con ventanas simuladas (enfocar, navegar, abrir, fallas, otro origen) y forma de la notificación en el service worker. `tokens-check.mjs`: contraste AA de cada par de colores en los dos temas, foco de los campos, escalas y tokens, y que no vuelvan a aparecer colores, tamaños, huecos, capas ni duraciones escritos a mano. |
+| Pantallas | `npm run test:ui` | Todas las pantallas del módulo (incluido el simulacro rápido) y las variantes de rol, en los seis anchos (320 a 1920), claro y oscuro, más el ingreso sin sesión y el cambio de contraseña: sin desborde, accesibilidad, un `<h1>`, controles táctiles de 40 px. |
+| Recorridos del módulo | `npm run test:alerts` | **1025 comprobaciones en 8 vistas** (320×568, 360×800, 390×844 y escritorio, claro y oscuro): aviso amarillo y rojo (sin "no puedo", pantalla de atrás bloqueada, ficha incompleta no se envía, no se posterga la roja, salida sin ficha rechazada, retorno), consola (llamada, WhatsApp, contacto), simulacro con leyenda, descarga real del informe en PDF y CSV, rol sin acceso, **formulario de convocatoria a pantalla completa** (encabezado y acciones fijas, teclado abierto, sin coordenadas, enlace con avisos de error, salida con confirmación), **simulacro rápido** (amarillo y rojo, alcance obligatorio, datos plegados), **tarjeta del Inicio** (con y sin convocatorias, números reales), **aviso con acción siempre a mano**, sonido y vibración que fallan, **dos convocatorias a la vez**, levantamiento, "reducir movimiento" ingreso que vuelve a la convocatoria y la **puerta global** (la pantalla aparece sola al abrir, al volver del segundo plano y con el mensaje del service worker; al tocar el aviso del sistema; con una consulta colgada; sin conexión; con el teléfono de lado; diagnóstico de recepción y sonido interno). |
+| Armazón | `npm run test:shell` | **167 comprobaciones**: título del encabezado que no se corta, ítem activo del menú a la vista, esqueletos de carga, clases de utilidad con su regla y barra de estado que acompaña al tema. |
+| Movimiento | `npm run test:motion` | **61 comprobaciones**: bucles solo en alertas y cargas, animaciones de 420 ms o menos con solo `transform` y `opacity`, respuesta al presionar y "reducir movimiento". |
 | Seguridad del repositorio | `npm run security:check` | Controles estáticos de la base, funciones y secretos, y `npm audit --audit-level=high`. |
 
 Los servidores simulados (`tests/frontend/ui/mock-supabase`) son **evidencia de pantalla**, no de seguridad: la seguridad real se
@@ -413,6 +422,21 @@ del módulo en una emergencia. Anotar en cada punto el modelo, la versión del s
 - [ ] Llamar y escribir por WhatsApp desde los botones de la consola.
 - [ ] Tema oscuro del teléfono: leer sin esfuerzo tarjetas, bordes y avisos a pleno sol y de noche.
 
+**Android (Chrome, aplicación instalada): lo nuevo de la 1.23.0 (puerta global)**
+
+- [ ] Con la aplicación **abierta en una pantalla común** (Inicio, Cuarteles, Calendario): iniciar un simulacro rápido desde otro
+      aparato y comprobar que la pantalla operativa **aparece sola**, sin tocar la campanita ni el indicador del encabezado.
+      **Anotar la demora** (lo esperable es unos segundos: Realtime y el aviso del sistema la adelantan; el respaldo es de 8 s).
+- [ ] Con la aplicación en **segundo plano** (otra aplicación encima): que llega la notificación y que **al volver a SIGER4 la
+      pantalla operativa ya está**, sin tocar nada más.
+- [ ] **Tocar la notificación** con la aplicación cerrada: que abre y muestra la pantalla operativa (confirmar de un toque) y que
+      después de confirmar se llega a la convocatoria.
+- [ ] Teléfono **de lado**: que el botón de confirmar queda a la vista y no se corta nada.
+- [ ] **Sin conexión** (modo avión) con la alerta a la vista: que lo dice, que el botón no se mueve y que al volver la red lo dice.
+- [ ] *Mi perfil y ajustes → Recepción de alertas*: que cada estado coincide con lo que pasa; apagar el sonido interno y comprobar que la
+      alerta funciona igual. Anotar con qué volumen suena el sonido interno (es el **multimedia**, no el de notificaciones).
+- [ ] **Barra de estado**: con el tema oscuro toma el color del encabezado oscuro; durante la alerta, rojo o amarillo, y después vuelve.
+
 **iPhone (aplicación instalada en la pantalla de inicio, iOS 16.4 o posterior)**
 
 - [ ] Que llegan las notificaciones, qué sonido tienen y si se muestran completas en la pantalla de bloqueo.
@@ -427,11 +451,16 @@ del módulo en una emergencia. Anotar en cada punto el modelo, la versión del s
 - Si el despachador deja de enviar: revisar que existan los secretos de la Edge Function y las claves `project_url` y
   `cron_shared_secret` de `system_settings` (iguales a las de `send-push-system`), que `pg_cron` y `pg_net` estén habilitados y el
   historial de `regional_alert_push_attempts` (columnas `status` y `error_message`: solo códigos, nunca claves).
+- El **sistema visual** vive en `frontend/src/styles/`: `tokens.css` (colores de los dos temas, escala tipográfica y de espaciado, capas,
+  duraciones), `motion.css` (todo el movimiento y "reducir movimiento"), `utilities.css` (clases `u-*` que reemplazan estilos en
+  línea repetidos) y, aparte, `styles.css` (componentes). `npm run test:release` incluye `tokens-check.mjs`, que falla si un par de
+  colores deja de cumplir el contraste, si un componente usa un color, un tamaño, un hueco, una capa o una duración escritos a mano, si
+  una clase `u-*` no tiene regla o sobra, o si los estilos en línea vuelven a crecer.
 
 ## 13. Movimiento visual y tema oscuro
 
-**Movimiento.** Un sistema central en `frontend/src/styles.css` (variables `--motion-*`: duraciones y curvas) rige todas las
-animaciones: entrada de pantallas, ventanas y hojas, menús, aviso de alerta, tarjetas del Inicio, estado "presionado" de los botones
+**Movimiento.** Un sistema central (tokens `--dur-*` y `--ease-*` en `frontend/src/styles/tokens.css`; reglas en `frontend/src/styles/motion.css`) rige
+todas las animaciones: entrada de pantallas, ventanas y hojas, menús, aviso de alerta, tarjetas del Inicio, estado "presionado" de los botones
 y el halo de la alerta roja. Reglas:
 
 - Solo se animan `transform` y `opacity` (no se recalcula el diseño); ningún movimiento retrasa una acción ni tapa un botón.
@@ -442,8 +471,98 @@ y el halo de la alerta roja. Reglas:
   para que una descarga o un envío no se haga dos veces.
 - Cerrar sesión muestra "Cerrando sesión…" y, al volver al ingreso, un aviso de que la sesión se cerró.
 
-**Tema oscuro.** Revisión completa: bordes de tarjetas y controles con contraste suficiente para distinguirlos del fondo
-(`--color-border` y `--color-border-strong`), botones con borde que se ven en oscuro, estado "presionado", rojo y amarillo de alerta
-propios del tema oscuro (`--alert-red`, `--alert-yellow`) con texto que mantiene el contraste (blanco sobre el rojo, marrón
-oscuro sobre el amarillo) y sin atenuar con opacidad los textos pequeños de las tarjetas de alerta. Las pruebas de pantalla corren
-en claro y oscuro con accesibilidad automática (axe: sin fallas serias ni críticas).
+**Tema oscuro.** Paleta propia en `frontend/src/styles/tokens.css` (no es el tema claro invertido): fondo azul grafito (no negro
+puro), tres niveles de superficie (fondo, tarjeta y elevada) que se distinguen entre sí, bordes visibles (`--color-border`,
+`--color-border-strong` y `--color-input-border` para los campos), texto en tres jerarquías con contraste AA, enlaces claros, el azul del
+botón principal ajustado y el rojo y el amarillo de alerta (`--alert-red`, `--alert-yellow`) con su texto (blanco sobre el rojo, marrón
+oscuro sobre el amarillo). El mapa atenúa sus teselas para no deslumbrar. Los estados se midieron en el navegador (reposo, cursor
+encima y foco de teclado) en las pantallas principales: texto de 4,5:1 o más, bordes de campos y anillo de foco de 3:1 o más; el borde de
+un campo enfocado usa el color del anillo de foco y no el azul del botón. La barra de estado del teléfono toma el color del encabezado del
+tema vigente (también en el ingreso) y, durante una alerta, el del nivel. Las pruebas de pantalla corren en claro y oscuro con
+accesibilidad automática (axe: sin fallas serias ni críticas).
+
+
+## 14. Cómo aparece solo el aviso (v1.23.0)
+
+### 14.1 Qué fallaba
+
+En un teléfono, con la aplicación abierta o recién abierta, llegaba el push pero **la pantalla operativa no aparecía sola**: había que
+tocar la campanita. La campanita **no era la causa**: las alertas regionales nunca escriben en la bandeja de notificaciones (el
+contador de la campanita sale de `my_notifications`; el aviso, de `regional_alert_my_active`), así que son dos caminos separados. El
+fallo estaba en el camino del aviso, que no tenía a nadie a cargo:
+
+1. **No había una capa responsable de mostrar la alerta.** La pantalla era solo una consecuencia de un estado que una consulta
+   periódica actualizaba cada **45 segundos**, sin más disparadores. Medido con un servidor simulado: con la aplicación abierta y sin
+   ningún disparador, el aviso tardaba **42,4 s**; con el mensaje del service worker o al recuperar el foco, **0,3 s**.
+2. **Una consulta colgada bloqueaba a todas las demás.** Había una sola consulta en vuelo; si una conexión quedaba muerta tras el
+   segundo plano, el resto de los disparadores esperaba hasta el límite de 30 s (medido: 24,7 s).
+3. El tiempo real (Realtime) se suscribía una vez y **no se reintentaba** si el canal se caía.
+4. La pantalla se **suprimía en toda la ruta** `/alertas-regionales/<id>`, y la notificación abre justamente esa ruta: se llegaba a
+   una pantalla exenta del aviso.
+5. Los errores se tragaban: no había forma de ver que los datos estaban viejos o sin conexión.
+
+No se pudo observar el caso exacto del teléfono del usuario en laboratorio; lo anterior son las causas **demostrables** en el código y
+con el servidor simulado.
+
+### 14.2 La puerta global (`RegionalAlertGate`)
+
+Una sola pieza, montada una vez en la raíz de la aplicación autenticada (`App.tsx`, dentro del proveedor de alertas, por encima de
+todas las rutas). **No depende de la campanita, del Inicio ni de ninguna ruta**: ni el encabezado, ni `PanelPage`, ni la bandeja de
+notificaciones la importan (hay pruebas que lo comprueban). Reglas (`lib/alertGate.ts`, función pura con sus pruebas):
+
+- Solo cuentan las alertas que **piden acción**: pendiente o sin respuesta sin confirmar, o el retorno de una unidad que se
+  desplazaba. No se muestra lo confirmado, levantado, finalizado o archivado, ni se reabre lo que ya se atendió.
+- **Orden**: primero la roja y después la amarilla; a igual nivel, la **real** antes que el simulacro; luego la más antigua. Las demás
+  quedan a un toque en "Otras alertas".
+- La **roja no se posterga**. La amarilla se puede ocultar **un minuto** en esa pantalla; el aviso del sistema sigue repitiéndose.
+- Si la persona ya está en la consola de **esa** convocatoria porque la abrió a propósito (desde "Otras alertas" o "Abrir la
+  convocatoria"), no se vuelve a tapar; al entrar por la notificación **sí** se muestra primero.
+- Al ingresar desde un enlace de una notificación se conserva la ruta: después de confirmar se llega a esa convocatoria.
+- Mientras está visible, el contenido de atrás queda bloqueado (`inert`), se ocupa todo el alto con áreas seguras (`100dvh`) y la acción
+  principal queda fija abajo (en horizontal, a un costado). El indicador "Actualizado hace…" y el aviso de falta de conexión viven en
+  el encabezado de la pantalla, sin mover la acción.
+
+### 14.3 Cuándo se consulta
+
+El proveedor (`RegionalAlertsProvider`) vuelve a preguntar a la base ante **cualquiera** de estos disparadores, sin esperar el ciclo:
+
+| Disparador | Latencia medida (servidor simulado) |
+|---|---|
+| Montaje de la aplicación y ingreso / recuperación de sesión | inmediata |
+| Volver del segundo plano (`visibilitychange`, `pageshow`, `resume`) y recuperar el foco | ≈ 0,3 s |
+| Recuperar la conexión (`online`) | inmediata |
+| Mensaje del service worker al llegar un push (`regional-alert-push`) o al tocar la notificación (`siger-open-url`) | ≈ 0,3 s; reintenta a 1,5, 4 y 9 s si la consulta aún no trae esa alerta |
+| Realtime (con 250 ms de agrupación) | inmediata |
+| Respaldo periódico | cada **8 s** si hay algo que atender, **30 s** con Realtime sano, **12 s** con Realtime caído |
+
+Además: una consulta que tarda más de **6 s** (2,5 s si el disparador es urgente) se da por colgada y **no bloquea** a las demás; los
+resultados viejos nunca pisan a los nuevos; Realtime se vuelve a suscribir con espera creciente (2, 5, 10, 20 y 30 s) y consulta al
+reconectar; y el estado de la conexión (`ok`, `degraded`, `offline`) y la hora de la última actualización se muestran, no se ocultan.
+
+### 14.4 Qué pasa en cada situación
+
+| Situación | Qué ocurre | Quién lo controla |
+|---|---|---|
+| Aplicación **abierta y visible** | La puerta muestra la pantalla operativa sola, con sirena propia (tras un primer toque) y vibración donde el navegador la permite. | SIGER4 |
+| **Recién abierta** (también desde la notificación) | Consulta de inmediato; si hay una alerta que atender, la muestra antes que cualquier pantalla común. | SIGER4 |
+| **Segundo plano** | El service worker muestra la notificación y avisa a la ventana; al volver a primer plano se consulta de inmediato. | SIGER4 + sistema |
+| **Cerrada o teléfono bloqueado** | Solo una **notificación del sistema** (`ALERTA ROJA`, `ALERTA AMARILLA`, `SIMULACRO · ALERTA …`), que se repite cada 60 s hasta confirmar, con el sonido del canal que el sistema asigne. Al tocarla se abre la convocatoria y la puerta muestra la pantalla. | Sistema operativo |
+
+### 14.5 Sonido y diagnóstico
+
+- **Sonido del sistema** (aplicación cerrada o en segundo plano): lo reproduce el sistema con el canal de notificaciones; SIGER4 no lo
+  puede cambiar ni subir.
+- **Sonido dentro de la aplicación** (pantalla visible): es un complemento con volumen **multimedia**; se corta al confirmar o al
+  levantarse la alerta, no se reinicia en cada actualización, necesita un primer toque (el navegador lo exige) y se puede apagar en
+  *Mi perfil y ajustes → Recepción de alertas* (la vibración respeta además "reducir movimiento").
+- **Diagnóstico de recepción** (*Mi perfil y ajustes*, solo con acceso al módulo): permiso de notificaciones, avisos con la aplicación
+  cerrada (suscripción push activa), estado de las alertas en esta pantalla (conexión y última actualización), última notificación
+  recibida **en este aparato** y sonido interno, más una guía para Android. **SIGER4 no puede cambiar el volumen ni saltarse el modo
+  silencio o No molestar**, y el diagnóstico lo dice.
+
+### 14.6 Qué sigue dependiendo del teléfono
+
+Siguen sin poder garantizarse desde una PWA: una pantalla propia sobre el bloqueo, un sonido de canal propio, saltar el silencio o No
+molestar, o abrirse sola con la aplicación cerrada. Lo que sí puede lograr una aplicación Android receptora y a qué costo está en
+[`alertas-regionales-app-android.md`](alertas-regionales-app-android.md); **no se implementó**: la recomendación es decidirlo con los
+resultados de la prueba física de la sección 11.

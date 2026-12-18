@@ -24,7 +24,9 @@ matriz de permisos final y checklist de prueba manual.**
 
 > **Nota (sección 78):** nuevo módulo **Alertas Regionales** (versión 1.21.0, migraciones **0123 a 0129**, Edge Function `dispatch-regional-alerts`, rol `coordinador_regional`). El orden obligatorio es **migraciones (0123 sola y primero) → Edge Functions → aplicación**; los pasos, secretos, comprobaciones y el checklist de producción están en la sección 78 y el detalle funcional en `docs/alertas-regionales.md`. Las pruebas en teléfonos físicos todavía no se hicieron.
 
-> **Nota (sección 79):** ronda de corrección móvil de **Alertas Regionales** (versión 1.22.0, **sin migraciones**; cambian la Edge Function `dispatch-regional-alerts`, la aplicación y su service worker). Está preparada en la rama `ajustes-alertas-mobile` y **no se publicó**. El orden es **función → aplicación → prueba con un simulacro controlado**; los pasos, la evidencia, los límites reales de una PWA y la lista de pruebas físicas están en la sección 79 y en `docs/alertas-regionales.md`.
+> **Nota (sección 79):** ronda de corrección móvil de **Alertas Regionales** (versión 1.22.0, **sin migraciones**; cambian la Edge Function `dispatch-regional-alerts`, la aplicación y su service worker). Está preparada en la rama `ajustes-alertas-mobile` y **no se publicó**. El orden es **función → aplicación → prueba con un simulacro controlado**; los pasos, la evidencia, los límites reales de una PWA y la lista de pruebas físicas están en la sección 79 y en `docs/alertas-regionales.md`. **Actualización:** la 1.22.0 **se publicó** (merge a `main` en `abcd3f5`, `dispatch-regional-alerts` redesplegada con `--no-verify-jwt` y el sitio publicado sirve 1.22.0); `release:announce` **no** se corrió y la prueba física con un simulacro sigue pendiente.
+
+> **Nota (sección 80):** versión **1.23.0**, **sin migraciones y sin redespliegue de funciones**: la pantalla operativa de las alertas **aparece sola** (puerta global, sin depender de la campanita) y se rediseña toda la interfaz (sistema visual en `styles/`, tema oscuro nuevo, movimiento con sentido). Está preparada en la rama `rediseño-global-alertas-v123` y **no se publicó**. El orden es **aplicación → prueba con un simulacro controlado**; los pasos, la evidencia y el checklist están en la sección 80, el detalle funcional en `docs/alertas-regionales.md` (sección 14) y el sistema visual en `docs/sistema-visual.md`.
 
 ## 0. Checklist rápido antes de desplegar
 
@@ -11811,7 +11813,7 @@ npm run release:announce -- --version 1.21.0 --modules "Alertas Regionales"
 
 ## 79. Alertas Regionales: corrección del flujo móvil, simulacro rápido y sistema de movimiento (2026-12-17) — versión 1.22.0, sin migraciones
 
-> **Estado: preparado en la rama `ajustes-alertas-mobile`, para revisión. Nada se publicó**: no se hizo `push` a `main`, ni despliegue en Vercel, ni se aplicó ningún cambio en producción, ni se corrió `release:announce`. Lo que sigue es lo que hay que hacer **cuando se decida publicar**.
+> **Estado: preparado en la rama `ajustes-alertas-mobile`, para revisión. Nada se publicó** en el momento de escribir esta sección: no se hizo `push` a `main`, ni despliegue en Vercel, ni se aplicó ningún cambio en producción, ni se corrió `release:announce`. **Actualización:** después se publicó (merge a `main` en `abcd3f5`, función redesplegada con `--no-verify-jwt`, sitio sirviendo 1.22.0); `release:announce` sigue sin correrse. Lo que sigue es el procedimiento tal como se escribió.
 
 Ronda de corrección sobre el módulo de la sección 78 después de las primeras pruebas en un teléfono físico. El detalle funcional (qué ve la persona, límites reales de una PWA, lista de pruebas físicas) está en `docs/alertas-regionales.md`; acá van lo que cambia en la puesta en producción y la evidencia.
 
@@ -11918,3 +11920,179 @@ npm run release:announce -- --version 1.22.0 --modules "Alertas Regionales" --dr
 - **Volver atrás la función:** redesplegar `dispatch-regional-alerts` desde el commit anterior a esta rama (`git checkout 7d060a3 -- backend/supabase/functions/_shared/regionalAlertPayload.ts` y volver a desplegar con `--no-verify-jwt`). La notificación vuelve al formato de la 1.21.0, que el service worker nuevo también entiende.
 - **Un teléfono sigue con la versión vieja:** cerrar la PWA del todo y abrirla, o tocar "Actualizar ahora". Hasta que se actualice, abre la notificación como en 1.21.0.
 - **La notificación llega pero al tocarla no abre la convocatoria:** anotar el modelo, el navegador y si la PWA estaba abierta, cerrada o en segundo plano; es justo lo que la prueba física de la sección 11 tiene que dejar documentado.
+
+## 80. Alertas automáticas y rediseño visual integral (2026-12-17) — versión 1.23.0, sin migraciones
+
+> **Estado: preparado en la rama `rediseño-global-alertas-v123`, para revisión. Nada se publicó**: no se hizo `push` (ni a `main` ni de la rama: Vercel arma un preview por cada rama), ni despliegue en Vercel, ni se aplicó ningún cambio en producción, ni se corrió `release:announce`, ni se rotó ningún secreto. Lo que sigue es lo que hay que hacer **cuando se decida publicar**. Esta versión **no necesita** migraciones ni redespliegue de funciones.
+
+Dos objetivos en una misma versión: (1) que la pantalla operativa de una alerta **aparezca sola**, sin depender de la campanita, y (2) un rediseño visual de toda la aplicación, más sobrio y coherente. El detalle funcional está en `docs/alertas-regionales.md` (sección 14) y el sistema visual en `docs/sistema-visual.md`; acá van lo que cambia en la puesta en producción y la evidencia.
+
+### 80.1 Qué cambia, en lenguaje de todos los días
+
+- **La alerta aparece sola.** Con SIGER4 abierto en cualquier pantalla, al abrirlo, al volver a él desde otra aplicación, al recuperar internet o al llegar el aviso del sistema, la pantalla operativa de la alerta aparece sin tocar la campanita. La campanita sigue siendo el historial de notificaciones. La alerta roja no se pospone; la amarilla se puede dejar un minuto.
+- **Dice cuando algo falla.** Si no hay conexión o los datos están viejos, la pantalla lo dice (antes lo callaba) y el botón de confirmar no se mueve.
+- **Diagnóstico de recepción** en *Mi perfil y ajustes → Recepción de alertas* (solo para quien participa de las alertas): permiso de notificaciones, avisos con la aplicación cerrada, estado de la conexión, última notificación recibida en ese aparato y sonido interno (que se puede apagar). Aclara que SIGER4 no puede cambiar el volumen ni saltarse el silencio.
+- **Aplicación más sobria y coherente.** Mismo azul institucional; rojo solo para peligro y alertas reales, ámbar para advertencia, verde para confirmación. Tarjetas con borde en lugar de sombras, botones y campos unificados, listas que cargan con un esqueleto en vez de un círculo girando.
+- **Modo oscuro nuevo**: azul grafito (no negro), con bordes visibles y contraste AA; el mapa no deslumbra y la barra de estado del teléfono acompaña al tema.
+- **Movimiento con sentido**: las pantallas y ventanas entran con una animación breve, los botones responden al toque y lo único que se mueve en bucle es lo que pide atención (el halo de una alerta activa) o indica trabajo (cargas). Con "reducir movimiento" todo queda quieto salvo los indicadores de carga.
+- **Inicio** (Coordinación) con tarjetas de alerta más claras: barra lateral de estado, "Sin confirmar" destacado y un solo botón de acción.
+
+### 80.2 Qué hay que publicar, y en qué orden
+
+| # | Qué | Cómo | Por qué |
+|---|---|---|---|
+| 1 | **Migraciones** | **Ninguna.** No existe una 0130. | Nada de la base cambió: la puerta usa las mismas funciones (`regional_alert_my_active`, `regional_alert_acknowledge`…). |
+| 2 | **Edge Functions** | **Ninguna.** `dispatch-regional-alerts`, `send-push-system`, `admin-create-user` y `admin-update-user` no cambiaron. | El formato de la notificación es el de la 1.22.0. Si por otro motivo hubiera que redesplegar `dispatch-regional-alerts`, **siempre con `--no-verify-jwt`** (sección 78.5). |
+| 3 | **Aplicación (Vercel)** | Merge de la rama a `main` y `git push origin main` (lo hace la persona responsable) | Cambia toda la interfaz y el service worker. |
+| 4 | **Service worker** | Se publica con la aplicación (`frontend/src/sw.ts`). Cada teléfono lo recibe cuando la persona toca **"Actualizar ahora"** en el aviso "Hay una actualización de SIGER4 disponible", o cierra y vuelve a abrir la PWA. | Un service worker nuevo queda en espera hasta entonces. Mientras un teléfono no actualice, sigue con la versión anterior completa (1.22.0), que funciona como hasta ahora: no hay una mezcla de piezas viejas y nuevas. |
+| 5 | **Versión** | `package.json` y `package-lock.json` en 1.23.0 (ya hechos en la rama). | `https://<sitio>/version.json` tiene que mostrar `1.23.0`. |
+
+Orden recomendado: **aplicación → prueba con un simulacro controlado**. No hay función ni migración que coordinar.
+
+Comprobaciones después de publicar:
+
+- `https://<sitio>/version.json` muestra `1.23.0`.
+- En un teléfono con la PWA ya instalada: aparece el aviso de actualización y, al aceptarlo, la versión nueva queda activa.
+- *Mi perfil y ajustes → Recepción de alertas* muestra el diagnóstico (con una cuenta que participa de las alertas).
+
+### 80.3 Prueba controlada con un simulacro (antes de depender del módulo)
+
+1. Con una cuenta de Informática o del Coordinador: *Alertas Regionales → Iniciar simulacro rápido*, **un solo cuartel de prueba**, amarilla.
+2. En el teléfono del receptor, **con SIGER4 abierto en una pantalla común** (Inicio, Cuarteles): la pantalla operativa tiene que aparecer **sola**. Anotar cuántos segundos tardó. Repetir con la aplicación **en segundo plano** (al volver tiene que estar ya) y **cerrada** (llega la notificación; al tocarla abre la convocatoria con la pantalla operativa).
+3. Repetir en **roja directa**: ficha rápida antes de marcar la salida.
+4. Teléfono de lado, y sin conexión (modo avión) con la alerta a la vista.
+5. Finalizar, revisar el informe y la *Auditoría*.
+6. Recorrer la lista de `docs/alertas-regionales.md`, sección 11 (Android y iPhone), con modelo y versión anotados.
+
+### 80.4 Aviso de actualización a las personas usuarias
+
+**No se corrió `release:announce`** y no corresponde hacerlo hasta que la versión esté publicada y probada en un teléfono. Cuando se decida (y recordando lo dicho en 78.8: el aviso llega a todas las personas con cuenta activa):
+
+```
+npm run release:announce -- --version 1.23.0 --modules "Alertas Regionales" --dry-run
+```
+
+### 80.5 Lo que se encontró, causa por causa
+
+**Alertas: por qué la pantalla "dependía" de la campanita.** La campanita **no era parte del camino**: las alertas regionales nunca escriben en la bandeja de notificaciones (su contador sale de `my_notifications`; el aviso, de `regional_alert_my_active`). Lo que se encontró en el camino del aviso:
+
+| Problema | Causa | ¿Límite de la PWA o error propio? | Qué se hizo |
+|---|---|---|---|
+| El aviso aparecía tarde o no aparecía hasta tocar algo | Ninguna capa tenía la responsabilidad de mostrarlo: la pantalla era consecuencia de un estado que una consulta periódica actualizaba cada **45 s**. Medido con el servidor simulado: **42,4 s** sin disparador, **0,3 s** con el mensaje del service worker o al recuperar el foco | Error propio | Puerta global `RegionalAlertGate` montada una vez en la raíz; la consulta se dispara al montar, al volver del segundo plano, al recuperar el foco o la red, con el mensaje del service worker y por Realtime; respaldo cada 8 s (algo que atender) o 30 s |
+| Una consulta colgada demoraba todo | Había una sola consulta en vuelo; si la conexión quedaba muerta tras el segundo plano, los demás disparadores esperaban el límite de 30 s (medido **24,7 s**) | Error propio | Una consulta de más de 6 s (2,5 s si el disparador es urgente) se da por colgada y no bloquea; los resultados viejos no pisan a los nuevos |
+| Realtime dejaba de avisar sin que nadie se enterara | Se suscribía una sola vez y no se reintentaba si el canal caía | Error propio | Se vuelve a suscribir con espera creciente (2, 5, 10, 20 y 30 s) y consulta al reconectar; con Realtime caído el respaldo baja a 12 s |
+| Tocar la notificación llevaba a una pantalla sin aviso | La pantalla se suprimía en toda la ruta `/alertas-regionales/<id>`, que es justo la que abre la notificación | Error propio | Solo se omite cuando la persona abrió **esa** convocatoria a propósito; entrar por la notificación muestra la pantalla operativa primero |
+| No se podía saber que los datos estaban viejos | Los errores se tragaban | Error propio | El estado de la conexión (`ok`, `degraded`, `offline`) y la hora de la última actualización se muestran en la pantalla |
+| **Caso exacto del teléfono de la persona usuaria** | **No se pudo reproducir en laboratorio.** Lo anterior son las causas demostrables en el código y con el servidor simulado | — | Se mide y se documenta; la prueba física de 80.3 es la que lo confirma o lo descarta |
+| La aplicación no se abre sola ni suena como alarma con la pantalla bloqueada | Una PWA solo muestra una notificación del sistema | **Límite de la PWA** | Documentado (sección 9 de `docs/alertas-regionales.md`); no se promete. Informe de una aplicación Android receptora en `docs/alertas-regionales-app-android.md` (**no se implementó**) |
+| El volumen del sonido interno es el multimedia | Lo decide el navegador | **Límite del navegador** | El diagnóstico lo dice; el sonido de la notificación es el del canal del sistema |
+
+**Rediseño: problemas concretos encontrados y cómo se corrigieron.**
+
+| Problema | Causa | Qué se hizo |
+|---|---|---|
+| 771 estilos en línea repetidos; colores, tamaños de letra, huecos, capas y duraciones escritos a mano en decenas de reglas | Cada pantalla se resolvía a su manera | `styles/tokens.css` como única fuente, `styles/utilities.css` (47 clases `u-*`) y 574 estilos en línea convertidos en 70 archivos (771 → 195, tope 200); `tokens-check.mjs` impide que vuelva |
+| Título del encabezado cortado con puntos suspensivos ("F…") en algunas pantallas del celular | La medición se hacía en momentos fijos y alternando una clase; una primera corrección con `ResizeObserver` produjo un bucle de una fila a dos | Cálculo determinista (ancho del texto + elementos fijos contra el ancho disponible), estable en 3 corridas de 8 combinaciones |
+| El ítem activo del menú lateral quedaba tapado por el bloque de la cuenta | El centrado corría una vez, antes de que llegaran los ítems visibles | El efecto depende de la cantidad de ítems visibles |
+| Listas que cargaban con un círculo girando que "saltaba" y no decía nada | Cada lista tenía su propio indicador | `SkeletonList` en 15 listas, con texto para el lector de pantalla y una espera de 150 ms para que una carga rápida no parpadee |
+| Modo oscuro de la 1.22.0: bordes de apenas 1,3:1, superficies casi iguales entre sí | Paleta heredada de invertir el claro | Paleta propia azul grafito con tres niveles de superficie, bordes visibles y estados distinguibles; contraste AA medido |
+| Mapa oscuro: teselas claras que deslumbraban | Las teselas no cambian con el tema | Se atenúan en oscuro |
+| Reportes: tarjetas de elección desalineadas y sin estado accesible | Estilos en línea propios | `.card-choice` con `aria-pressed` |
+| Alertas en el celular: botones de acción que se apretaban | Barra de acciones sin diseño propio para 320 px | Acción principal a todo el ancho y las demás repartidas en una fila |
+| Barra de estado azul claro sobre un encabezado oscuro en el tema oscuro | `theme-color` fijo en el HTML | Acompaña al tema (token del encabezado), también en el ingreso; durante una alerta toma el color del nivel |
+| Foco de un campo poco visible en oscuro | El borde enfocado usaba el azul del botón, de menos de 3:1 sobre la superficie oscura | Usa el color del anillo de foco (≈ 7:1 en oscuro, ≈ 5:1 en claro) |
+| Movimiento mezclado con los componentes y con duraciones sueltas | Reglas repartidas | `styles/motion.css` con reglas y "reducir movimiento"; duraciones solo de tokens; prueba `test:motion` |
+| Ingreso y cambio de contraseña sin `<main>`, y nunca recorridos por la prueba de pantallas | La prueba siempre entraba con sesión y ambas pantallas usaban un `<div>` como contenedor | Ahora usan `<main>` y la prueba tiene un bloque de pantallas de acceso (24 vistas: 6 anchos × 2 temas × 2 pantallas); sin el `<main>` falla |
+| Línea de estado de la pantalla operativa roja ("Conectado · actualizado recién") con contraste de 4,47:1 en el tema oscuro | Llevaba `opacity: 0.92`: el blanco sobre el rojo de alerta oscuro da 5,0:1 al 100 % y baja al 92 %. El contraste entre tokens no ve la opacidad, y solo aparece con una alerta roja activa, por eso lo encontró el recorrido de las variantes de Alertas Regionales y no el general | Sin opacidad parcial y una guarda en `tokens-check.mjs` (falla si vuelve, comprobado) |
+
+### 80.6 Inventario de pantallas revisadas
+
+La aplicación tiene **71 rutas** (`App.tsx`) y 64 archivos en `frontend/src/pages/`. Se recorren en el navegador con el servidor simulado, por variantes de rol, ancho y tema (77 vistas por variante, ancho y tema), y las principales se revisaron además con capturas antes y después. La única ruta sin una vista propia es `/historial/:id/editar`: usa el mismo formulario que la ruta de alta (`/cuarteles/:id/historial/nuevo`), que sí se recorre, y el simulado no tiene eventos históricos cargados para abrirla. El ingreso y el cambio de contraseña se recorren aparte (pantallas de acceso).
+
+| Área | Rutas |
+|---|---|
+| Ingreso y cuenta | `/login`, `/cambiar-password`, `/ajustes`, `/notificaciones`, `/notificaciones/nueva` |
+| Inicio y pendientes | `/panel` (por rol), `/pendientes` |
+| Cuarteles | `/cuarteles`, `/cuarteles/nuevo`, `/cuarteles/:id`, `/cuarteles/:id/editar`, vehículos, asistencia, intervenciones, personal e historial (alta y edición) |
+| Mapa | `/mapa/puntos/:id`, edición y verificaciones |
+| Escuela y avales | `/escuela`, `/escuela/nuevo`, `/escuela/:id/editar`, `/escuela/avales`, nuevo, movimientos, editar y renovar |
+| Documentos | `/documentos`, nuevo, editar, carpetas, departamentos y papelera |
+| Inventario | `/inventario`, nuevo, ficha, editar, solicitudes (lista, detalle y alta) |
+| Calendario | `/calendario`, nuevo, ficha y editar |
+| Departamentos e informes | `/departamentos`, nuevo, ficha, miembros, informes (nuevo, ver, editar) y actividades |
+| Reportes y auditoría | `/reportes`, `/auditoria` |
+| Usuarios | `/usuarios`, `/usuarios/nuevo`, `/usuarios/:id` |
+| Alertas Regionales | `/alertas-regionales` (activas, historial, simulacros), nueva, simulacro rápido, configuración, informes, convocatoria, informe y la **pantalla operativa** (puerta global) |
+| Atajos que redirigen | `/ayuda/*`, `/novedades/*`, `/roles/*`, `/escuela/avales/coordinadores`, `/escuela/avales/departamentos`, `/` |
+
+### 80.7 Archivos tocados
+
+- **Base y Edge Functions:** ninguno. Sin migración 0130.
+- **Puerta global y alertas:** `frontend/src/components/regionalAlerts/` (`RegionalAlertGate` nuevo, `OperationalAlertScreen` —antes `AlertOverlay`—, `RegionalAlertsProvider` reescrito con disparadores, vigilancia y Realtime con reintentos, `AlertReceptionCard` nuevo), `lib/alertGate.ts` (nuevo, reglas puras), `lib/alertSound.ts`, `App.tsx`, `pages/AjustesPage.tsx`.
+- **Service worker:** `frontend/src/sw.ts` (`silent: false` explícito y mensaje `regional-alert-push` con los datos de la alerta).
+- **Sistema visual:** `frontend/src/styles/tokens.css`, `motion.css` y `utilities.css` (nuevos), `styles.css` (componentes, sin valores sueltos), `main.tsx`, `hooks/useTheme.ts` (barra de estado).
+- **Componentes y pantallas:** `components/ui/SkeletonList.tsx` (nuevo) y 15 listas que lo usan; `components/layout/AppHeader.tsx` y `Sidebar.tsx`; 51 pantallas de `frontend/src/pages/` (estilos en línea convertidos en clases; Inicio, Reportes y Alertas rediseñadas).
+- **Pruebas:** `tests/backend/release/tokens-check.mjs` (nuevo), `tests/frontend/ui/shell-flow.mjs` y `motion-flow.mjs` (nuevos), `alerts-flow.mjs`, `check.mjs`, `personas.mjs`; `tests/backend/release/alerts-app-check.mjs`.
+- **Documentación:** esta sección, `docs/alertas-regionales.md` (sección 14 y ajustes), `docs/sistema-visual.md` (nuevo), `docs/alertas-regionales-app-android.md` (nuevo), `README.md`, `tests/README.md`, `tests/frontend/ui/README.md`, `docs/estructura.md`.
+- `package.json` y `package-lock.json`: versión 1.23.0 y los comandos `test:shell` y `test:motion`.
+
+### 80.8 Pruebas, por tipo de evidencia
+
+- **Base local PostgreSQL 16 (`npm run test:db`):** 127 migraciones desde cero (hasta la 0129), **72 + 227** comprobaciones de los módulos de avisos y de Alertas Regionales, reaplicación idempotente (20 de 20), `security_audit.sql` y **51** de concurrencia. **Sin fallas.** Esta versión no toca la base: se corrió para comprobar que nada la afecta.
+- **Código sin servidor real (`npm run test:release`):** **122 + 88 + 103 + 24**. `alerts-app-check.mjs` pasó de 67 a 103 comprobaciones (la puerta global: reglas puras, orden e independencia de la campanita; el aviso del sistema; el diagnóstico). `tokens-check.mjs` (nuevo, 24) mide el contraste AA de cada par de colores en los dos temas y guarda las escalas, las duraciones, las utilidades y el tope de estilos en línea. Se comprobó con mutaciones que las guardas nuevas fallan sin su arreglo (foco de campos y opacidad en la pantalla operativa). **Sin fallas.**
+- **Servidor simulado en navegador (Chrome; celular 320×568, 360×800 y 390×844, tablet 768, escritorio 1366 y 1920; claro y oscuro):**
+  - `npm run test:ui` por defecto: **628 vistas** (4 variantes de rol, 360 claro y 1366 oscuro, más las pantallas de acceso). **Sin fallas.**
+  - Recorrido amplio: **1.848 vistas** (`informatica` en los 6 anchos y los 2 temas: 924; `presidente_cd`, `miembro_depto` y `coord_escuela` en 360 y 1366, claro y oscuro: 924), **660 vistas** de `integrante`, `coordinador_regional`, `receptor_alerta` y `receptor_roja` (320, 360 y 1366, claro y oscuro) y **24 vistas de acceso** (ingreso y cambio de contraseña, 6 anchos × 2 temas). Sin pantallas en blanco, sin desborde horizontal, sin fallas serias ni críticas de accesibilidad (axe, WCAG 2.0/2.1 A y AA), un solo `<h1>` y controles táctiles de 40 px o más en celular y tablet. **Sin fallas** (después de corregir lo que esta prueba encontró: la línea de estado en oscuro y las pantallas de acceso, ver 80.5).
+  - `npm run test:alerts`: **1.025** comprobaciones en 8 vistas (320×568, 360×800, 390×844 y 1366×860, claro y oscuro), incluidos la puerta global (aparece sola al abrir, al volver del segundo plano y con el mensaje del service worker; al tocar el aviso del sistema; consulta colgada; sin conexión; teléfono de lado), el sonido interno y el diagnóstico de recepción. **Sin fallas.**
+  - `npm run test:shell`: **167** comprobaciones (título del encabezado en 320, 360 y 390 px, menú lateral, esqueletos, utilidades y barra de estado). **Sin fallas.**
+  - `npm run test:motion`: **61** comprobaciones. **Sin fallas.**
+- **Build, tipos, lint y seguridad:** `npm run build` (125 piezas en el precache; `version.json` muestra 1.23.0), `tsc -b` limpio, `npm run lint` 0 errores y la advertencia de siempre (`useAuth.tsx`, que ya existía), `npm run security:check` **48 de 48** (repositorio y configuración; **no se pidió ninguna URL**: no se revisó el sitio publicado, porque esta ronda no toca producción).
+- **NO verificado:** un **teléfono físico** (sonido, vibración, pantalla bloqueada, No molestar, aplicación cerrada, **la demora real con que aparece la pantalla operativa** y si alguna de las causas halladas en 80.5 es la del caso observado en el teléfono), un iPhone, el envío real de Web Push, el runtime real de Deno (no se tocó ninguna función), el service worker nuevo instalado sobre uno viejo en un navegador real (se probó su lógica y que compila), lectores de pantalla reales, y producción.
+
+### 80.9 Accesibilidad y adaptación (medido)
+
+Medido en el navegador con el servidor simulado (no en un teléfono):
+
+| Qué | Resultado |
+|---|---|
+| Contraste de texto de los controles (139 controles distintos de 10 pantallas a 1366 px, en reposo y con el cursor encima) | **Claro**: mínimo 5,57:1. **Oscuro**: mínimo 5,03:1 en reposo y 4,76:1 con el cursor encima. Exigido: 4,5:1 |
+| Borde de los campos contra su superficie | **Claro** 3,07:1, **oscuro** 4,19:1. Exigido: 3:1 |
+| Anillo de foco (`outline`) | **Claro** 4,41:1, **oscuro** 6,89:1. Exigido: 3:1 |
+| Borde de un campo enfocado (después de la corrección de 80.5) | `--color-focus-ring` sobre la superficie: ≈ 5,1:1 en claro y ≈ 7,1:1 en oscuro (calculado) |
+| Pares de color de los tokens, en los dos temas | Todos ≥ 4,5:1 (texto) y ≥ 3:1 (bordes de campos y foco); lo verifica `tokens-check.mjs` |
+| axe (WCAG 2.0/2.1 A y AA), fallas serias o críticas | **0** en todas las corridas finales |
+| Desborde horizontal | **0** de 320 a 1920 px |
+| Controles táctiles en celular y tablet | Todos de **40 px o más** (los que miden menos tienen un área de toque mayor) |
+
+Resultado por resolución (cada ancho: `informatica`, 77 pantallas × 2 temas = **154 vistas**; 360 y 1366 además con las otras variantes de rol): **320, 360, 390, 768, 1366 y 1920 px, sin fallas**. Los avisos a pantalla completa se probaron además en 320×568, 360×800, 390×844 y 1366×860, y en horizontal.
+
+Los controles que la sonda de contraste marcó "sin indicador de foco" fueron falsos positivos: los buscadores muestran el foco en su contenedor (`.search-input:focus-within`) y los de `alerta-nueva` están detrás de una hoja modal con el fondo bloqueado (`inert`).
+
+### 80.10 Auditoría de dependencias
+
+`npm audit --audit-level=high` sale limpio (**0 altas, 0 críticas**). Quedan **12 avisos moderados** de herramientas de desarrollo (la cadena de `eslint` y `typescript-eslint` por `minimatch`, y `workbox-build` y `vite-plugin-pwa` por `glob` y `minimatch`) que solo se corrigen con cambios incompatibles (`npm audit fix --force`, que **no** se usó); no forman parte de lo que se publica. Esta versión no cambia dependencias.
+
+### 80.11 Capturas antes y después
+
+Capturas comparativas del servidor simulado (datos ficticios, no de un teléfono): celular 360×800 y escritorio 1366×768, claro y oscuro, **140 por lado** (todas las pantallas principales de las variantes de rol más el ingreso), tomadas con el mismo recorrido. Están en la carpeta `SIGER4 - capturas v1.23.0`, junto a la del repositorio (`antes (1.22.0)` y `despues (1.23.0)`); **no forman parte del repositorio** (son archivos binarios, ~12 MB por lado). Lo que más cambia: el Inicio de Coordinación (tarjetas de alerta sobrias con barra lateral de estado), el tema claro con más identidad (fondo gris azulado, encabezado azul institucional), el tema oscuro azul grafito con bordes visibles, el mapa atenuado y las listas con esqueleto.
+
+### 80.12 Checklist manual
+
+- [ ] Aplicación publicada; `version.json` muestra `1.23.0`.
+- [ ] En un teléfono con la PWA instalada: aparece "Hay una actualización de SIGER4 disponible" y al actualizar queda la versión nueva.
+- [ ] Simulacro rápido amarillo a un cuartel de prueba, con SIGER4 **abierto en una pantalla común**: la pantalla operativa aparece **sola**, sin tocar la campanita. Anotar la demora.
+- [ ] El mismo con la aplicación **en segundo plano** (al volver ya está) y **cerrada** (llega la notificación, se lee en el bloqueo y al tocarla abre la convocatoria con la pantalla operativa).
+- [ ] Roja directa: no se puede marcar la salida sin ficha rápida.
+- [ ] Teléfono de lado y sin conexión con la alerta a la vista: el botón de confirmar queda a mano y la pantalla dice que no hay conexión.
+- [ ] *Mi perfil y ajustes → Recepción de alertas*: cada estado coincide con lo que pasa; apagar el sonido interno no impide confirmar.
+- [ ] Tema claro y oscuro en el teléfono: tarjetas, bordes, avisos y barra de estado legibles a pleno sol y de noche; el mapa no deslumbra.
+- [ ] Recorrer el Inicio de cada rol, el menú lateral y una lista cargando (esqueleto) en un celular de 320 a 360 px.
+- [ ] Con "reducir movimiento" activado en el teléfono: nada se mueve salvo los indicadores de carga.
+- [ ] Lista completa de `docs/alertas-regionales.md`, sección 11 (Android y iPhone), con modelo y versión anotados.
+
+### 80.13 Si algo sale mal
+
+- **Volver atrás la aplicación:** revertir el merge en `main` (Vercel republica). No hay nada que deshacer en la base ni en las funciones.
+- **Un teléfono sigue con la versión vieja:** cerrar la PWA del todo y abrirla, o tocar "Actualizar ahora". Hasta que se actualice funciona como en la 1.22.0.
+- **La pantalla de la alerta no aparece sola en un teléfono:** abrir *Mi perfil y ajustes → Recepción de alertas* y anotar qué dice cada estado (permiso, suscripción, conexión, última actualización), el modelo, el navegador y si la PWA estaba abierta, en segundo plano o cerrada. La campanita no interviene. Si la notificación del sistema llega pero la pantalla no aparece al abrir, es el dato que falta para entender el caso del teléfono (80.5).
+- **Un color o un movimiento molesta en alguna pantalla:** todo sale de `styles/tokens.css` y `styles/motion.css`; se ajusta ahí y no en cada pantalla.

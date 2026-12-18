@@ -431,7 +431,7 @@ export function CuartelDetallePage() {
 
   return (
     <AppShell title="Cuartel">
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 16 }}>
+      <div className="u-flex u-justify-between u-items-center u-mb-16">
         <Link to="/cuarteles" className="link-muted" style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}>
           ← Volver a Cuarteles
         </Link>
@@ -472,7 +472,7 @@ export function CuartelDetallePage() {
               cursor: station.cover_image_url ? 'zoom-in' : undefined,
             }}
           >
-            <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+            <div className="u-flex u-items-center u-gap-10">
               {station.logo_url && (
                 <div onClick={(e) => e.stopPropagation()}>
                   <ZoomableImage
@@ -482,7 +482,7 @@ export function CuartelDetallePage() {
                   />
                 </div>
               )}
-              <h1 style={{ margin: 0, fontSize: 20 }}>{station.name}</h1>
+              <h1 className="u-m-0" style={{ fontSize: 20 }}>{station.name}</h1>
             </div>
             {station.address ? (
               <ContactLink
@@ -500,37 +500,37 @@ export function CuartelDetallePage() {
             <Lightbox src={station.cover_image_url} alt={`Portada de ${station.name}`} onClose={() => setCoverLightboxOpen(false)} />
           )}
 
-          <div className="card-grid" style={{ marginBottom: 20 }}>
-            <div className="kpi-card" style={{ textAlign: 'center' }} title="Total de efectivos">
+          <div className="card-grid u-mb-20">
+            <div className="kpi-card u-text-center" title="Total de efectivos">
               <div className="kpi-value">{station.personnel_count}</div>
               <div className="kpi-label">Efectivos</div>
             </div>
-            <div className="kpi-card" style={{ textAlign: 'center' }}>
+            <div className="kpi-card u-text-center">
               <div className="kpi-value">{station.vehicles_count}</div>
               <div className="kpi-label">Móviles</div>
             </div>
-            <div className="kpi-card" style={{ textAlign: 'center' }}>
+            <div className="kpi-card u-text-center">
               <div className="kpi-value">{station.founded_year ?? '—'}</div>
               <div className="kpi-label">Fundación</div>
             </div>
           </div>
 
           {compliance && (
-            <div className="card-solid" style={{ marginBottom: 20 }}>
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8 }}>
-                <h2 style={{ margin: 0, fontSize: 15 }}>Estado de Carga</h2>
+            <div className="card-solid u-mb-20">
+              <div className="u-flex u-justify-between u-items-center u-mb-8">
+                <h2 className="u-m-0" style={{ fontSize: 15 }}>Estado de Carga</h2>
                 <span className={`badge ${COMPLIANCE_STATUS_BADGE[compliance.compliance_status]}`}>
                   {COMPLIANCE_STATUS_LABEL[compliance.compliance_status]}
                 </span>
               </div>
-              <p style={{ fontSize: 12, color: 'var(--color-text-secondary)', margin: '0 0 10px' }}>
+              <p className="u-text-xs u-text-secondary" style={{ margin: '0 0 10px' }}>
                 {compliance.compliant_count} de {compliance.compliant_total} criterios cumplidos · Última
                 actualización relevante:{' '}
                 {new Date(compliance.last_relevant_update_at).toLocaleDateString('es-AR', { dateStyle: 'medium' })}
               </p>
-              <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
+              <div className="u-flex u-wrap u-gap-6">
                 {complianceReasons(compliance).map((reason) => (
-                  <span key={reason} className="badge badge-info" style={{ fontSize: 12 }}>
+                  <span key={reason} className="badge badge-info u-text-xs">
                     {reason}
                   </span>
                 ))}
@@ -541,20 +541,20 @@ export function CuartelDetallePage() {
           <div className="section-header">
             <h2 className="section-title">Autoridades y Contacto</h2>
           </div>
-          <div className="card" style={{ marginBottom: 20 }}>
+          <div className="card u-mb-20">
             {authorities.length === 0 ? (
               <div className="empty-state">Todavía no hay autoridades asignadas para este cuartel.</div>
             ) : (
-              <div style={{ display: 'flex', flexDirection: 'column', gap: 10, marginBottom: 12 }}>
+              <div className="u-flex u-flex-col u-gap-10 u-mb-12">
                 {authorities.map(({ profile, role }) => (
-                  <div key={`${profile.id}-${role}`} style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
-                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8 }}>
-                      <span style={{ fontSize: 13, fontWeight: 600, minWidth: 0, overflowWrap: 'anywhere' }}>{profile.full_name}</span>
-                      <span className="badge badge-info" style={{ flexShrink: 0 }}>
+                  <div key={`${profile.id}-${role}`} className="u-flex u-flex-col" style={{ gap: 2 }}>
+                    <div className="u-flex u-justify-between u-items-center u-gap-8">
+                      <span className="u-text-sm u-fw-600 u-min-w-0 u-wrap-anywhere">{profile.full_name}</span>
+                      <span className="badge badge-info u-shrink-0">
                         {ROLE_DEFINITIONS.find((r) => r.key === role)?.label ?? role}
                       </span>
                     </div>
-                    <div className="contact-list" style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 12 }}>
+                    <div className="contact-list u-wrap u-gap-12" style={{ flexDirection: 'row' }}>
                       <ContactLink kind="email" value={profile.email} />
                       {profile.phone && <ContactLink kind="phone" value={profile.phone} />}
                     </div>
@@ -577,7 +577,7 @@ export function CuartelDetallePage() {
             )}
 
             {station.description && (
-              <p style={{ marginTop: 12, fontSize: 13, color: 'var(--color-text-secondary)' }}>{station.description}</p>
+              <p className="u-mt-12 u-text-sm u-text-secondary">{station.description}</p>
             )}
           </div>
 
@@ -596,9 +596,9 @@ export function CuartelDetallePage() {
               </Link>
             )}
           </div>
-          <div className="card" style={{ marginBottom: 20 }}>
-            <div style={{ marginBottom: 12 }}>
-              <span style={{ display: 'block', fontSize: 13, color: 'var(--color-text-secondary)' }}>
+          <div className="card u-mb-20">
+            <div className="u-mb-12">
+              <span className="u-text-sm u-text-secondary" style={{ display: 'block' }}>
                 Activos en el registro: <strong>{activePersonnelCount}</strong> · Total registrado: {personnel.length}
               </span>
               <span style={{ display: 'block', marginTop: 2, fontSize: 12, color: 'var(--color-text-muted)' }}>
@@ -607,8 +607,8 @@ export function CuartelDetallePage() {
             </div>
 
             {personnel.length > 0 && (
-              <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginBottom: 12 }}>
-                <select value={personnelStatusFilter} aria-label="Filtrar por estado" onChange={(e) => setPersonnelStatusFilter(e.target.value)} style={{ fontSize: 12 }}>
+              <div className="u-flex u-gap-8 u-wrap u-mb-12">
+                <select value={personnelStatusFilter} aria-label="Filtrar por estado" onChange={(e) => setPersonnelStatusFilter(e.target.value)} className="u-text-xs">
                   <option value="">Todos los estados</option>
                   {Object.entries(PERSONNEL_STATUS_LABEL).map(([value, label]) => (
                     <option key={value} value={value}>
@@ -617,7 +617,7 @@ export function CuartelDetallePage() {
                   ))}
                 </select>
                 {personnelRanks.length > 0 && (
-                  <select value={personnelRankFilter} aria-label="Filtrar por jerarquía" onChange={(e) => setPersonnelRankFilter(e.target.value)} style={{ fontSize: 12 }}>
+                  <select value={personnelRankFilter} aria-label="Filtrar por jerarquía" onChange={(e) => setPersonnelRankFilter(e.target.value)} className="u-text-xs">
                     <option value="">Todas las jerarquías</option>
                     {personnelRanks.map((r) => (
                       <option key={r} value={r}>
@@ -627,7 +627,7 @@ export function CuartelDetallePage() {
                   </select>
                 )}
                 {personnelDepartments.length > 0 && (
-                  <select value={personnelDepartmentFilter} aria-label="Filtrar por departamento" onChange={(e) => setPersonnelDepartmentFilter(e.target.value)} style={{ fontSize: 12 }}>
+                  <select value={personnelDepartmentFilter} aria-label="Filtrar por departamento" onChange={(e) => setPersonnelDepartmentFilter(e.target.value)} className="u-text-xs">
                     <option value="">Todos los departamentos</option>
                     {personnelDepartments.map((d) => (
                       <option key={d} value={d}>
@@ -644,17 +644,17 @@ export function CuartelDetallePage() {
               <div className="empty-state">No hay personal que coincida con estos filtros.</div>
             )}
 
-            <div style={{ display: 'flex', flexDirection: 'column', gap: 0 }}>
+            <div className="u-flex u-flex-col" style={{ gap: 0 }}>
               {filteredPersonnel.map((person, i) => {
                 const history = personnelHistoryByPersonnelId[person.id]
                 return (
                   <div key={person.id} style={{ borderTop: i === 0 ? 'none' : '1px solid var(--color-border)' }}>
-                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 12, padding: '10px 0', flexWrap: 'wrap' }}>
-                      <div style={{ minWidth: 0 }}>
-                        <div style={{ fontWeight: 600, fontSize: 13 }}>
+                    <div className="u-flex u-justify-between u-items-center u-gap-12 u-wrap" style={{ padding: '10px 0' }}>
+                      <div className="u-min-w-0">
+                        <div className="u-fw-600 u-text-sm">
                           {person.last_name}, {person.first_name}
                         </div>
-                        <div style={{ fontSize: 12, color: 'var(--color-text-secondary)' }}>
+                        <div className="u-text-xs u-text-secondary">
                           {[person.rank, person.role_function, person.department].filter(Boolean).join(' · ') || 'Sin datos adicionales'}
                           {person.join_date && ` · Antigüedad: ${calculateSeniority(person.join_date)}`}
                         </div>
@@ -665,7 +665,7 @@ export function CuartelDetallePage() {
                           </div>
                         )}
                       </div>
-                      <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                      <div className="u-flex u-items-center u-gap-8">
                         {canEdit ? (
                           <select
                             value={person.status}
@@ -678,7 +678,7 @@ export function CuartelDetallePage() {
                                 handlePersonnelStatusChange(person.id, value)
                               }
                             }}
-                            style={{ fontSize: 12, padding: '2px 4px' }}
+                            className="u-text-xs" style={{ padding: '2px 4px' }}
                           >
                             {PERSONNEL_FREE_STATUS_OPTIONS.map((value) => (
                               <option key={value} value={value}>
@@ -725,11 +725,11 @@ export function CuartelDetallePage() {
                     </div>
 
                     {expandedPersonnelHistoryId === person.id && (
-                      <div style={{ padding: '0 0 12px', fontSize: 12, color: 'var(--color-text-secondary)' }}>
+                      <div className="u-text-xs u-text-secondary" style={{ padding: '0 0 12px' }}>
                         {history === undefined && 'Cargando historial…'}
                         {history?.length === 0 && 'Sin cambios de estado registrados.'}
                         {history && history.length > 0 && (
-                          <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
+                          <div className="u-flex u-flex-col u-gap-6">
                             {history.map((entry) => (
                               <div key={entry.id} style={{ borderLeft: '2px solid var(--color-border)', paddingLeft: 8 }}>
                                 <strong>{PERSONNEL_STATUS_LABEL[entry.previous_status]} → {PERSONNEL_STATUS_LABEL[entry.new_status]}</strong>
@@ -766,20 +766,20 @@ export function CuartelDetallePage() {
               </Link>
             )}
           </div>
-          <div className="card row-list" style={{ marginBottom: 20 }}>
+          <div className="card row-list u-mb-20">
             {vehicles.length === 0 && <div className="empty-state">No hay móviles cargados para este cuartel.</div>}
             {vehicles.map((vehicle, i) => {
               const isDecommissioned = DECOMMISSION_STATUSES.includes(vehicle.status)
               const history = vehicleHistoryByVehicleId[vehicle.id]
               return (
                 <div key={vehicle.id} style={{ borderTop: i === 0 ? 'none' : '1px solid var(--color-border)' }}>
-                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '12px 16px', gap: 8, flexWrap: 'wrap' }}>
+                  <div className="u-flex u-justify-between u-items-center u-gap-8 u-wrap" style={{ padding: '12px 16px' }}>
                     <Link
                       to={canEdit ? `/vehiculos/${vehicle.id}/editar` : '#'}
                       style={{ textDecoration: 'none', color: 'inherit', pointerEvents: canEdit ? 'auto' : 'none', flex: 1, minWidth: 160 }}
                     >
-                      <div style={{ fontWeight: 600, fontSize: 13 }}>{vehicle.internal_code} · {vehicle.vehicle_type}</div>
-                      <div style={{ fontSize: 12, color: 'var(--color-text-secondary)' }}>{vehicle.plate ?? 'Sin patente'}</div>
+                      <div className="u-fw-600 u-text-sm">{vehicle.internal_code} · {vehicle.vehicle_type}</div>
+                      <div className="u-text-xs u-text-secondary">{vehicle.plate ?? 'Sin patente'}</div>
                     </Link>
                     <span className={`badge ${vehicle.status === 'operativo' ? 'badge-success' : isDecommissioned ? 'badge-danger' : 'badge-warning'}`}>
                       {VEHICLE_STATUS_LABEL[vehicle.status]}
@@ -799,7 +799,7 @@ export function CuartelDetallePage() {
                           const value = e.target.value as VehicleStatus
                           if (value) setDecommissioningVehicle({ vehicle, newStatus: value })
                         }}
-                        style={{ fontSize: 12, padding: '2px 4px' }}
+                        className="u-text-xs" style={{ padding: '2px 4px' }}
                       >
                         <option value="">Dar de baja / vender / transferir…</option>
                         {VEHICLE_DECOMMISSION_OPTIONS.map((option) => (
@@ -812,11 +812,11 @@ export function CuartelDetallePage() {
                   </div>
 
                   {expandedVehicleHistoryId === vehicle.id && (
-                    <div style={{ padding: '0 16px 12px', fontSize: 12, color: 'var(--color-text-secondary)' }}>
+                    <div className="u-text-xs u-text-secondary" style={{ padding: '0 16px 12px' }}>
                       {history === undefined && 'Cargando historial…'}
                       {history?.length === 0 && 'Sin cambios de estado registrados.'}
                       {history && history.length > 0 && (
-                        <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
+                        <div className="u-flex u-flex-col u-gap-6">
                           {history.map((entry) => (
                             <div key={entry.id} style={{ borderLeft: '2px solid var(--color-border)', paddingLeft: 8 }}>
                               <strong>{VEHICLE_STATUS_LABEL[entry.previous_status]} → {VEHICLE_STATUS_LABEL[entry.new_status]}</strong>
@@ -852,7 +852,7 @@ export function CuartelDetallePage() {
               </Link>
             )}
           </div>
-          <div className="card row-list" style={{ marginBottom: 20 }}>
+          <div className="card row-list u-mb-20">
             {attendance.length === 0 && (
               <div className="empty-state">No hay resúmenes de asistencia cargados para este cuartel.</div>
             )}
@@ -863,11 +863,11 @@ export function CuartelDetallePage() {
                 className="row-item"
                 style={{ pointerEvents: canEdit ? 'auto' : 'none' }}
               >
-                <div style={{ minWidth: 0 }}>
-                  <div style={{ fontWeight: 600, fontSize: 13 }}>
+                <div className="u-min-w-0">
+                  <div className="u-fw-600 u-text-sm">
                     {formatDay(summary.period_start)} — {formatDay(summary.period_end)}
                   </div>
-                  <div style={{ fontSize: 12, color: 'var(--color-text-secondary)', overflowWrap: 'anywhere' }}>
+                  <div className="u-text-xs u-text-secondary u-wrap-anywhere">
                     {[
                       summary.total_members != null ? `Efectivos: ${summary.total_members}` : null,
                       // Solo resúmenes anteriores a 0104, que se cargaban a mano.
@@ -878,7 +878,7 @@ export function CuartelDetallePage() {
                       .join(' · ') || 'Sin observaciones'}
                   </div>
                 </div>
-                <span className="badge badge-info" style={{ flexShrink: 0 }}>{formatPercent(summary.attendance_rate)}</span>
+                <span className="badge badge-info u-shrink-0">{formatPercent(summary.attendance_rate)}</span>
               </Link>
             ))}
           </div>
@@ -891,7 +891,7 @@ export function CuartelDetallePage() {
               </Link>
             )}
           </div>
-          <div className="card row-list" style={{ marginBottom: 20 }}>
+          <div className="card row-list u-mb-20">
             {interventions.length === 0 && (
               <div className="empty-state">No hay resúmenes de intervenciones cargados para este cuartel.</div>
             )}
@@ -903,8 +903,8 @@ export function CuartelDetallePage() {
                 style={{ pointerEvents: canEdit ? 'auto' : 'none' }}
               >
                 <div>
-                  <div style={{ fontWeight: 600, fontSize: 13 }}>{summary.category}</div>
-                  <div style={{ fontSize: 12, color: 'var(--color-text-secondary)' }}>
+                  <div className="u-fw-600 u-text-sm">{summary.category}</div>
+                  <div className="u-text-xs u-text-secondary">
                     {summary.period_start} — {summary.period_end}
                     {summary.time_of_day && ` · ${summary.time_of_day}`}
                     {summary.personnel_count > 0 && ` · ${summary.personnel_count} de personal`}
@@ -925,8 +925,8 @@ export function CuartelDetallePage() {
               </Link>
             )}
           </div>
-          <div className="card" style={{ marginBottom: 20 }}>
-            <p style={{ fontSize: 12, color: 'var(--color-text-secondary)', marginTop: -4, marginBottom: 12 }}>
+          <div className="card u-mb-20">
+            <p className="u-text-xs u-text-secondary u-mb-12" style={{ marginTop: -4 }}>
               Hechos relevantes de la historia del cuartel (autoridades, hitos, reconocimientos,
               decisiones institucionales). No es la bitácora técnica del sistema — esa vive en{' '}
               <Link to="/auditoria" className="link-muted">
@@ -940,8 +940,8 @@ export function CuartelDetallePage() {
             )}
 
             {historyEvents.length > 0 && (
-              <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginBottom: 12 }}>
-                <select value={historyCategoryFilter} aria-label="Filtrar por categoría" onChange={(e) => setHistoryCategoryFilter(e.target.value)} style={{ fontSize: 12 }}>
+              <div className="u-flex u-gap-8 u-wrap u-mb-12">
+                <select value={historyCategoryFilter} aria-label="Filtrar por categoría" onChange={(e) => setHistoryCategoryFilter(e.target.value)} className="u-text-xs">
                   <option value="">Todas las categorías</option>
                   {Object.entries(HISTORY_CATEGORY_LABEL).map(([value, label]) => (
                     <option key={value} value={value}>
@@ -950,7 +950,7 @@ export function CuartelDetallePage() {
                   ))}
                 </select>
                 {historyYears.length > 0 && (
-                  <select value={historyYearFilter} aria-label="Filtrar por año" onChange={(e) => setHistoryYearFilter(e.target.value)} style={{ fontSize: 12 }}>
+                  <select value={historyYearFilter} aria-label="Filtrar por año" onChange={(e) => setHistoryYearFilter(e.target.value)} className="u-text-xs">
                     <option value="">Todos los años</option>
                     {historyYears.map((year) => (
                       <option key={year} value={year}>
@@ -966,19 +966,19 @@ export function CuartelDetallePage() {
               <div className="empty-state">No hay eventos que coincidan con estos filtros.</div>
             )}
 
-            <div style={{ display: 'flex', flexDirection: 'column', gap: 0 }}>
+            <div className="u-flex u-flex-col" style={{ gap: 0 }}>
               {filteredHistoryEvents.map((event, i) => (
                 <div key={event.id} style={{ borderTop: i === 0 ? 'none' : '1px solid var(--color-border)' }}>
                   <div
                     style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 12, padding: '10px 0', cursor: 'pointer' }}
                     onClick={() => setExpandedHistoryEventId(expandedHistoryEventId === event.id ? null : event.id)}
                   >
-                    <div style={{ minWidth: 0, flex: 1 }}>
-                      <div style={{ display: 'flex', alignItems: 'center', gap: 6, flexWrap: 'wrap' }}>
+                    <div className="u-grow-0">
+                      <div className="u-flex u-items-center u-gap-6 u-wrap">
                         {event.is_highlighted && <Icon name="tag" size={13} />}
-                        <span style={{ fontWeight: 600, fontSize: 13 }}>{event.title}</span>
+                        <span className="u-fw-600 u-text-sm">{event.title}</span>
                       </div>
-                      <div style={{ fontSize: 12, color: 'var(--color-text-secondary)' }}>
+                      <div className="u-text-xs u-text-secondary">
                         {new Date(event.event_date).toLocaleDateString('es-AR', { dateStyle: 'medium' })} · {HISTORY_CATEGORY_LABEL[event.category]}
                       </div>
                     </div>
@@ -993,7 +993,7 @@ export function CuartelDetallePage() {
                         </p>
                       )}
                       {canEditHistory && (
-                        <div style={{ display: 'flex', gap: 8 }}>
+                        <div className="u-flex u-gap-8">
                           <Link to={`/historial/${event.id}/editar`} className="btn btn-outlined btn-sm">
                             <Icon name="edit" size={13} />
                             Editar
@@ -1034,9 +1034,9 @@ export function CuartelDetallePage() {
                   className="row-item"
                 >
                   <Icon name={item.icon} size={16} />
-                  <div style={{ minWidth: 0, flex: 1 }}>
-                    <div style={{ fontWeight: 600, fontSize: 13 }}>{item.title}</div>
-                    <div style={{ fontSize: 12, color: 'var(--color-text-secondary)' }}>{item.subtitle}</div>
+                  <div className="u-grow-0">
+                    <div className="u-fw-600 u-text-sm">{item.title}</div>
+                    <div className="u-text-xs u-text-secondary">{item.subtitle}</div>
                   </div>
                 </div>
               )

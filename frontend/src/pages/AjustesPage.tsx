@@ -9,6 +9,7 @@ import { PasskeysSection } from '../components/PasskeysSection'
 import { passkeysAvailable } from '../lib/auth/loginHelpers'
 import { useAuth } from '../hooks/useAuth'
 import { usePushNotifications } from '../hooks/usePushNotifications'
+import { AlertReceptionCard } from '../components/regionalAlerts/AlertReceptionCard'
 import { OwnRolesCard } from '../components/OwnRolesCard'
 import { SupportContact } from '../components/SupportContact'
 import { updateProfile } from '../lib/api/users'
@@ -422,8 +423,8 @@ export function AjustesPage() {
       <h1 className="page-title">Mi perfil y ajustes</h1>
       <p className="page-subtitle">Tus datos personales, rol y alcance dentro del sistema.</p>
 
-      <div className="card-solid" style={{ marginBottom: 20 }}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+      <div className="card-solid u-mb-20">
+        <div className="u-flex u-items-center u-gap-12">
           {profile?.avatar_url ? (
             <img src={profile.avatar_url} alt={profile.full_name} className="avatar" style={{ width: 48, height: 48 }} />
           ) : (
@@ -432,7 +433,7 @@ export function AjustesPage() {
             </div>
           )}
           <div>
-            <div style={{ fontWeight: 700 }}>{profile?.full_name ?? 'Usuario'}</div>
+            <div className="u-fw-700">{profile?.full_name ?? 'Usuario'}</div>
             {user?.email && <ContactLink kind="email" value={user.email} />}
           </div>
         </div>
@@ -440,14 +441,14 @@ export function AjustesPage() {
 
       <OwnRolesCard />
 
-      <div style={{ marginBottom: 20 }}>
+      <div className="u-mb-20">
         <SupportContact />
       </div>
 
       <div className="section-header">
         <h2 className="section-title">Editar mis datos</h2>
       </div>
-      <form onSubmit={handleSaveProfile} className="card-solid" style={{ marginBottom: 20 }}>
+      <form onSubmit={handleSaveProfile} className="card-solid u-mb-20">
         <div className="field">
           <label htmlFor="fullName">Nombre completo</label>
           <input id="fullName" required value={fullName} onChange={(e) => setFullName(e.target.value)} />
@@ -464,20 +465,20 @@ export function AjustesPage() {
         </div>
 
         <ImagePicker label="Foto de perfil (opcional)" currentUrl={profile?.avatar_url} onFileSelected={setAvatarFile} />
-        <p style={{ fontSize: 12, color: 'var(--color-text-muted)', marginTop: -8, marginBottom: 16 }}>
+        <p className="u-text-xs u-text-muted u-mt-n8 u-mb-16">
           La imagen se recorta automáticamente en formato cuadrado, centrada. Para mejores resultados, usá una foto
           donde tu rostro esté centrado.
         </p>
 
         {profile?.rank && (
-          <p style={{ fontSize: 12, color: 'var(--color-text-muted)', marginTop: -8, marginBottom: 16 }}>
+          <p className="u-text-xs u-text-muted u-mt-n8 u-mb-16">
             Jerarquía: {profile.rank} · {profile.seniority_start_date && `Antigüedad desde ${new Date(profile.seniority_start_date).toLocaleDateString('es-AR')}`}
             {' '}(estos datos los administra el Dpto. de Informática y Estadística)
           </p>
         )}
 
         {profileError && <p className="field-error">{profileError}</p>}
-        {profileSaved && <p style={{ fontSize: 12, color: 'var(--color-success)' }}>Datos guardados correctamente.</p>}
+        {profileSaved && <p className="u-text-xs u-text-success">Datos guardados correctamente.</p>}
 
         <button type="submit" className="btn btn-primary btn-block" disabled={savingProfile}>
           {savingProfile ? 'Guardando…' : 'Guardar cambios'}
@@ -487,7 +488,7 @@ export function AjustesPage() {
       <div className="section-header">
         <h2 className="section-title">Cambiar contraseña</h2>
       </div>
-      <form onSubmit={handleChangePassword} className="card-solid" style={{ marginBottom: 20 }}>
+      <form onSubmit={handleChangePassword} className="card-solid u-mb-20">
         <div className="field">
           <label htmlFor="newPassword">Nueva contraseña</label>
           <input id="newPassword" type="password" autoComplete="new-password" value={newPassword} onChange={(e) => setNewPassword(e.target.value)} placeholder="Mínimo 6 caracteres" />
@@ -498,7 +499,7 @@ export function AjustesPage() {
         </div>
 
         {passwordError && <p className="field-error">{passwordError}</p>}
-        {passwordSaved && <p style={{ fontSize: 12, color: 'var(--color-success)' }}>Contraseña actualizada correctamente.</p>}
+        {passwordSaved && <p className="u-text-xs u-text-success">Contraseña actualizada correctamente.</p>}
 
         <button type="submit" className="btn btn-outlined btn-block" disabled={changingPassword}>
           {changingPassword ? 'Cambiando…' : 'Cambiar contraseña'}
@@ -507,24 +508,26 @@ export function AjustesPage() {
 
       {passkeysAvailable() && <PasskeysSection />}
 
+      <AlertReceptionCard />
+
       <div className="section-header">
         <h2 className="section-title">Notificaciones push</h2>
       </div>
-      <div className="card-solid" style={{ marginBottom: 20 }}>
+      <div className="card-solid u-mb-20">
         {push.status === 'unsupported' && (
-          <p style={{ fontSize: 13, color: 'var(--color-text-secondary)' }}>
+          <p className="u-text-sm u-text-secondary">
             Tu navegador no soporta notificaciones push. Las notificaciones internas siguen funcionando
             normalmente desde /notificaciones.
           </p>
         )}
         {push.status === 'unconfigured' && (
-          <p style={{ fontSize: 13, color: 'var(--color-text-secondary)' }}>
+          <p className="u-text-sm u-text-secondary">
             Las notificaciones push todavía no están configuradas en este sistema.
           </p>
         )}
         {push.status === 'ready' && (
           <>
-            <p style={{ fontSize: 13, color: 'var(--color-text-secondary)', marginBottom: 12 }}>
+            <p className="u-text-sm u-text-secondary u-mb-12">
               Recibí avisos del sistema aunque no tengas SIGER4 abierto: cursos nuevos, documentos,
               cambios de estado y notificaciones importantes.
             </p>
@@ -549,14 +552,14 @@ export function AjustesPage() {
             )}
 
             {push.diagnostic === 'stale' && (
-              <p style={{ fontSize: 12, color: 'var(--color-text-secondary)', marginBottom: 8 }}>
+              <p className="u-text-xs u-text-secondary u-mb-8">
                 Este dispositivo tenía notificaciones activadas, pero la suscripción ya no es válida
                 (puede pasar si reinstalaste la PWA, o si estuvo mucho tiempo sin usarse). Reactivala
                 para seguir recibiendo avisos.
               </p>
             )}
             {push.diagnostic === 'other_profile' && (
-              <p style={{ fontSize: 12, color: 'var(--color-text-secondary)', marginBottom: 8 }}>
+              <p className="u-text-xs u-text-secondary u-mb-8">
                 Esta suscripción estaba asociada a otra sesión en este mismo dispositivo. Activala de nuevo
                 para vincularla a tu usuario.
               </p>
@@ -573,8 +576,7 @@ export function AjustesPage() {
                 </button>
                 <button
                   type="button"
-                  className="btn btn-outlined btn-block"
-                  style={{ marginTop: 8 }}
+                  className="btn btn-outlined btn-block u-mt-8"
                   disabled={push.loading}
                   onClick={() => push.reactivate()}
                 >
@@ -586,9 +588,9 @@ export function AjustesPage() {
                 {push.loading ? 'Activando…' : 'Activar notificaciones push'}
               </button>
             )}
-            {push.error && <p className="field-error" style={{ marginTop: 8 }}>{push.error}</p>}
+            {push.error && <p className="field-error u-mt-8">{push.error}</p>}
             {push.permission === 'denied' && (
-              <p style={{ fontSize: 12, color: 'var(--color-text-muted)', fontStyle: 'italic', marginTop: 8 }}>
+              <p className="u-text-xs u-text-muted u-mt-8" style={{ fontStyle: 'italic' }}>
                 Bloqueaste los permisos de notificaciones para este sitio. Para activarlas, habilitalas desde la
                 configuración del navegador.
               </p>
@@ -598,26 +600,25 @@ export function AjustesPage() {
 
         <button
           type="button"
-          className="btn btn-outlined btn-block"
-          style={{ marginTop: 12 }}
+          className="btn btn-outlined btn-block u-mt-12"
           disabled={testingNotification}
           onClick={handleTestNotification}
         >
           {testingNotification ? 'Probando…' : isAdmin ? 'Probar push server-side' : 'Probar mi notificación'}
         </button>
         {isAdmin && (
-          <p style={{ fontSize: 12, color: 'var(--color-text-muted)', marginTop: 4 }}>
+          <p className="u-text-xs u-text-muted u-mt-4">
             Crea una notificación real y espera a que el dispatcher server-side (no el navegador) confirme el envío del push —
             prueba lo mismo que recibirías con la app cerrada.
           </p>
         )}
         {testNotificationResult === 'ok' && (
-          <p style={{ fontSize: 12, color: 'var(--color-success)', marginTop: 8 }}>
+          <p className="u-text-xs u-text-success u-mt-8">
             Notificación interna creada correctamente. Revisá /notificaciones.
           </p>
         )}
         {testNotificationResult === 'error' && (
-          <p className="field-error" style={{ marginTop: 8 }}>
+          <p className="field-error u-mt-8">
             No pudimos crear la notificación de prueba.
           </p>
         )}
@@ -661,7 +662,7 @@ export function AjustesPage() {
           </p>
         )}
         {testNotificationResult === 'ok' && push.status === 'ready' && !push.subscribed && (
-          <p style={{ fontSize: 12, color: 'var(--color-text-muted)', marginTop: 4 }}>
+          <p className="u-text-xs u-text-muted u-mt-4">
             Notificaciones push desactivadas en este dispositivo: no vas a recibir el push aunque el servidor lo envíe.
           </p>
         )}
@@ -675,26 +676,26 @@ export function AjustesPage() {
             backend nunca puede saber esto por sí solo. */}
         {push.status === 'ready' && localPushDiagnosticLoaded && (
           <div style={{ marginTop: 12, padding: 10, borderRadius: 'var(--radius-lg)', background: 'var(--color-surface-subtle)' }}>
-            <p style={{ fontSize: 12, fontWeight: 600, marginBottom: 6 }}>Último push recibido en este dispositivo</p>
+            <p className="u-text-xs u-fw-600" style={{ marginBottom: 6 }}>Último push recibido en este dispositivo</p>
             {!localPushDiagnostic && (
-              <p style={{ fontSize: 12, color: 'var(--color-text-muted)' }}>
+              <p className="u-text-xs u-text-muted">
                 Este service worker todavía no registró haber recibido ningún push (probá el botón de arriba con la app en
                 segundo plano, o esperá a la próxima notificación real).
               </p>
             )}
             {localPushDiagnostic && (
-              <div style={{ display: 'flex', flexDirection: 'column', gap: 4, fontSize: 12 }}>
+              <div className="u-flex u-flex-col u-gap-4 u-text-xs">
                 <div>Recibido: {new Date(localPushDiagnostic.push_event_received_at).toLocaleString('es-AR')}</div>
                 <div>Título: {localPushDiagnostic.notification_title ?? '(sin título)'}</div>
                 {!localPushDiagnostic.payload_valid_json && (
-                  <div style={{ color: 'var(--color-danger)' }}>
+                  <div className="u-text-danger">
                     El payload recibido no era JSON válido — se mostró un título/cuerpo genérico como respaldo.
                   </div>
                 )}
                 {localPushDiagnostic.show_notification_succeeded ? (
-                  <div style={{ color: 'var(--color-success)' }}>La notificación se mostró correctamente en este dispositivo.</div>
+                  <div className="u-text-success">La notificación se mostró correctamente en este dispositivo.</div>
                 ) : (
-                  <div style={{ color: 'var(--color-danger)' }}>
+                  <div className="u-text-danger">
                     El service worker recibió el push pero showNotification() falló
                     {localPushDiagnostic.show_notification_error ? `: ${localPushDiagnostic.show_notification_error}` : '.'}
                   </div>
@@ -702,7 +703,7 @@ export function AjustesPage() {
                 {testPushResult?.attempted &&
                   testPushResult.notificationId &&
                   localPushDiagnostic.notification_id === testPushResult.notificationId && (
-                    <div style={{ color: 'var(--color-text-muted)', fontSize: 12 }}>
+                    <div className="u-text-muted u-text-xs">
                       {/* Solo se muestra cuando el push local registrado ES el de esta
                           prueba (mismo notification_id) -- evita comparar contra un push
                           viejo que no tiene nada que ver con la prueba recién hecha. */}
@@ -715,7 +716,7 @@ export function AjustesPage() {
                   testPushResult.ok &&
                   testPushResult.sent > 0 &&
                   localPushDiagnostic.notification_id !== testPushResult.notificationId && (
-                    <div style={{ color: 'var(--color-danger)', fontSize: 12 }}>
+                    <div className="u-text-danger u-text-xs">
                       El servidor confirmó el envío de esta prueba, pero el service worker de este dispositivo todavía no
                       registró haberla recibido. Probá "Actualizar" en unos segundos, o esto puede indicar que el push no
                       llegó al navegador.
@@ -725,8 +726,7 @@ export function AjustesPage() {
             )}
             <button
               type="button"
-              className="btn btn-outlined"
-              style={{ fontSize: 12, padding: '4px 10px', marginTop: 8 }}
+              className="btn btn-outlined u-text-xs u-mt-8" style={{ padding: '4px 10px' }}
               onClick={() => void loadLocalPushDiagnostic()}
             >
               Actualizar
@@ -743,36 +743,35 @@ export function AjustesPage() {
           <>
             <button
               type="button"
-              className="btn btn-outlined btn-block"
-              style={{ marginTop: 12 }}
+              className="btn btn-outlined btn-block u-mt-12"
               onClick={handleTogglePushDiagnostics}
             >
               {pushDiagnosticsOpen ? 'Ocultar diagnóstico de push' : 'Ver diagnóstico de push'}
             </button>
             {pushDiagnosticsOpen && (
-              <div style={{ marginTop: 8 }}>
-                {loadingPushDiagnostics && <p style={{ fontSize: 12, color: 'var(--color-text-secondary)' }}>Cargando…</p>}
+              <div className="u-mt-8">
+                {loadingPushDiagnostics && <p className="u-text-xs u-text-secondary">Cargando…</p>}
                 {pushDiagnosticsError && <p className="field-error">{pushDiagnosticsError}</p>}
                 {!loadingPushDiagnostics && !pushDiagnosticsError && (
                   <>
-                    <p style={{ fontSize: 12, marginBottom: 8 }}>
+                    <p className="u-text-xs u-mb-8">
                       Suscripciones activas (todos tus dispositivos):{' '}
                       <strong>{pushSubscriptionCount ?? 0}</strong>
                     </p>
                     {pushDiagnosticsRows.length === 0 && (
-                      <p style={{ fontSize: 12, color: 'var(--color-text-muted)' }}>Todavía no tenés notificaciones propias.</p>
+                      <p className="u-text-xs u-text-muted">Todavía no tenés notificaciones propias.</p>
                     )}
                     {pushDiagnosticsRows.length > 0 && (
-                      <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
+                      <div className="u-flex u-flex-col u-gap-6">
                         {pushDiagnosticsRows.map((row) => (
                           <div key={row.notification_id} style={{ fontSize: 12, borderBottom: '1px solid var(--color-border)', paddingBottom: 6 }}>
-                            <div style={{ fontWeight: 600 }}>
+                            <div className="u-fw-600">
                               {row.notification_title}{' '}
                               <span style={{ fontWeight: 400, color: 'var(--color-text-muted)', fontSize: 10 }}>
                                 ({SCOPE_LABELS[row.notification_scope] ?? row.notification_scope})
                               </span>
                             </div>
-                            <div style={{ color: 'var(--color-text-muted)' }}>
+                            <div className="u-text-muted">
                               {new Date(row.notification_created_at).toLocaleString('es-AR')} —{' '}
                               {row.push_status === 'not_attempted' &&
                                 `no se pudo intentar (${row.push_error_message ?? 'falta configuración'})`}
@@ -793,26 +792,26 @@ export function AjustesPage() {
                         ver seccion 7 del pedido. Sirve para detectar un
                         endpoint atado a un perfil equivocado (dispositivo
                         compartido/de prueba, ver migración 0088). */}
-                    <p style={{ fontSize: 12, fontWeight: 600, marginTop: 16, marginBottom: 8 }}>
+                    <p className="u-text-xs u-fw-600 u-mt-16 u-mb-8">
                       Suscripciones de todos los usuarios ({pushSubscriptionsAdmin.length})
                     </p>
                     {pushSubscriptionCountsByProfile.length > 0 && (
-                      <p style={{ fontSize: 12, color: 'var(--color-text-muted)', marginBottom: 8 }}>
+                      <p className="u-text-xs u-text-muted u-mb-8">
                         Por usuario: {pushSubscriptionCountsByProfile.map((c) => `${c.profile_full_name} (${c.subscription_count})`).join(', ')}
                       </p>
                     )}
                     {pushSubscriptionsAdmin.length === 0 && (
-                      <p style={{ fontSize: 12, color: 'var(--color-text-muted)' }}>No hay suscripciones registradas.</p>
+                      <p className="u-text-xs u-text-muted">No hay suscripciones registradas.</p>
                     )}
                     {pushSubscriptionsAdmin.length > 0 && (
-                      <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
+                      <div className="u-flex u-flex-col u-gap-6">
                         {pushSubscriptionsAdmin.map((row) => (
                           <div key={row.subscription_id} style={{ fontSize: 12, borderBottom: '1px solid var(--color-border)', paddingBottom: 6 }}>
-                            <div style={{ fontWeight: 600 }}>{row.profile_full_name}</div>
-                            <div style={{ color: 'var(--color-text-muted)' }}>
+                            <div className="u-fw-600">{row.profile_full_name}</div>
+                            <div className="u-text-muted">
                               {row.endpoint_short} · {row.user_agent ?? 'sin user agent'}
                             </div>
-                            <div style={{ color: 'var(--color-text-muted)' }}>
+                            <div className="u-text-muted">
                               actualizada: {new Date(row.updated_at).toLocaleString('es-AR')}
                             </div>
                           </div>
@@ -827,10 +826,10 @@ export function AjustesPage() {
                         Configuración del sistema más abajo). */}
                     {pushInfraDiagnostics && (
                       <>
-                        <p style={{ fontSize: 12, fontWeight: 600, marginTop: 16, marginBottom: 8 }}>
+                        <p className="u-text-xs u-fw-600 u-mt-16 u-mb-8">
                           Infraestructura del dispatcher
                         </p>
-                        <div style={{ display: 'flex', flexDirection: 'column', gap: 4, fontSize: 12 }}>
+                        <div className="u-flex u-flex-col u-gap-4 u-text-xs">
                           <div>
                             project_url:{' '}
                             <strong style={{ color: pushInfraDiagnostics.project_url_configured ? 'var(--color-success)' : 'var(--color-danger)' }}>
@@ -849,7 +848,7 @@ export function AjustesPage() {
                               {pushInfraDiagnostics.pg_net_installed ? 'instalada' : 'no instalada'}
                             </strong>
                           </div>
-                          <div style={{ color: 'var(--color-text-muted)' }}>
+                          <div className="u-text-muted">
                             Llamadas a pg_net (últimos 7 días): {pushInfraDiagnostics.recent_requests_count}
                             {pushInfraDiagnostics.recent_responses_count != null &&
                               ` · respuestas registradas: ${pushInfraDiagnostics.recent_responses_count}`}
@@ -857,7 +856,7 @@ export function AjustesPage() {
                               ` · con error: ${pushInfraDiagnostics.recent_error_count}`}
                           </div>
                           {pushInfraDiagnostics.last_response_at && (
-                            <div style={{ color: 'var(--color-text-muted)' }}>
+                            <div className="u-text-muted">
                               {pushInfraDiagnostics.last_response_is_historical
                                 ? 'Última respuesta (histórica, no necesariamente el estado actual): '
                                 : 'Última respuesta (reciente, refleja el estado actual): '}
@@ -883,21 +882,21 @@ export function AjustesPage() {
                             const status = describePushInfraStatus(pushInfraDiagnostics)
                             if (!status) return null
                             return (
-                              <p style={{ color: 'var(--color-danger)', marginTop: 4 }}>
+                              <p className="u-text-danger u-mt-4">
                                 {status.message}
                                 {status.action && <><br />{status.action}</>}
                               </p>
                             )
                           })()}
                           {(!pushInfraDiagnostics.project_url_configured || !pushInfraDiagnostics.cron_shared_secret_configured) && (
-                            <p style={{ color: 'var(--color-danger)', marginTop: 4 }}>
+                            <p className="u-text-danger u-mt-4">
                               Configurá los valores faltantes en "Configuración del sistema" más abajo. El
                               cron_shared_secret guardado ahí debe coincidir exactamente con el secreto{' '}
                               <code>CRON_SHARED_SECRET</code> de la Edge Function send-push-system.
                             </p>
                           )}
 
-                          <div style={{ marginTop: 8 }}>
+                          <div className="u-mt-8">
                             <button
                               type="button"
                               className="btn btn-outlined btn-sm"
@@ -906,7 +905,7 @@ export function AjustesPage() {
                             >
                               {runningAuthTest ? 'Probando…' : 'Probar autorización'}
                             </button>
-                            <p style={{ fontSize: 12, color: 'var(--color-text-muted)', marginTop: 4 }}>
+                            <p className="u-text-xs u-text-muted u-mt-4">
                               Llama a send-push-system con un ID inexistente (nunca manda un push real) para confirmar
                               en el momento si el secreto está sincronizado, sin esperar a la próxima notificación.
                             </p>
@@ -939,8 +938,8 @@ export function AjustesPage() {
       <div className="section-header">
         <h2 className="section-title">Recordatorio semanal</h2>
       </div>
-      <div className="card-solid" style={{ marginBottom: 20 }}>
-        <p style={{ fontSize: 13, color: 'var(--color-text-secondary)', marginBottom: 12 }}>
+      <div className="card-solid u-mb-20">
+        <p className="u-text-sm u-text-secondary u-mb-12">
           Todos los lunes al mediodía, SIGER4 envía un recordatorio institucional para revisar
           cargas pendientes y documentación. Podés desactivarlo si no lo querés recibir.
         </p>
@@ -956,7 +955,7 @@ export function AjustesPage() {
               ? 'Desactivar recordatorio semanal'
               : 'Activar recordatorio semanal'}
         </button>
-        {weeklyReminderError && <p className="field-error" style={{ marginTop: 8 }}>{weeklyReminderError}</p>}
+        {weeklyReminderError && <p className="field-error u-mt-8">{weeklyReminderError}</p>}
       </div>
 
       {isAdmin && (
@@ -964,8 +963,8 @@ export function AjustesPage() {
           <div className="section-header">
             <h2 className="section-title">Resumen semanal administrativo</h2>
           </div>
-          <div className="card-solid" style={{ marginBottom: 20 }}>
-            <p style={{ fontSize: 13, color: 'var(--color-text-secondary)', marginBottom: 12 }}>
+          <div className="card-solid u-mb-20">
+            <p className="u-text-sm u-text-secondary u-mb-12">
               Todos los lunes, además del recordatorio institucional, Informática recibe un resumen
               con cuarteles en rojo/amarillo del semáforo, cuarteles sin actividad reciente,
               solicitudes de préstamo pendientes/vencidas, documentos nuevos y altas/bajas de
@@ -983,21 +982,21 @@ export function AjustesPage() {
                   ? 'Desactivar resumen semanal administrativo'
                   : 'Activar resumen semanal administrativo'}
             </button>
-            {weeklyAdminSummaryError && <p className="field-error" style={{ marginTop: 8 }}>{weeklyAdminSummaryError}</p>}
+            {weeklyAdminSummaryError && <p className="field-error u-mt-8">{weeklyAdminSummaryError}</p>}
           </div>
 
           <div className="section-header">
             <h2 className="section-title">Versión / actualización de la app (informática)</h2>
           </div>
-          <div className="card-solid" style={{ marginBottom: 20 }}>
-            <p style={{ fontSize: 12, color: 'var(--color-text-secondary)', marginBottom: 4 }}>
+          <div className="card-solid u-mb-20">
+            <p className="u-text-xs u-text-secondary u-mb-4">
               Versión: <code style={{ fontFamily: 'var(--font-mono)' }}>{__SIGER4_APP_VERSION__}</code> · Build:{' '}
               <code style={{ fontFamily: 'var(--font-mono)' }}>{__SIGER4_BUILD_VERSION__}</code>
             </p>
-            <p style={{ fontSize: 12, color: 'var(--color-text-muted)', marginBottom: 12 }}>
+            <p className="u-text-xs u-text-muted u-mb-12">
               Compilado: {new Date(__SIGER4_BUILD_TIME__).toLocaleString('es-AR', { dateStyle: 'medium', timeStyle: 'short' })}
             </p>
-            <p style={{ fontSize: 12, color: 'var(--color-text-secondary)', marginBottom: 12 }}>
+            <p className="u-text-xs u-text-secondary u-mb-12">
               Cuando hay una versión nueva disponible, aparece un aviso arriba de la pantalla para
               actualizar cuando quieras (ya no se recarga sola sin avisar). Si un dispositivo puntual
               parece estar corriendo una versión vieja (compará el build de arriba con el último
@@ -1007,8 +1006,8 @@ export function AjustesPage() {
             <button type="button" className="btn btn-outlined btn-block" disabled={clearingCache} onClick={() => void handleClearCacheAndReload()}>
               {clearingCache ? 'Limpiando…' : 'Actualizar app / limpiar caché'}
             </button>
-            {clearCacheError && <p className="field-error" style={{ marginTop: 8 }}>{clearCacheError}</p>}
-            <p style={{ fontSize: 12, color: 'var(--color-text-muted)', marginTop: 8 }}>
+            {clearCacheError && <p className="field-error u-mt-8">{clearCacheError}</p>}
+            <p className="u-text-xs u-text-muted u-mt-8">
               Si esto no alcanza, cerrá la PWA por completo (deslizarla fuera de la lista de apps
               recientes en Android, no solo minimizarla) y volvé a abrirla.
             </p>
@@ -1018,15 +1017,15 @@ export function AjustesPage() {
         </>
       )}
 
-      <div className="card" style={{ marginBottom: 20 }}>
-        <h2 className="section-title" style={{ marginBottom: 10 }}>
+      <div className="card u-mb-20">
+        <h2 className="section-title u-mb-10">
           Institucional
         </h2>
-        <div style={{ display: 'flex', alignItems: 'center', gap: 16, marginBottom: 12 }}>
+        <div className="u-flex u-items-center u-gap-16 u-mb-12">
           <img src="/logos/logo-escuela.png" alt="SIGER4" style={{ height: 40, borderRadius: 'var(--radius-lg)' }} />
           <img src="/logos/logo-informatica.png" alt="Dpto. Informática y Estadística R4" style={{ height: 40, borderRadius: 'var(--radius-lg)' }} />
         </div>
-        <p className="field-help" style={{ margin: 0 }}>
+        <p className="field-help u-m-0">
           SIGER4 funciona desde la computadora y el celular, también para subir documentos y fotos. Si el
           celular recarga la página mientras elegís un archivo, tus datos se conservan: solo hay que elegirlo de nuevo.
         </p>

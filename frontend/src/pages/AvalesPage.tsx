@@ -22,6 +22,7 @@ import { useSchoolAvalesAccess } from '../hooks/useSchoolAvalesAccess'
 import type { AvalesDepartment, SchoolAvalDocument } from '../types/database'
 import { useAuth } from '../hooks/useAuth'
 import { useConfirm } from '../hooks/useConfirm'
+import { SkeletonList } from '../components/ui/SkeletonList'
 
 type BusyAction = 'open' | 'download' | 'restore'
 type ReasonModal = { kind: 'archive' | 'delete'; doc: SchoolAvalDocument } | null
@@ -279,11 +280,11 @@ export function AvalesPage() {
         </div>
       )}
 
-      {loading && <div className="loading-state" role="status">Cargando avales…</div>}
+      {loading && <SkeletonList label="Cargando avales…" />}
 
       {!loading && loadError && (
         <div className="empty-state">
-          <p className="field-error" style={{ marginBottom: 12 }}>
+          <p className="field-error u-mb-12">
             {loadError}
           </p>
           <button type="button" className="btn btn-outlined" onClick={() => setReloadKey((k) => k + 1)}>
@@ -331,12 +332,12 @@ export function AvalesPage() {
           )}
 
           {selectedDepartment && !selectedDepartment.is_active && (
-            <p className="field-help" style={{ marginBottom: 12 }}>
+            <p className="field-help u-mb-12">
               Este departamento está inactivo en la sección Departamentos: sus avales se pueden consultar, pero no admite cargas nuevas.
             </p>
           )}
           {selectedDepartment?.can_manage && (
-            <p className="field-help" style={{ marginBottom: 12, fontSize: 13 }}>
+            <p className="field-help u-mb-12 u-text-sm">
               {selectedDepartment.description && <>{selectedDepartment.description} · </>}
               {selectedDepartment.coordinator_name
                 ? <>Coordinador: <strong>{selectedDepartment.coordinator_name}</strong>{selectedDepartment.is_my_department ? ' (vos)' : ''}</>

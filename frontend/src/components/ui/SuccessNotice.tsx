@@ -7,7 +7,7 @@ export function SuccessNotice({ message, onClose, tone = 'success' }: { message:
   return (
     <div className={`alert ${tone === 'warning' ? 'alert-warning' : 'alert-success'}`} role="status">
       <span className="alert-content">{message}</span>
-      <button type="button" className="btn btn-ghost btn-icon btn-sm" aria-label="Cerrar aviso" onClick={onClose} style={{ color: 'inherit' }}>
+      <button type="button" className="btn btn-ghost btn-icon btn-sm u-text-inherit" aria-label="Cerrar aviso" onClick={onClose}>
         <Icon name="close" size={14} />
       </button>
     </div>

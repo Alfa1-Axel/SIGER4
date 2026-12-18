@@ -71,7 +71,7 @@ export function EscalateModal({ alert, yellowStations, preselected, onClose, onD
   return (
     <AlertModal title="Pasar a alerta roja" onClose={onClose} wide locked={busy}>
       <form onSubmit={submit} noValidate>
-        <p className="modal-body" style={{ marginTop: 0 }}>
+        <p className="modal-body u-mt-0">
           Los cuarteles elegidos reciben una alerta roja distinta a la amarilla. Los que ya confirmaron la amarilla conservan su ficha de recursos.
         </p>
         <fieldset className="ra-fieldset">

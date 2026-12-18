@@ -188,8 +188,8 @@ export function VehiculoFormPage() {
       <p className="page-subtitle">Datos del móvil del cuartel.</p>
 
       {!loading && (status === 'vendido' || status === 'transferido' || status === 'baja') && (
-        <div className="card" style={{ marginBottom: 16 }}>
-          <p style={{ fontSize: 13 }}>
+        <div className="card u-mb-16">
+          <p className="u-text-sm">
             Este móvil está dado de baja de la flota ({STATUS_OPTIONS.find((o) => o.value === status)?.label ?? status}).
             Podés seguir editando sus datos, pero el estado solo se cambia desde el detalle del cuartel.
           </p>
@@ -283,7 +283,7 @@ export function VehiculoFormPage() {
           {status !== 'vendido' && status !== 'transferido' && status !== 'baja' && (
             <div className="field">
               <label>Estado</label>
-              <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+              <div className="u-flex u-gap-8 u-wrap">
                 {STATUS_OPTIONS.map((option) => (
                   <button
                     key={option.value}

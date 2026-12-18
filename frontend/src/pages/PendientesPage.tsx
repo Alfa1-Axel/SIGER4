@@ -2,6 +2,7 @@ import { Link } from 'react-router-dom'
 import { AppShell } from '../components/layout/AppShell'
 import { Icon } from '../components/ui/Icon'
 import { PRIORITY_LABEL, usePendientes } from '../hooks/usePendientes'
+import { SkeletonList } from '../components/ui/SkeletonList'
 
 // Pendientes: todo lo que necesita una acción del usuario, según su rol y su
 // alcance, agrupado por módulo. Se llega desde el Inicio ("Ver todos"); no
@@ -23,7 +24,7 @@ export function PendientesPage() {
             : 'Lo que necesita tu atención, según tu rol y tu alcance.'}
       </p>
 
-      {loading && <div className="loading-state" role="status">Revisando pendientes…</div>}
+      {loading && <SkeletonList label="Revisando pendientes…" />}
       {!loading && failed && (
         <div className="alert alert-warning" role="status">
           No pudimos revisar todos tus pendientes. Probá de nuevo en unos segundos.
@@ -37,7 +38,7 @@ export function PendientesPage() {
           </span>
           <div>
             <strong>No tenés pendientes</strong>
-            <p style={{ margin: 0, fontSize: 13, color: 'var(--color-text-secondary)' }}>Cuando algo necesite tu acción, aparece acá.</p>
+            <p className="u-m-0 u-text-sm u-text-secondary">Cuando algo necesite tu acción, aparece acá.</p>
           </div>
         </div>
       )}

@@ -25,6 +25,7 @@ import {
   type EntityLookup,
 } from '../lib/audit/humanize'
 import { describeSupabaseError } from '../lib/api/errors'
+import { SkeletonList } from '../components/ui/SkeletonList'
 
 function actionBadgeClass(action: string): string {
   const a = action.toLowerCase()
@@ -53,7 +54,7 @@ function TechnicalJson({ oldValue, newValue }: { oldValue: unknown; newValue: un
         {open ? 'Ocultar datos técnicos' : 'Ver datos técnicos'}
       </button>
       {open && (
-        <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap', marginTop: 8 }}>
+        <div className="u-flex u-gap-12 u-wrap u-mt-8">
           <pre
             style={{
               flex: 1,
@@ -102,7 +103,7 @@ function AuditLogDetail({ log, lookup }: { log: AuditLogRow; lookup: EntityLooku
 
   return (
     <div style={{ padding: '12px 16px', background: 'var(--color-surface-subtle)', borderTop: '1px solid var(--color-border)' }}>
-      <div style={{ display: 'flex', flexWrap: 'wrap', gap: 12, marginBottom: 10, fontSize: 12, color: 'var(--color-text-secondary)' }}>
+      <div className="u-flex u-wrap u-gap-12 u-mb-10 u-text-xs u-text-secondary">
         <span>
           <strong>Regional:</strong> {log.region?.name ?? '—'}
         </span>
@@ -113,19 +114,19 @@ function AuditLogDetail({ log, lookup }: { log: AuditLogRow; lookup: EntityLooku
           <strong>Cuartel:</strong> {log.station?.name ?? '—'}
         </span>
         {log.reason && (
-          <span style={{ overflowWrap: 'anywhere', minWidth: 0 }}>
+          <span className="u-wrap-anywhere u-min-w-0">
             <strong>Motivo:</strong> {log.reason}
           </span>
         )}
       </div>
 
       {diffs.length === 0 ? (
-        <p style={{ fontSize: 12, color: 'var(--color-text-muted)', fontStyle: 'italic', margin: 0 }}>
+        <p className="u-text-xs u-text-muted u-m-0" style={{ fontStyle: 'italic' }}>
           No hay campos con cambios registrados para este evento.
         </p>
       ) : (
         <div style={{ overflowX: 'auto' }}>
-          <table className="data-table" style={{ minWidth: 480, fontSize: 13 }}>
+          <table className="data-table u-text-sm" style={{ minWidth: 480 }}>
             <thead>
               <tr>
                 <th>Campo</th>
@@ -136,7 +137,7 @@ function AuditLogDetail({ log, lookup }: { log: AuditLogRow; lookup: EntityLooku
             <tbody>
               {diffs.map((diff) => (
                 <tr key={diff.field}>
-                  <td style={{ fontWeight: 600 }}>{diff.label}</td>
+                  <td className="u-fw-600">{diff.label}</td>
                   <td style={{ color: diff.changed ? 'var(--color-danger)' : undefined, background: diff.changed ? 'var(--color-danger-soft)' : undefined }}>
                     {diff.before}
                   </td>
@@ -263,9 +264,9 @@ export function AuditoriaPage() {
       <h1 className="page-title">Auditoría</h1>
       <p className="page-subtitle">Quién hizo qué, cuándo y sobre qué registro. Exclusiva del Dpto. Informática y Estadística R4.</p>
 
-      <div className="card-solid" style={{ marginBottom: 20 }}>
-        <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap' }}>
-          <div className="field" style={{ flex: 1, minWidth: 140 }}>
+      <div className="card-solid u-mb-20">
+        <div className="u-flex u-gap-12 u-wrap">
+          <div className="field u-grow-140">
             <label htmlFor="dateFrom">Desde</label>
             <input
               id="dateFrom"
@@ -277,7 +278,7 @@ export function AuditoriaPage() {
               }}
             />
           </div>
-          <div className="field" style={{ flex: 1, minWidth: 140 }}>
+          <div className="field u-grow-140">
             <label htmlFor="dateTo">Hasta</label>
             <input
               id="dateTo"
@@ -289,7 +290,7 @@ export function AuditoriaPage() {
               }}
             />
           </div>
-          <div className="field" style={{ flex: 1, minWidth: 160 }}>
+          <div className="field u-grow-160">
             <label htmlFor="actorFilter">Usuario</label>
             <select
               id="actorFilter"
@@ -307,7 +308,7 @@ export function AuditoriaPage() {
               ))}
             </select>
           </div>
-          <div className="field" style={{ flex: 1, minWidth: 140 }}>
+          <div className="field u-grow-140">
             <label htmlFor="actionFilter">Acción</label>
             <select
               id="actionFilter"
@@ -325,7 +326,7 @@ export function AuditoriaPage() {
               ))}
             </select>
           </div>
-          <div className="field" style={{ flex: 1, minWidth: 140 }}>
+          <div className="field u-grow-140">
             <label htmlFor="tableFilter">Tabla / módulo</label>
             <select
               id="tableFilter"
@@ -345,8 +346,8 @@ export function AuditoriaPage() {
           </div>
         </div>
 
-        <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap' }}>
-          <div className="field" style={{ flex: 1, minWidth: 140 }}>
+        <div className="u-flex u-gap-12 u-wrap">
+          <div className="field u-grow-140">
             <label htmlFor="regionFilter">Regional</label>
             <select
               id="regionFilter"
@@ -366,7 +367,7 @@ export function AuditoriaPage() {
               ))}
             </select>
           </div>
-          <div className="field" style={{ flex: 1, minWidth: 140 }}>
+          <div className="field u-grow-140">
             <label htmlFor="subsedeFilter">Subsede</label>
             <select
               id="subsedeFilter"
@@ -385,7 +386,7 @@ export function AuditoriaPage() {
               ))}
             </select>
           </div>
-          <div className="field" style={{ flex: 1, minWidth: 140 }}>
+          <div className="field u-grow-140">
             <label htmlFor="stationFilter">Cuartel</label>
             <select
               id="stationFilter"
@@ -426,7 +427,7 @@ export function AuditoriaPage() {
       )}
 
 
-      {loading && <div className="loading-state" role="status">Cargando auditoría…</div>}
+      {loading && <SkeletonList label="Cargando auditoría…" />}
       {!loading && logs.length === 0 && <div className="empty-state">No hay eventos de auditoría para estos filtros.</div>}
 
       {logs.length > 0 && (
@@ -449,7 +450,7 @@ export function AuditoriaPage() {
                 <Fragment key={log.id}>
                   <tr>
                     <td className="col-nowrap" data-label="Fecha/hora">{formatDateTime(log.created_at)}</td>
-                    <td data-label="Evento" style={{ maxWidth: 360, overflowWrap: 'anywhere' }}>
+                    <td data-label="Evento" className="u-wrap-anywhere" style={{ maxWidth: 360 }}>
                       {buildEventSummary(log.actor?.full_name ?? null, log.action, log.table_name, entityDisplayName(log))}
                     </td>
                     <td data-label="Acción">
@@ -484,11 +485,11 @@ export function AuditoriaPage() {
       )}
 
       {(page > 0 || hasMore) && (
-        <div style={{ display: 'flex', justifyContent: 'center', gap: 12, marginTop: 16 }}>
+        <div className="u-flex u-gap-12 u-mt-16" style={{ justifyContent: 'center' }}>
           <button type="button" className="btn btn-outlined" disabled={page === 0} onClick={() => setPage((p) => Math.max(0, p - 1))}>
             Anterior
           </button>
-          <span style={{ fontSize: 12, color: 'var(--color-text-secondary)', alignSelf: 'center' }}>Página {page + 1}</span>
+          <span className="u-text-xs u-text-secondary" style={{ alignSelf: 'center' }}>Página {page + 1}</span>
           <button type="button" className="btn btn-outlined" disabled={!hasMore} onClick={() => setPage((p) => p + 1)}>
             Siguiente
           </button>

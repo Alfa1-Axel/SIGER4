@@ -158,13 +158,13 @@ export function DepartamentoMiembroFormPage() {
           <strong>{created.departments.join(', ')}</strong>. Compartile esta contraseña temporal por un canal seguro (no queda guardada en ningún lado del
           sistema). El sistema le va a exigir cambiarla apenas ingrese.
         </p>
-        <div className="card-solid" style={{ marginBottom: 20, wordBreak: 'break-all' }}>
+        <div className="card-solid u-mb-20" style={{ wordBreak: 'break-all' }}>
           <code>{created.password}</code>
         </div>
-        <p className="field-help" style={{ marginBottom: 20 }}>
+        <p className="field-help u-mb-20">
           Para modificar datos de usuario o la contraseña más adelante, consultá a Informática y Estadística.
         </p>
-        <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap' }}>
+        <div className="u-flex u-gap-12 u-wrap">
           <button type="button" className="btn btn-primary" onClick={() => copyPassword(created.password)}>
             {copied ? 'Contraseña copiada' : 'Copiar contraseña'}
           </button>
@@ -226,7 +226,7 @@ export function DepartamentoMiembroFormPage() {
           {single ? (
             <div className="field">
               <span className="field-label">Departamento</span>
-              <p style={{ margin: 0, fontWeight: 600 }}>{departments[0].name}</p>
+              <p className="u-m-0 u-fw-600">{departments[0].name}</p>
             </div>
           ) : (
             <DepartmentChecklist
@@ -245,11 +245,11 @@ export function DepartamentoMiembroFormPage() {
           <legend className="form-section-title">3. Acceso</legend>
           <p className="form-section-help">Contraseña temporal para el primer ingreso. Compartila por un canal seguro.</p>
           <div className="field">
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-              <label htmlFor="password" style={{ marginBottom: 0 }}>
+            <div className="u-flex u-justify-between u-items-center">
+              <label htmlFor="password" className="u-mb-0">
                 Contraseña temporal
               </label>
-              <button type="button" className="link-muted" style={{ fontSize: 12 }} onClick={handleGeneratePassword}>
+              <button type="button" className="link-muted u-text-xs" onClick={handleGeneratePassword}>
                 Generar automáticamente
               </button>
             </div>
@@ -276,7 +276,7 @@ export function DepartamentoMiembroFormPage() {
               autoComplete="new-password"
             />
           </div>
-          <p style={{ fontSize: 12, color: 'var(--color-text-muted)', marginTop: -8, marginBottom: 16 }}>
+          <p className="u-text-xs u-text-muted u-mt-n8 u-mb-16">
             La persona deberá cambiar esta contraseña la primera vez que ingrese: no va a poder usar el resto del sistema hasta hacerlo.
           </p>
         </fieldset>
@@ -290,7 +290,7 @@ export function DepartamentoMiembroFormPage() {
         <button type="submit" className="btn btn-primary btn-block" disabled={submitting}>
           {submitting ? 'Creando…' : 'Crear miembro'}
         </button>
-        <p className="field-help" style={{ marginTop: 12 }}>
+        <p className="field-help u-mt-12">
           Una vez creado, para modificar sus datos o su contraseña consultá a Informática y Estadística.
         </p>
       </form>

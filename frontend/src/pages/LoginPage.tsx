@@ -86,7 +86,7 @@ export function LoginPage() {
   const busy = submitting || passkeyBusy
 
   return (
-    <div className="login-page">
+    <main className="login-page">
       <div className="login-card">
         <div className="login-logos">
           <img src="/logos/logo-escuela.png" alt="SIGER4" />
@@ -146,13 +146,13 @@ export function LoginPage() {
               </button>
             </div>
             {capsLock && (
-              <p id="caps-warning" className="field-help" style={{ color: 'var(--color-warning)' }}>
+              <p id="caps-warning" className="field-help u-text-warning">
                 Bloq Mayús está activado.
               </p>
             )}
           </div>
 
-          <label className="check-row" style={{ marginBottom: 16 }}>
+          <label className="check-row u-mb-16">
             <input type="checkbox" checked={rememberEmail} onChange={(e) => setRememberEmail(e.target.checked)} disabled={busy} />
             Recordar mi email en este dispositivo
           </label>
@@ -196,6 +196,6 @@ export function LoginPage() {
         <SupportContact variant="inline" />
       </div>
       <Footer />
-    </div>
+    </main>
   )
 }

@@ -11,6 +11,7 @@ import type { DepartmentBasic, DepartmentReport, VisibleDepartment } from '../ty
 import { useAuth } from '../hooks/useAuth'
 import { useNavigationNotice } from '../hooks/useNavigationNotice'
 import { describeSupabaseError } from '../lib/api/errors'
+import { SkeletonList } from '../components/ui/SkeletonList'
 
 export function DepartamentosPage() {
   const { isAdmin, isDepartmentOnly } = useAuth()
@@ -149,16 +150,16 @@ export function DepartamentosPage() {
           <div className="section-header">
             <h2 className="section-title">Últimos informes</h2>
           </div>
-          <div className="card row-list" style={{ marginBottom: 20 }}>
+          <div className="card row-list u-mb-20">
             {recentReports.map((r) => (
               <Link key={r.id} to={`/departamentos/informes/${r.id}`} className="row-item">
-                <div style={{ minWidth: 0 }}>
+                <div className="u-min-w-0">
                   <div className="row-item-title">{r.title}</div>
                   <div className="row-item-meta">
                     {departments.find((d) => d.id === r.department_id)?.name ?? 'Departamento'} · {r.created_by_name ?? 'usuario eliminado'}
                   </div>
                 </div>
-                <span className="badge badge-info" style={{ flexShrink: 0 }}>
+                <span className="badge badge-info u-shrink-0">
                   {DEPARTMENT_REPORT_TYPE_LABEL[r.report_type]}
                 </span>
               </Link>
@@ -171,7 +172,7 @@ export function DepartamentosPage() {
         <div className="alert alert-danger" role="alert">{error}</div>
       )}
 
-      {loading && <div className="loading-state" role="status">Cargando departamentos…</div>}
+      {loading && <SkeletonList label="Cargando departamentos…" />}
       {!loading && !error && departments.length === 0 && directory.length === 0 && (
         <div className="empty-state empty-state-action">
           {isAdmin ? (
@@ -185,20 +186,20 @@ export function DepartamentosPage() {
           ) : (
             <>
               <span>No coordinás ningún departamento ni sos miembro de uno.</span>
-              <span style={{ fontSize: 13 }}>Si deberías estar en uno, pedile a su coordinador o a Informática y Estadística que te sume.</span>
+              <span className="u-text-sm">Si deberías estar en uno, pedile a su coordinador o a Informática y Estadística que te sume.</span>
             </>
           )}
         </div>
       )}
 
       {sections.map((section) => (
-        <div key={section.key} style={{ marginBottom: 20 }}>
+        <div key={section.key} className="u-mb-20">
           {(sections.length > 1 || recentReports.length > 0) && (
             <div className="section-header">
               <h2 className="section-title">{section.title}</h2>
             </div>
           )}
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+          <div className="u-flex u-flex-col u-gap-12">
             {section.items.map((department) => (
               <Link
                 key={department.id}
@@ -206,17 +207,17 @@ export function DepartamentosPage() {
                 className="card-solid"
                 style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 12, textDecoration: 'none', color: 'inherit' }}
               >
-                <div style={{ flex: 1, minWidth: 0 }}>
+                <div className="u-grow-0">
                   <h3 style={{ margin: '0 0 4px', fontSize: 15 }}>{department.name}</h3>
                   {department.description && (
-                    <p style={{ margin: '0 0 8px', fontSize: 13, color: 'var(--color-text-secondary)' }}>{department.description}</p>
+                    <p className="u-text-sm u-text-secondary" style={{ margin: '0 0 8px' }}>{department.description}</p>
                   )}
-                  <p style={{ margin: 0, fontSize: 12, color: 'var(--color-text-muted)' }}>
+                  <p className="u-m-0 u-text-xs u-text-muted">
                     {department.coordinator_profile_id ? `Coordinador: ${department.coordinator_name ?? 'asignado'}` : 'Sin coordinador'} ·{' '}
                     {department.member_count === 1 ? '1 miembro' : `${department.member_count} miembros`}
                   </p>
                 </div>
-                <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: 6, flexShrink: 0 }}>
+                <div className="u-flex u-flex-col u-gap-6 u-shrink-0" style={{ alignItems: 'flex-end' }}>
                   {department.my_relation === 'coordinador' && <span className="badge badge-info">Coordinás</span>}
                   {department.my_relation === 'integrante' && <span className="badge badge-info">Sos miembro</span>}
                   <span className={`badge ${department.is_active ? 'badge-success' : 'badge-danger'}`}>
@@ -230,11 +231,11 @@ export function DepartamentosPage() {
       ))}
 
       {!loading && showGeneralSection && (
-        <div style={{ marginBottom: 20 }}>
+        <div className="u-mb-20">
           <div className="section-header">
             <h2 className="section-title">{generalTitle}</h2>
           </div>
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+          <div className="u-flex u-flex-col u-gap-12">
             {generalOnly.map((department) => (
               <Link
                 key={department.id}
@@ -242,12 +243,12 @@ export function DepartamentosPage() {
                 className="card-solid"
                 style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 12, textDecoration: 'none', color: 'inherit' }}
               >
-                <div style={{ flex: 1, minWidth: 0 }}>
+                <div className="u-grow-0">
                   <h3 style={{ margin: '0 0 4px', fontSize: 15, overflowWrap: 'anywhere' }}>{department.name}</h3>
                   {department.description && (
-                    <p style={{ margin: '0 0 8px', fontSize: 13, color: 'var(--color-text-secondary)', overflowWrap: 'anywhere' }}>{department.description}</p>
+                    <p className="u-text-sm u-text-secondary u-wrap-anywhere" style={{ margin: '0 0 8px' }}>{department.description}</p>
                   )}
-                  <p style={{ margin: 0, fontSize: 12, color: 'var(--color-text-muted)' }}>
+                  <p className="u-m-0 u-text-xs u-text-muted">
                     {department.coordinator_name ? `Coordinador: ${department.coordinator_name}` : 'Sin coordinador'}
                   </p>
                 </div>

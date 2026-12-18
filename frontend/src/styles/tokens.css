@@ -1,0 +1,289 @@
+/* ============================================================
+   SIGER4 - Tokens de diseño
+   ============================================================
+   Única fuente de colores, tipografía, espaciado, formas, sombras, capas y tiempos de movimiento de la aplicación. Los
+   componentes (styles.css) y el sistema de movimiento (motion.css) solo usan estos valores: ningún color, duración ni medida
+   suelta en un componente ni en un estilo en línea.
+
+   Dirección visual: institucional, técnica y sobria. Superficies neutras de tono frío (apenas azuladas), un solo color de acción
+   (el azul institucional del logo SIGER4) y el rojo reservado para peligro, acciones destructivas y alertas reales. El ámbar
+   comunica preparación o advertencia; el verde, confirmación. Ningún color se usa como decoración.
+
+   Reglas del sistema (las verifica tests/backend/release/tokens-check.mjs en ambos temas):
+   - Todo par texto/fondo cumple WCAG AA (4.5:1); el borde de los campos y el anillo de foco cumplen 3:1 contra su fondo.
+   - Radios moderados (4/6/8 px). Sombras solo en elementos flotantes (modales, menú lateral, menús); las tarjetas se separan
+     con borde.
+   - El modo oscuro es una elección manual de la persona (botón del encabezado, ver hooks/useTheme.ts): redefine estos mismos
+     tokens, nunca clases propias.
+   - Los tiempos de movimiento salen de aquí y se anulan con "reducir movimiento" (motion.css). */
+
+:root {
+  /* ---- Tipografía ---- */
+  --font-sans: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-mono: 'JetBrains Mono', 'Courier New', monospace;
+  --text-2xs: 11px;
+  --text-xs: 12px;
+  --text-sm: 13px;
+  --text-md: 14px;
+  --text-base: 15px;
+  --text-lg: 16px;
+  --text-xl: 18px;
+  --text-2xl: 22px;
+  --text-3xl: 28px;
+  --leading-tight: 1.25;
+  --leading-normal: 1.5;
+
+  /* ---- Espaciado (grilla de 4 px) ---- */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+
+  /* ---- Forma ---- */
+  --radius-sm: 4px;
+  --radius-md: 6px;
+  --radius-lg: 8px;
+  --radius-full: 999px;
+
+  /* ---- Elevación: solo para elementos flotantes ---- */
+  --shadow-sm: 0 1px 2px rgba(16, 24, 40, 0.05);
+  --shadow-md: 0 4px 12px rgba(16, 24, 40, 0.08);
+  --shadow-lg: 0 12px 32px rgba(16, 24, 40, 0.16);
+
+  /* ---- Medidas ---- */
+  --control-height: 36px;
+  --control-height-sm: 30px;
+  --sidebar-width: 240px;
+  --header-height: 56px;
+
+  /* ---- Capas (z-index): contenido y mapa 0-10 < botón flotante < encabezado < menú lateral móvil < hoja de formulario <
+     modales < avisos del sistema < pantalla de alerta (siempre por encima de todo) ---- */
+  --z-fab: 25;
+  --z-header: 100;
+  --z-drawer-backdrop: 9000;
+  --z-drawer: 9010;
+  --z-sheet: 9800;
+  --z-modal: 10000;
+  --z-banner: 10010;
+  --z-banner-top: 10020;
+  --z-alert: 10030;
+
+  /* ---- Movimiento: toda animación de la aplicación sale de estos valores ----
+     inmediato (80-120 ms): respuesta a un toque; rápido (140-180 ms): cambios de estado y menús; normal (200-260 ms): paneles,
+     pantallas y avisos; énfasis (300-420 ms): confirmaciones y cambios importantes. Se mueve con transform y opacity. */
+  --dur-instant: 100ms;
+  --dur-fast: 160ms;
+  --dur-normal: 220ms;
+  --dur-emphasis: 360ms;
+  /* Indicadores de carga (giro y pulso del relleno): son bucles, no entradas; con "reducir movimiento" el giro se enlentece y el pulso se detiene. */
+  --dur-spin: 700ms;
+  --dur-loop: 1400ms;
+  /* Espera antes de mostrar un relleno de carga: una carga más rápida no deja ni un parpadeo. */
+  --delay-loading: 150ms;
+  --ease-standard: cubic-bezier(0.4, 0, 0.2, 1);
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-in: cubic-bezier(0.4, 0, 1, 1);
+  --motion-shift: 8px;
+  --motion-shift-lg: 20px;
+  --motion-scale-in: 0.97;
+  --motion-press: 0.97;
+  --motion-pulse-red: 1.8s;
+  --motion-pulse-yellow: 2.8s;
+  /* Nombres anteriores (los usan las reglas del módulo de alertas): mismos valores que los de arriba. */
+  --motion-fast: var(--dur-fast);
+  --motion-normal: var(--dur-normal);
+  --motion-slow: var(--dur-emphasis);
+  --motion-ease-out: var(--ease-out);
+  --motion-ease-in: var(--ease-in);
+  --motion-ease-inout: var(--ease-standard);
+
+  /* ---- Superficies y bordes ---- */
+  --color-bg-app: #eef2f7;
+  --color-surface: #ffffff;
+  --color-surface-raised: #ffffff;
+  --color-surface-subtle: #f6f8fc;
+  --color-surface-hover: #edf2f8;
+  --color-surface-pressed: #dfe7f1;
+  --color-border: #d5dde8;
+  --color-border-strong: #b7c3d3;
+  --color-input-border: #818b99;
+
+  /* ---- Texto ---- */
+  --color-text-primary: #152033;
+  --color-text-secondary: #46536a;
+  --color-text-muted: #5a6980;
+  --color-text-disabled: #8b939e;
+
+  /* ---- Acción principal (azul institucional) ---- */
+  --color-primary: #284f86;
+  --color-primary-hover: #203f6c;
+  --color-primary-soft: #e6edf8;
+  --color-primary-soft-text: #1f3f6b;
+  --color-on-primary: #ffffff;
+  --color-link: #284f86;
+
+  /* ---- Identidad: encabezado y menú lateral. En modo claro llevan el azul institucional; en modo oscuro quedan como el
+     resto de las superficies. Contrastes (WCAG): blanco sobre #284f86 8.2:1; texto secundario sobre #f1f5fb 6.9:1. ---- */
+  --color-header-bg: #284f86;
+  --color-header-fg: #ffffff;
+  --color-header-hover: rgba(255, 255, 255, 0.14);
+  --color-header-border: #203f6c;
+  --color-header-accent: #5b8bd0;
+  --color-header-badge-border: #ffffff;
+  --color-sidebar-bg: #f1f5fb;
+  --color-sidebar-border: #d9e2ef;
+  --color-sidebar-hover: #e2eaf5;
+  --color-sidebar-active-bg: #284f86;
+  --color-sidebar-active-fg: #ffffff;
+
+  /* ---- Acento institucional (rojo): marca y avisos puntuales ---- */
+  --color-accent: #b3261e;
+  --color-accent-fill: #b3261e;
+
+  /* ---- Estados ---- */
+  --color-success: #1f6e45;
+  --color-success-soft: #e5f3eb;
+  --color-success-border: #b9dcc7;
+  --color-warning: #8a5300;
+  --color-warning-soft: #fcf1d9;
+  --color-warning-border: #ecd39a;
+  --color-danger: #b42318;
+  --color-danger-fill: #b42318;
+  --color-danger-hover: #951c13;
+  --color-danger-soft: #fcebea;
+  --color-danger-border: #f1c3bf;
+  --color-info: #245289;
+  --color-info-soft: #e7f0f9;
+  --color-info-border: #bdd2ea;
+
+  /* ---- Foco, deshabilitado, capas translúcidas ---- */
+  --color-focus-ring: #3b6fb5;
+  --color-focus-ring-soft: rgba(59, 111, 181, 0.22);
+  --color-disabled-bg: #eef1f4;
+  --color-overlay: rgba(16, 22, 30, 0.5);
+  /* Visor de fotos y velos sobre imágenes: oscuros en ambos temas. */
+  --color-overlay-strong: rgba(10, 14, 19, 0.88);
+  --color-scrim: rgba(10, 14, 19, 0.4);
+  --color-on-overlay: #ffffff;
+  --color-on-accent: #ffffff;
+  --color-on-danger: #ffffff;
+  /* Fondo de reproductores de video: negro en ambos temas. */
+  --color-media-bg: #000000;
+
+  /* ---- Alertas Regionales: la roja y la amarilla se reconocen a primera vista en ambos temas. El texto sobre cada fondo
+     cumple 4.5:1 (blanco sobre rojo 5.9:1, oscuro sobre amarillo 9:1). Son colores de alerta: no se usan como decoración. ---- */
+  --alert-red: #c62818;
+  --alert-on-red: #ffffff;
+  --alert-yellow: #f2b01e;
+  --alert-on-yellow: #2a1c00;
+  /* Velos de las tarjetas de alerta (íconos y contadores sobre el fondo de alerta). */
+  --alert-veil-on-red: rgba(255, 255, 255, 0.2);
+  --alert-veil-on-yellow: rgba(42, 28, 0, 0.14);
+  --alert-shade-on-red: rgba(0, 0, 0, 0.22);
+  --alert-strong-surface: rgba(255, 255, 255, 0.95);
+
+  /* ---- Mapa: colores categóricos de puntos de referencia. Son fijos en ambos temas porque se dibujan sobre las teselas del
+     mapa, que siempre son claras. Apagados, pero distinguibles entre sí. ---- */
+  --map-ref-ruta: #b7791f;
+  --map-ref-industrial: #6b5ca5;
+  --map-ref-rio: #2b7bb9;
+  --map-ref-riesgo: #b42318;
+  --map-ref-estrategico: #2f855a;
+  --map-ref-otro: #6b7280;
+  /* Lugares relevantes y abastecimiento (v1.14.0). Abastecimiento va en un azul grisáceo neutro a propósito: ningún color de
+     punto sugiere que haya agua disponible; el estado se lee en la ficha. */
+  --map-ref-lugar: #a8552a;
+  --map-ref-abastecimiento: #4a6685;
+  --map-marker-outline: #1b222c;
+  --select-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%235a6980' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+
+  color-scheme: light;
+}
+
+:root[data-theme='dark'] {
+  /* Tema oscuro: azul grafito, no negro. Los fondos llevan el mismo matiz azul del tema claro y se separan por escalones de
+     luminosidad (fondo < superficie < superficie elevada), los bordes se ven sobre cada uno y los estados (hover, presionado,
+     seleccionado) se distinguen del reposo. El azul institucional se aclara lo justo para que el blanco sobre él siga
+     cumpliendo 4.5:1. */
+  --color-bg-app: #0f1620;
+  --color-surface: #172130;
+  --color-surface-raised: #1e2a3c;
+  --color-surface-subtle: #1b2638;
+  --color-surface-hover: #243349;
+  --color-surface-pressed: #2d3f5a;
+  /* Divisores 1.5:1 y bordes de tarjetas y listas 2.4:1 sobre la superficie; los controles (campos y botones con borde) usan
+     --color-input-border, 3:1. */
+  --color-border: #2f3f57;
+  --color-border-strong: #475b7c;
+  --color-input-border: #6d83a4;
+
+  --color-text-primary: #e8eef7;
+  --color-text-secondary: #b6c3d6;
+  --color-text-muted: #90a1b9;
+  --color-text-disabled: #67788f;
+
+  --color-primary: #3868b0;
+  --color-primary-hover: #3f73bf;
+  --color-primary-soft: #1a2e4d;
+  --color-primary-soft-text: #bdd3f2;
+  --color-on-primary: #ffffff;
+  --color-link: #8db4ec;
+
+  /* Identidad: el encabezado y el menú lateral conservan un azul propio (más profundo que las superficies) con una línea de
+     acento del color de acción. */
+  --color-header-bg: #112036;
+  --color-header-fg: #e8eef7;
+  --color-header-hover: rgba(255, 255, 255, 0.1);
+  --color-header-border: #263a57;
+  --color-header-accent: #3868b0;
+  --color-header-badge-border: #112036;
+  --color-sidebar-bg: #121c2c;
+  --color-sidebar-border: #26364e;
+  --color-sidebar-hover: #1b2a40;
+  --color-sidebar-active-bg: #203b66;
+  --color-sidebar-active-fg: #dbe8fb;
+
+  --color-accent: #ea6c64;
+  --color-accent-fill: #c0392b;
+
+  --color-success: #66c796;
+  --color-success-soft: #12291f;
+  --color-success-border: #235a3d;
+  --color-warning: #e6b05a;
+  --color-warning-soft: #2b2412;
+  --color-warning-border: #5d4821;
+  --color-danger: #f2837b;
+  --color-danger-fill: #b8352c;
+  --color-danger-hover: #c8433a;
+  --color-danger-soft: #331c20;
+  --color-danger-border: #62303a;
+  --color-info: #8db4ec;
+  --color-info-soft: #172b45;
+  --color-info-border: #2c4c78;
+
+  --color-focus-ring: #82aee6;
+  --color-focus-ring-soft: rgba(130, 174, 230, 0.3);
+  --color-disabled-bg: #1c2739;
+  --color-overlay: rgba(4, 8, 14, 0.66);
+  --alert-red: #cf3427;
+  --alert-yellow: #e9ad27;
+  --select-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%2390a1b9' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.3);
+  --shadow-md: 0 4px 12px rgba(0, 0, 0, 0.35);
+  --shadow-lg: 0 12px 32px rgba(0, 0, 0, 0.5);
+
+  color-scheme: dark;
+}
+
+/* Pantallas táctiles: los controles suben a 44px (campos, botones) y 40px (los chicos y los chips) para que sean cómodos de
+   tocar. El encabezado conserva 40px para no perder lugar en el celular. */
+@media (pointer: coarse) {
+  :root {
+    --control-height: 44px;
+    --control-height-sm: 40px;
+  }
+}

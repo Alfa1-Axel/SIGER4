@@ -1,7 +1,7 @@
 {
   "name": "SIGER4",
   "private": true,
-  "version": "1.22.0",
+  "version": "1.23.0",
   "type": "module",
   "description": "SIGER4 - Sistema Informático de GEstión de la Regional 4",
   "workspaces": [
@@ -12,12 +12,14 @@
     "build": "npm run build --workspace frontend --",
     "preview": "npm run preview --workspace frontend --",
     "lint": "npm run lint --workspace frontend --",
-    "test": "npm run test:backend && npm run test:frontend && npm run test:alerts",
+    "test": "npm run test:backend && npm run test:frontend && npm run test:alerts && npm run test:shell && npm run test:motion",
     "test:frontend": "npm run test:ui --",
     "test:backend": "npm run test:release && npm run test:db",
     "test:ui": "node tests/frontend/ui/check.mjs",
     "test:alerts": "node tests/frontend/ui/alerts-flow.mjs",
-    "test:release": "node tests/backend/release/check.mjs && node tests/backend/release/alerts-check.mjs && node tests/backend/release/alerts-app-check.mjs",
+    "test:shell": "node tests/frontend/ui/shell-flow.mjs",
+    "test:motion": "node tests/frontend/ui/motion-flow.mjs",
+    "test:release": "node tests/backend/release/check.mjs && node tests/backend/release/alerts-check.mjs && node tests/backend/release/alerts-app-check.mjs && node tests/backend/release/tokens-check.mjs",
     "test:db": "node tests/backend/db/run.mjs",
     "security:check": "node backend/scripts/security-check.mjs",
     "release:announce": "node backend/scripts/announce-release.mjs"

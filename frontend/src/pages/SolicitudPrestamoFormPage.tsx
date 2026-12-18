@@ -166,8 +166,8 @@ export function SolicitudPrestamoFormPage() {
       </p>
 
       {blocker ? (
-        <div className="card" role="status" style={{ marginBottom: 16 }}>
-          <p style={{ margin: 0, fontSize: 14 }}>{blocker}</p>
+        <div className="card u-mb-16" role="status">
+          <p className="u-m-0 u-text-md">{blocker}</p>
         </div>
       ) : (
         <form onSubmit={handleSubmit} className="card-solid" noValidate>

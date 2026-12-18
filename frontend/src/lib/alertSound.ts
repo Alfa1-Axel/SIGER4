@@ -8,10 +8,49 @@
 // sistema con la notificación push) y se retoma al volver, si la alerta sigue sin confirmar.
 //
 // Lo que NO hace ni promete (límites de una PWA): el navegador solo deja sonar después de que la persona tocó la pantalla al
-// menos una vez en la sesión; no pasa por encima del modo silencio ni de "No molestar"; con la aplicación cerrada o en segundo
-// plano el sonido lo pone el sistema para la notificación push, no esta función.
+// menos una vez en la sesión; no pasa por encima del modo silencio ni de "No molestar"; no cambia el volumen del aparato (suena por
+// el volumen de multimedia); con la aplicación cerrada o en segundo plano el sonido lo pone el sistema para la notificación push,
+// no esta función.
+//
+// Es un complemento: la persona puede apagarlo en Mi perfil y ajustes (opción propia, guardada en este aparato) y nunca condiciona
+// ni demora la confirmación. Con "reducir movimiento" activado en el aparato, la vibración no se repite en bucle: se hace una vez al
+// aparecer la alerta.
 
 type AlertSoundLevel = 'amarilla' | 'roja'
+
+// Opción propia del sonido dentro de la aplicación (no del sistema): por defecto encendido.
+const SOUND_OPTION_KEY = 'siger4-alert-sound'
+export const ALERT_SOUND_OPTION_EVENT = 'siger4-alert-sound-option'
+
+export function isAlertSoundEnabled(): boolean {
+  try {
+    return localStorage.getItem(SOUND_OPTION_KEY) !== 'off'
+  } catch {
+    return true
+  }
+}
+
+export function setAlertSoundEnabled(enabled: boolean): void {
+  try {
+    localStorage.setItem(SOUND_OPTION_KEY, enabled ? 'on' : 'off')
+  } catch {
+    // sin almacenamiento: la opción vale solo hasta recargar
+  }
+  if (!enabled) stopAlertSound()
+  try {
+    window.dispatchEvent(new Event(ALERT_SOUND_OPTION_EVENT))
+  } catch {
+    // ignorar
+  }
+}
+
+function prefersReducedMotion(): boolean {
+  try {
+    return typeof window !== 'undefined' && typeof window.matchMedia === 'function' && window.matchMedia('(prefers-reduced-motion: reduce)').matches
+  } catch {
+    return false
+  }
+}
 
 let context: AudioContext | null = null
 let timer: number | null = null
@@ -67,26 +106,28 @@ function vibrate(pattern: number | number[]) {
   }
 }
 
-function cycle(level: AlertSoundLevel) {
+function cycle(level: AlertSoundLevel, first: boolean) {
   try {
-    playCycle(level)
+    playCycle(level, first)
   } catch {
     // un fallo de audio nunca rompe la pantalla
   }
 }
 
-function playCycle(level: AlertSoundLevel) {
+function playCycle(level: AlertSoundLevel, first: boolean) {
+  // La vibración va aparte del sonido: se hace aunque el audio no esté habilitado, salvo que el aparato pida reducir el movimiento
+  // (entonces una sola vez, al aparecer la alerta).
+  if (first || !prefersReducedMotion()) vibrate(level === 'roja' ? [700, 200, 700, 200, 700] : [400, 150, 400])
+  if (!isAlertSoundEnabled()) return
   const ctx = getContext()
   if (!ctx || ctx.state !== 'running') return
   if (level === 'roja') {
     // Sirena: 960 Hz / 640 Hz, cuatro tonos de 0,35 s cada 1,6 s.
     for (let i = 0; i < 4; i += 1) beep(ctx, i % 2 === 0 ? 960 : 640, i * 0.38, 0.36, 'sawtooth', 0.22)
-    vibrate([700, 200, 700, 200, 700])
   } else {
     // Dos pitidos agudos cada 3 segundos.
     beep(ctx, 1320, 0, 0.18, 'sine', 0.2)
     beep(ctx, 1320, 0.28, 0.18, 'sine', 0.2)
-    vibrate([400, 150, 400])
   }
 }
 
@@ -97,8 +138,8 @@ function clearTimer() {
 
 function runTimer(level: AlertSoundLevel) {
   clearTimer()
-  cycle(level)
-  timer = window.setInterval(() => cycle(level), level === 'roja' ? 1600 : 3000)
+  cycle(level, true)
+  timer = window.setInterval(() => cycle(level, false), level === 'roja' ? 1600 : 3000)
 }
 
 // En segundo plano se calla (y deja de vibrar); al volver a la aplicación, si la alerta sigue ahí, retoma.
@@ -137,6 +178,7 @@ export function stopAlertSound(): void {
 // Tono corto de "listo" (confirmaste la recepción, enviaste la ficha).
 export function playDoneTone(): void {
   try {
+    if (!isAlertSoundEnabled()) return
     const ctx = getContext()
     if (!ctx || ctx.state !== 'running') return
     beep(ctx, 660, 0, 0.12, 'sine', 0.15)

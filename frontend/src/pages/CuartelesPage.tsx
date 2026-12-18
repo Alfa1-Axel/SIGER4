@@ -8,6 +8,7 @@ import { fetchStationCompliance, COMPLIANCE_STATUS_BADGE, COMPLIANCE_STATUS_LABE
 import type { Station, StationBasic, StationCompliance, StationStatus, Subsede } from '../types/database'
 import { useAuth } from '../hooks/useAuth'
 import { describeSupabaseError } from '../lib/api/errors'
+import { SkeletonList } from '../components/ui/SkeletonList'
 
 const STATUS_LABEL: Record<StationStatus, string> = {
   operativo: 'Operativo',
@@ -78,7 +79,7 @@ export function CuartelesPage() {
           : 'Los cuarteles de la Regional 4, con su ficha institucional: ubicación, contacto y autoridades.'}
       </p>
 
-      <div className="search-input" style={{ marginBottom: 12 }}>
+      <div className="search-input u-mb-12">
         <Icon name="search" size={16} />
         <input
           placeholder="Nombre, zona o dirección…"
@@ -88,7 +89,7 @@ export function CuartelesPage() {
         />
       </div>
 
-      <div style={{ display: 'flex', gap: 8, marginBottom: 20, flexWrap: 'wrap' }}>
+      <div className="u-flex u-gap-8 u-mb-20 u-wrap">
         {(['todos', 'operativo', 'no_operativo'] as const).map((status) => (
           <button
             key={status}
@@ -102,7 +103,7 @@ export function CuartelesPage() {
         ))}
       </div>
 
-      <div style={{ display: 'flex', gap: 8, marginBottom: 20, flexWrap: 'wrap' }}>
+      <div className="u-flex u-gap-8 u-mb-20 u-wrap">
         <button
           type="button"
           onClick={() => setSubsedeFilter('todas')}
@@ -128,12 +129,12 @@ export function CuartelesPage() {
         <div className="alert alert-danger" role="alert">{error}</div>
       )}
 
-      {loading && <div className="loading-state" role="status">Cargando cuarteles…</div>}
+      {loading && <SkeletonList label="Cargando cuarteles…" />}
       {!loading && !error && filtered.length === 0 && (
         <div className="empty-state">No encontramos cuarteles con esa búsqueda o filtro.</div>
       )}
 
-      <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
+      <div className="u-flex u-flex-col u-gap-16">
         {filtered.map((station) => {
           const internal = accessible.get(station.id)
           const stationCompliance = complianceByStationId.get(station.id)
@@ -144,9 +145,9 @@ export function CuartelesPage() {
             className="card-solid"
             style={{ textDecoration: 'none', color: 'inherit', display: 'block' }}
           >
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 8 }}>
-              <div style={{ minWidth: 0 }}>
-                <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginBottom: 8 }}>
+            <div className="u-flex u-justify-between u-items-start u-gap-8">
+              <div className="u-min-w-0">
+                <div className="u-flex u-gap-6 u-wrap u-mb-8">
                   <span className={`badge ${STATUS_BADGE[station.status]}`}>{STATUS_LABEL[station.status]}</span>
                   {internal && stationCompliance && (
                     <span className={`badge ${COMPLIANCE_STATUS_BADGE[stationCompliance.compliance_status]}`}>
@@ -155,10 +156,10 @@ export function CuartelesPage() {
                   )}
                 </div>
                 <h3 style={{ margin: '0 0 2px', fontSize: 16, overflowWrap: 'anywhere' }}>{station.name}</h3>
-                <p style={{ margin: 0, fontSize: 12, color: 'var(--color-text-secondary)', overflowWrap: 'anywhere' }}>
+                <p className="u-m-0 u-text-xs u-text-secondary u-wrap-anywhere">
                   {station.address ?? station.zone ?? 'Sin dirección registrada'}
                 </p>
-                <p style={{ margin: '2px 0 0', fontSize: 12, color: 'var(--color-text-muted)' }}>
+                <p className="u-text-xs u-text-muted" style={{ margin: '2px 0 0' }}>
                   {station.subsede_name ?? 'Sin subsede'}
                 </p>
               </div>
@@ -177,18 +178,18 @@ export function CuartelesPage() {
                 }}
               >
                 <div title="Total de efectivos">
-                  <div style={{ fontWeight: 700 }}>{String(internal.personnel_count).padStart(2, '0')}</div>
-                  <div style={{ fontSize: 12, color: 'var(--color-text-muted)' }}>EFECTIVOS</div>
+                  <div className="u-fw-700">{String(internal.personnel_count).padStart(2, '0')}</div>
+                  <div className="u-text-xs u-text-muted">EFECTIVOS</div>
                 </div>
                 <div>
-                  <div style={{ fontWeight: 700 }}>{String(internal.vehicles_count).padStart(2, '0')}</div>
-                  <div style={{ fontSize: 12, color: 'var(--color-text-muted)' }}>MÓVILES</div>
+                  <div className="u-fw-700">{String(internal.vehicles_count).padStart(2, '0')}</div>
+                  <div className="u-text-xs u-text-muted">MÓVILES</div>
                 </div>
                 <div>
-                  <div style={{ fontWeight: 700, color: 'var(--color-link)' }}>
+                  <div className="u-fw-700" style={{ color: 'var(--color-link)' }}>
                     {internal.response_time_minutes != null ? `${internal.response_time_minutes}min` : '—'}
                   </div>
-                  <div style={{ fontSize: 12, color: 'var(--color-text-muted)' }}>RESPUESTA</div>
+                  <div className="u-text-xs u-text-muted">RESPUESTA</div>
                 </div>
               </div>
             )}

@@ -141,19 +141,19 @@ export function SystemSettingsSection() {
       <div className="section-header">
         <h2 className="section-title">Configuración del sistema (informática)</h2>
       </div>
-      <div className="card-solid" style={{ marginBottom: 20 }}>
-        <p style={{ fontSize: 13, color: 'var(--color-text-secondary)', marginBottom: 12 }}>
+      <div className="card-solid u-mb-20">
+        <p className="u-text-sm u-text-secondary u-mb-12">
           Datos que necesitan las tareas automáticas (recordatorio semanal, resumen administrativo,
           purga de documentos) para poder disparar el push real. No se pueden configurar desde el SQL
           Editor de Supabase (no tiene tu sesión real) — se guardan acá, bajo tu usuario.
         </p>
 
-        {loading && <p style={{ fontSize: 13, color: 'var(--color-text-secondary)' }}>Cargando…</p>}
+        {loading && <p className="u-text-sm u-text-secondary">Cargando…</p>}
         {loadError && <p className="field-error">{loadError}</p>}
 
         {!loading && !loadError && (
           <>
-            <form onSubmit={handleSaveProjectUrl} className="field" style={{ marginBottom: 16 }}>
+            <form onSubmit={handleSaveProjectUrl} className="field u-mb-16">
               <label htmlFor="projectUrl">URL del proyecto (project_url)</label>
               <input
                 id="projectUrl"
@@ -161,20 +161,20 @@ export function SystemSettingsSection() {
                 onChange={(e) => setProjectUrl(e.target.value)}
                 placeholder="https://tu-proyecto.supabase.co"
               />
-              <p style={{ fontSize: 12, color: 'var(--color-text-muted)', margin: '4px 0 8px' }}>
+              <p className="u-text-xs u-text-muted" style={{ margin: '4px 0 8px' }}>
                 No es un dato secreto (viaja igual en cada request). Estado actual:{' '}
                 {settings.find((s) => s.key === 'project_url')?.configured ? 'configurado' : 'sin configurar'}.
               </p>
               <button type="submit" className="btn btn-outlined" disabled={savingProjectUrl || !projectUrl.trim()}>
                 {savingProjectUrl ? 'Guardando…' : 'Guardar project_url'}
               </button>
-              {projectUrlError && <p className="field-error" style={{ marginTop: 8 }}>{projectUrlError}</p>}
+              {projectUrlError && <p className="field-error u-mt-8">{projectUrlError}</p>}
               {projectUrlSaved && (
-                <p style={{ fontSize: 12, color: 'var(--color-success)', marginTop: 8 }}>Guardado correctamente.</p>
+                <p className="u-text-xs u-text-success u-mt-8">Guardado correctamente.</p>
               )}
             </form>
 
-            <form onSubmit={handleSaveCronSecret} className="field" style={{ marginBottom: 8 }}>
+            <form onSubmit={handleSaveCronSecret} className="field u-mb-8">
               <label htmlFor="cronSecret">Secreto compartido de cron (cron_shared_secret)</label>
               <div
                 className={`badge ${cronSecretRow?.configured ? 'badge-success' : 'badge-warning'}`}
@@ -189,7 +189,7 @@ export function SystemSettingsSection() {
                 onChange={(e) => setCronSecretInput(e.target.value)}
                 placeholder={cronSecretRow?.configured ? 'Dejar en blanco para no cambiarlo — escribí uno nuevo para reemplazarlo' : 'Pegá acá el mismo valor que configuraste como CRON_SHARED_SECRET'}
               />
-              <p style={{ fontSize: 12, color: 'var(--color-text-muted)', margin: '4px 0 8px' }}>
+              <p className="u-text-xs u-text-muted" style={{ margin: '4px 0 8px' }}>
                 Nunca se muestra el valor guardado, ni siquiera acá — solo si está configurado o no.
                 Tiene que ser exactamente el mismo string que el secreto <code>CRON_SHARED_SECRET</code>{' '}
                 de la Edge Function <code>send-push-system</code> (<code>npx supabase secrets set
@@ -198,9 +198,9 @@ export function SystemSettingsSection() {
               <button type="submit" className="btn btn-outlined" disabled={savingCronSecret || !cronSecretInput.trim()}>
                 {savingCronSecret ? 'Guardando…' : 'Guardar secreto'}
               </button>
-              {cronSecretError && <p className="field-error" style={{ marginTop: 8 }}>{cronSecretError}</p>}
+              {cronSecretError && <p className="field-error u-mt-8">{cronSecretError}</p>}
               {cronSecretSaved && (
-                <p style={{ fontSize: 12, color: 'var(--color-success)', marginTop: 8 }}>Guardado correctamente.</p>
+                <p className="u-text-xs u-text-success u-mt-8">Guardado correctamente.</p>
               )}
             </form>
           </>
@@ -210,8 +210,8 @@ export function SystemSettingsSection() {
       <div className="section-header">
         <h2 className="section-title">Diagnóstico de push semanal (informática)</h2>
       </div>
-      <div className="card-solid" style={{ marginBottom: 20 }}>
-        <p style={{ fontSize: 13, color: 'var(--color-text-secondary)', marginBottom: 12 }}>
+      <div className="card-solid u-mb-20">
+        <p className="u-text-sm u-text-secondary u-mb-12">
           Confirma, para el recordatorio semanal y el resumen administrativo de los últimos 7 días, si
           el job de cron corrió, si se creó la notificación interna, y si esa notificación llegó a
           intentar el push real.
@@ -219,24 +219,24 @@ export function SystemSettingsSection() {
         <button type="button" className="btn btn-outlined btn-block" disabled={checkingDiagnostics} onClick={() => void handleCheckDiagnostics()}>
           {checkingDiagnostics ? 'Consultando…' : 'Revisar últimos 7 días'}
         </button>
-        {diagnosticsError && <p className="field-error" style={{ marginTop: 8 }}>{diagnosticsError}</p>}
+        {diagnosticsError && <p className="field-error u-mt-8">{diagnosticsError}</p>}
 
         {cronDiagnostics !== null && (
-          <div style={{ marginTop: 12, fontSize: 12, color: 'var(--color-text-secondary)' }}>
-            <p style={{ marginBottom: 4 }}>
+          <div className="u-mt-12 u-text-xs u-text-secondary">
+            <p className="u-mb-4">
               <strong>Job de cron ({WEEKLY_JOB_NAME}):</strong>{' '}
               {!cronDiagnostics[0]?.jobExists
                 ? 'no está programado en pg_cron — la migración 0036 no llegó a crearlo, o fue eliminado.'
                 : `programado (${cronDiagnostics[0].schedule}), ${cronDiagnostics[0].active ? 'activo' : 'desactivado'}.`}
             </p>
             {cronDiagnostics[0]?.jobExists && cronDiagnostics[0]?.runStart === null && (
-              <p style={{ color: 'var(--color-warning)' }}>
+              <p className="u-text-warning">
                 El job existe pero no tiene ninguna corrida registrada todavía — puede ser normal si se
                 creó hace menos de una semana.
               </p>
             )}
             {cronDiagnostics[0]?.jobExists && cronDiagnostics[0]?.runStart !== null && (
-              <p style={{ marginBottom: 4 }}>
+              <p className="u-mb-4">
                 Última corrida: {formatDateTime(cronDiagnostics[0].runStart)} —{' '}
                 <span style={{ color: cronDiagnostics[0].runStatus === 'succeeded' ? 'var(--color-success)' : 'var(--color-danger)' }}>
                   {cronDiagnostics[0].runStatus ?? '—'}
@@ -248,14 +248,14 @@ export function SystemSettingsSection() {
         )}
 
         {reminderDiagnostics !== null && (
-          <div style={{ marginTop: 12, fontSize: 12, color: 'var(--color-text-secondary)' }}>
-            <p style={{ marginBottom: 4 }}>
+          <div className="u-mt-12 u-text-xs u-text-secondary">
+            <p className="u-mb-4">
               <strong>Recordatorio semanal general:</strong> {summarize(reminderDiagnostics)}
             </p>
             <p>
               <strong>Resumen semanal administrativo:</strong> {summarize(adminSummaryDiagnostics)}
             </p>
-            <p style={{ marginTop: 8 }}>
+            <p className="u-mt-8">
               <strong>Motivo probable:</strong> {probableCause()}
             </p>
           </div>

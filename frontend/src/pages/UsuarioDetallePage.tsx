@@ -407,15 +407,15 @@ export function UsuarioDetallePage() {
       </Link>
 
       <h1 className="page-title">{profile.full_name}</h1>
-      <div className="contact-list" style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 12, marginBottom: 4 }}>
+      <div className="contact-list u-wrap u-gap-12 u-mb-4" style={{ flexDirection: 'row' }}>
         <ContactLink kind="email" value={profile.email} />
         {profile.phone && <ContactLink kind="phone" value={profile.phone} />}
       </div>
 
       {!profile.auth_user_id && (
-        <div className="card" style={{ marginBottom: 20 }}>
+        <div className="card u-mb-20">
           <span className="badge badge-warning">Sin cuenta vinculada</span>
-          <p style={{ fontSize: 13, marginTop: 8 }}>
+          <p className="u-text-sm u-mt-8">
             Este perfil quedó de un flujo de invitación retirado por seguridad y no tiene una cuenta
             de acceso vinculada. Creá un usuario nuevo con estos mismos datos desde "Nuevo usuario"
             y luego eliminá este perfil, o consultá a Informática y Estadística si no estás seguro.
@@ -428,13 +428,13 @@ export function UsuarioDetallePage() {
       )}
 
       {isAdmin && (
-        <div className="card-solid" style={{ marginBottom: 20 }}>
-          <div className="kpi-label" style={{ marginBottom: 8 }}>
+        <div className="card-solid u-mb-20">
+          <div className="kpi-label u-mb-8">
             Roles y dónde aplican
           </div>
           <RoleAssignmentsList assignments={assignments} />
           {assignments.some((a) => a.missing) && (
-            <p className="field-help" style={{ marginTop: 8 }}>
+            <p className="field-help u-mt-8">
               Un rol sin su división no ve los datos que le corresponden: asignale el cuartel o la Regional en Datos básicos.
             </p>
           )}
@@ -444,7 +444,7 @@ export function UsuarioDetallePage() {
       <div className="section-header">
         <h2 className="section-title">Datos básicos</h2>
       </div>
-      <div className="card-solid" style={{ marginBottom: 20 }}>
+      <div className="card-solid u-mb-20">
         <div className="field">
           <label htmlFor="fullName">Nombre completo</label>
           <input id="fullName" value={fullName} onChange={(e) => setFullName(e.target.value)} />
@@ -478,7 +478,7 @@ export function UsuarioDetallePage() {
               </select>
             </div>
             {scopeFieldsLocked && (
-              <p style={{ fontSize: 12, color: 'var(--color-text-muted)', marginTop: -8, marginBottom: 12 }}>
+              <p className="u-text-xs u-text-muted u-mt-n8 u-mb-12">
                 No podés cambiar tu propio cuartel o Regional. Consultá a Informática y Estadística.
               </p>
             )}
@@ -488,7 +488,7 @@ export function UsuarioDetallePage() {
           {saving ? 'Guardando…' : 'Guardar cambios'}
         </button>
         {basicsSaved && (
-          <p className="field-help" role="status" style={{ color: 'var(--color-success)', marginTop: 8 }}>
+          <p className="field-help u-text-success u-mt-8" role="status">
             Datos guardados.
           </p>
         )}
@@ -499,12 +499,12 @@ export function UsuarioDetallePage() {
           <div className="section-header">
             <h2 className="section-title">Email</h2>
           </div>
-          <div className="card-solid" style={{ marginBottom: 20 }}>
+          <div className="card-solid u-mb-20">
             <div className="field">
               <label htmlFor="email">Email institucional</label>
               <input id="email" type="email" value={email} disabled={rolesScopesLocked} onChange={(e) => setEmail(e.target.value)} />
             </div>
-            {emailSaved && <p style={{ fontSize: 12, color: 'var(--color-success)', marginBottom: 8 }}>Email actualizado.</p>}
+            {emailSaved && <p className="u-text-xs u-text-success u-mb-8">Email actualizado.</p>}
             <button type="button" className="btn btn-primary" disabled={savingEmail || rolesScopesLocked} onClick={handleSaveEmail}>
               {savingEmail ? 'Guardando…' : 'Cambiar email'}
             </button>
@@ -517,7 +517,7 @@ export function UsuarioDetallePage() {
           <div className="section-header">
             <h2 className="section-title">Contraseña</h2>
           </div>
-          <div className="card-solid" style={{ marginBottom: 20 }}>
+          <div className="card-solid u-mb-20">
             <div className="field">
               <label htmlFor="newPassword">Nueva contraseña temporal</label>
               <input
@@ -531,10 +531,10 @@ export function UsuarioDetallePage() {
                 autoComplete="new-password"
               />
             </div>
-            <p style={{ fontSize: 12, color: 'var(--color-text-muted)', marginTop: -8, marginBottom: 12 }}>
+            <p className="u-text-xs u-text-muted u-mt-n8 u-mb-12">
               El usuario deberá cambiar esta contraseña la próxima vez que ingrese.
             </p>
-            {passwordResetDone && <p style={{ fontSize: 12, color: 'var(--color-success)', marginBottom: 8 }}>Contraseña actualizada.</p>}
+            {passwordResetDone && <p className="u-text-xs u-text-success u-mb-8">Contraseña actualizada.</p>}
             <button type="button" className="btn btn-primary" disabled={resettingPassword || rolesScopesLocked || !newPassword} onClick={handleResetPassword}>
               {resettingPassword ? 'Guardando…' : 'Cambiar contraseña'}
             </button>
@@ -543,8 +543,8 @@ export function UsuarioDetallePage() {
           <div className="section-header">
             <h2 className="section-title">Cambio de contraseña obligatorio</h2>
           </div>
-          <div className="card-solid" style={{ marginBottom: 20 }}>
-            <p style={{ fontSize: 13, color: 'var(--color-text-secondary)', marginBottom: 12 }}>
+          <div className="card-solid u-mb-20">
+            <p className="u-text-sm u-text-secondary u-mb-12">
               {profile.must_change_password
                 ? 'Este usuario todavía no cambió su contraseña temporal: no puede usar el resto del sistema hasta hacerlo.'
                 : 'Este usuario ya cambió su contraseña y no tiene ninguna restricción pendiente.'}
@@ -570,9 +570,9 @@ export function UsuarioDetallePage() {
           <div className="section-header">
             <h2 className="section-title">Roles</h2>
           </div>
-          <div className="card-solid" style={{ marginBottom: 20 }}>
+          <div className="card-solid u-mb-20">
             {rolesScopesLocked && (
-              <p style={{ fontSize: 12, color: 'var(--color-text-muted)', marginBottom: 10 }}>
+              <p className="u-text-xs u-text-muted u-mb-10">
                 Este usuario es Informática R4 (superadmin). Solo otro Informática R4 puede modificar sus roles.
               </p>
             )}
@@ -591,14 +591,14 @@ export function UsuarioDetallePage() {
           <div className="section-header">
             <h2 className="section-title">Departamentos</h2>
           </div>
-          <div className="card-solid" style={{ marginBottom: 20 }}>
-            <p style={{ fontSize: 13, color: 'var(--color-text-secondary)', marginTop: 0 }}>
+          <div className="card-solid u-mb-20">
+            <p className="u-text-sm u-text-secondary u-mt-0">
               Elegí si es Coordinador o Miembro en cada departamento: al guardar se le asigna el rol Coordinador o Miembro de
               Departamento, y se le quita si deja de estar en todos (salvo que sea su único rol). Ve solo esos departamentos: miembros,
               informes, actas, eventos y avisos. El coordinador también administra los avales de su departamento en Escuela; el miembro carga y renueva el suyo.
             </p>
             {allDepartments.length === 0 ? (
-              <p style={{ margin: 0 }}>Todavía no hay departamentos cargados.</p>
+              <p className="u-m-0">Todavía no hay departamentos cargados.</p>
             ) : (
               <DepartmentAssignmentPicker
                 departments={allDepartments}
@@ -613,12 +613,12 @@ export function UsuarioDetallePage() {
               />
             )}
             {allDepartments.length > 0 && (
-              <button type="button" className="btn btn-primary" style={{ marginTop: 12 }} disabled={!departmentsChanged || savingDepartments} onClick={handleSaveDepartments}>
+              <button type="button" className="btn btn-primary u-mt-12" disabled={!departmentsChanged || savingDepartments} onClick={handleSaveDepartments}>
                 {savingDepartments ? 'Guardando…' : 'Guardar departamentos'}
               </button>
             )}
             {departmentsSaved && (
-              <p className="field-help" role="status" style={{ color: 'var(--color-success)', marginTop: 8 }}>
+              <p className="field-help u-text-success u-mt-8" role="status">
                 Departamentos guardados.
               </p>
             )}
@@ -627,19 +627,19 @@ export function UsuarioDetallePage() {
           <div className="section-header">
             <h2 className="section-title">Alcances (scopes)</h2>
           </div>
-          <div className="card-solid" style={{ marginBottom: 20 }}>
+          <div className="card-solid u-mb-20">
             {rolesScopesLocked && (
-              <p style={{ fontSize: 12, color: 'var(--color-text-muted)', marginBottom: 10 }}>
+              <p className="u-text-xs u-text-muted u-mb-10">
                 Este usuario es Informática R4 (superadmin). Solo otro Informática R4 puede modificar sus alcances.
               </p>
             )}
-            {scopes.length === 0 && <p style={{ fontSize: 13, color: 'var(--color-text-secondary)' }}>Sin alcances adicionales.</p>}
+            {scopes.length === 0 && <p className="u-text-sm u-text-secondary">Sin alcances adicionales.</p>}
             {scopes.map((scope) => (
               <div
                 key={scope.id}
                 style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '8px 0', borderBottom: '1px solid var(--color-border)' }}
               >
-                <span style={{ fontSize: 13, minWidth: 0, overflowWrap: 'anywhere' }}>
+                <span className="u-text-sm u-min-w-0 u-wrap-anywhere">
                   {SCOPE_LABEL[scope.scope_type]}
                   {scope.station_id && ` · ${stations.find((s) => s.id === scope.station_id)?.name ?? 'Cuartel no disponible'}`}
                   {scope.subsede_id && ` · ${subsedes.find((s) => s.id === scope.subsede_id)?.name ?? 'Subsede no disponible'}`}
@@ -647,7 +647,7 @@ export function UsuarioDetallePage() {
                 </span>
                 <button
                   type="button"
-                  className="btn btn-outlined btn-sm" style={{ flexShrink: 0 }}
+                  className="btn btn-outlined btn-sm u-shrink-0"
                   disabled={rolesScopesLocked}
                   onClick={() => handleRemoveScope(scope.id)}
                 >
@@ -656,8 +656,8 @@ export function UsuarioDetallePage() {
               </div>
             ))}
 
-            <div style={{ display: 'flex', gap: 8, marginTop: 12, flexWrap: 'wrap', alignItems: 'flex-end' }}>
-              <div className="field" style={{ marginBottom: 0 }}>
+            <div className="u-flex u-gap-8 u-mt-12 u-wrap" style={{ alignItems: 'flex-end' }}>
+              <div className="field u-mb-0">
                 <label htmlFor="scopeType">Tipo</label>
                 <select
                   id="scopeType"
@@ -673,7 +673,7 @@ export function UsuarioDetallePage() {
                 </select>
               </div>
               {newScopeType === 'subsede' && (
-                <div className="field" style={{ marginBottom: 0 }}>
+                <div className="field u-mb-0">
                   <label htmlFor="scopeSubsede">Subsede</label>
                   <select id="scopeSubsede" value={newScopeSubsedeId} onChange={(e) => setNewScopeSubsedeId(e.target.value)}>
                     <option value="">Seleccionar</option>
@@ -686,7 +686,7 @@ export function UsuarioDetallePage() {
                 </div>
               )}
               {newScopeType === 'station' && (
-                <div className="field" style={{ marginBottom: 0 }}>
+                <div className="field u-mb-0">
                   <label htmlFor="scopeStation">Cuartel</label>
                   <select id="scopeStation" value={newScopeStationId} onChange={(e) => setNewScopeStationId(e.target.value)}>
                     <option value="">Seleccionar</option>
@@ -699,7 +699,7 @@ export function UsuarioDetallePage() {
                 </div>
               )}
               {newScopeType === 'region' && (
-                <div className="field" style={{ marginBottom: 0 }}>
+                <div className="field u-mb-0">
                   <label htmlFor="scopeRegion">Regional</label>
                   <select id="scopeRegion" value={newScopeRegionId} onChange={(e) => setNewScopeRegionId(e.target.value)}>
                     <option value="">Seleccionar</option>
@@ -728,8 +728,8 @@ export function UsuarioDetallePage() {
           <div className="section-header" style={{ marginTop: 24 }}>
             <h2 className="section-title">Zona de riesgo</h2>
           </div>
-          <div className="card-solid" style={{ marginBottom: 20, borderColor: 'var(--color-danger-border)' }}>
-            <p style={{ fontSize: 13, color: 'var(--color-text-secondary)', marginBottom: 12 }}>
+          <div className="card-solid u-mb-20" style={{ borderColor: 'var(--color-danger-border)' }}>
+            <p className="u-text-sm u-text-secondary u-mb-12">
               Elimina la cuenta de acceso, el perfil, los roles y los alcances de este usuario. No se puede deshacer. Los
               registros institucionales (auditoría, documentos, informes, etc.) que lo referencian se preservan, sin el
               vínculo al usuario borrado.

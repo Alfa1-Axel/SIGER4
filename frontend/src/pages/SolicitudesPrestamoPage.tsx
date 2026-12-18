@@ -9,6 +9,7 @@ import type { InventoryItem, InventoryLoanRequest, LoanRequestStatus, Station } 
 import { useAuth } from '../hooks/useAuth'
 import { useLoanRequestAccess } from '../hooks/useLoanRequestAccess'
 import { LOAN_REQUEST_STATUS_LABEL, LOAN_REQUEST_STATUS_BADGE } from '../lib/labels'
+import { SkeletonList } from '../components/ui/SkeletonList'
 
 
 
@@ -82,8 +83,8 @@ export function SolicitudesPrestamoPage() {
         <div className="alert alert-danger" role="alert">{error}</div>
       )}
 
-      <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginBottom: 16 }}>
-        <select value={statusFilter} aria-label="Filtrar por estado" onChange={(e) => setStatusFilter(e.target.value)} style={{ fontSize: 12 }}>
+      <div className="u-flex u-gap-8 u-wrap u-mb-16">
+        <select value={statusFilter} aria-label="Filtrar por estado" onChange={(e) => setStatusFilter(e.target.value)} className="u-text-xs">
           <option value="">Todos los estados</option>
           {STATUS_FILTERS.map((status) => (
             <option key={status} value={status}>
@@ -94,7 +95,7 @@ export function SolicitudesPrestamoPage() {
         <button type="button" className="chip" aria-pressed={onlyMine} onClick={() => setOnlyMine((v) => !v)}>
           Mis solicitudes
         </button>
-        <select value={stationFilter} aria-label="Filtrar por cuartel" onChange={(e) => setStationFilter(e.target.value)} style={{ fontSize: 12 }}>
+        <select value={stationFilter} aria-label="Filtrar por cuartel" onChange={(e) => setStationFilter(e.target.value)} className="u-text-xs">
           <option value="">Todos los cuarteles</option>
           {stations.map((station) => (
             <option key={station.id} value={station.id}>
@@ -104,7 +105,7 @@ export function SolicitudesPrestamoPage() {
         </select>
       </div>
 
-      {loading && <div className="loading-state" role="status">Cargando solicitudes…</div>}
+      {loading && <SkeletonList label="Cargando solicitudes…" />}
       {!loading && filtered.length === 0 && (
         <div className="empty-state empty-state-action">
           <span>{onlyMine ? 'No tenés solicitudes con estos filtros.' : 'No hay solicitudes con estos filtros.'}</span>
@@ -114,7 +115,7 @@ export function SolicitudesPrestamoPage() {
         </div>
       )}
 
-      <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+      <div className="u-flex u-flex-col u-gap-10">
         {filtered.map((request) => (
           <Link
             key={request.id}

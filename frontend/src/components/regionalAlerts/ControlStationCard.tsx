@@ -278,7 +278,7 @@ export function ControlStationCard({ alert, station, now, onChanged, onEscalate 
       )}
       {modal === 'ficha' && (
         <AlertModal title={`Ficha de ${station.station_name}`} onClose={() => setModal(null)} wide>
-          <p className="modal-body" style={{ marginTop: 0 }}>
+          <p className="modal-body u-mt-0">
             Los cambios quedan registrados (antes y después) con tu nombre y avisan al cuartel.
           </p>
           <SheetForm station={station} mode="coordinacion" onSaved={() => onChanged('Ficha guardada. El cuartel recibió el aviso.')} />
@@ -300,7 +300,7 @@ export function ControlStationCard({ alert, station, now, onChanged, onEscalate 
       )}
       {modal === 'levantar' && (
         <AlertModal title={`Levantar la alerta de ${station.station_name}`} onClose={() => setModal(null)} locked={busy}>
-          <p className="modal-body" style={{ marginTop: 0 }}>
+          <p className="modal-body u-mt-0">
             {moving
               ? 'La unidad está desplazándose: el cuartel recibe "Convocatoria levantada. Confirme retorno a su jurisdicción." y tiene que confirmar el retorno.'
               : 'El cuartel recibe un aviso de levantamiento y los avisos de esta alerta dejan de repetirse.'}

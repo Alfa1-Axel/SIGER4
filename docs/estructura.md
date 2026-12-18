@@ -3,7 +3,7 @@
 ```text
 SIGER4/
 ├── frontend/                    interfaz web (workspace de npm "siger4-frontend")
-│   ├── src/                     React + TypeScript: pantallas, componentes, hooks, cliente de Supabase, service worker (sw.ts)
+│   ├── src/                     React + TypeScript: pantallas, componentes, hooks, cliente de Supabase, service worker (sw.ts) y estilos (styles/, ver docs/sistema-visual.md)
 │   ├── public/                  archivos que se publican tal cual: logos, íconos de la PWA, theme-init.js
 │   ├── scripts/                 generate-icons.cjs (ver "Archivos para revisar")
 │   ├── index.html

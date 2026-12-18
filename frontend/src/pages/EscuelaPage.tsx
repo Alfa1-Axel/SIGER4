@@ -6,6 +6,7 @@ import { EscuelaHeader } from '../components/EscuelaHeader'
 import { fetchCourses } from '../lib/api/courses'
 import type { Course } from '../types/database'
 import { useAuth } from '../hooks/useAuth'
+import { SkeletonList } from '../components/ui/SkeletonList'
 
 export function EscuelaPage() {
   const { isAdmin, hasRole } = useAuth()
@@ -29,7 +30,7 @@ export function EscuelaPage() {
       <h1 className="page-title">Cursos</h1>
       <p className="page-subtitle">Cursos y capacitaciones de la Escuela Regional.</p>
 
-      {loading && <div className="loading-state" role="status">Cargando cursos…</div>}
+      {loading && <SkeletonList label="Cargando cursos…" />}
       {!loading && courses.length === 0 && (
         <div className="empty-state empty-state-action">
           <span>Todavía no hay cursos cargados.</span>
@@ -42,15 +43,15 @@ export function EscuelaPage() {
         </div>
       )}
 
-      <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
+      <div className="u-flex u-flex-col u-gap-16">
         {courses.map((course) => {
           const content = (
             <>
-              <div style={{ fontSize: 12, color: 'var(--color-text-muted)', fontWeight: 600, textTransform: 'uppercase' }}>
+              <div className="u-text-xs u-text-muted u-fw-600" style={{ textTransform: 'uppercase' }}>
                 {course.category}
               </div>
               <h3 style={{ margin: '4px 0 12px', fontSize: 15 }}>{course.title}</h3>
-              <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, fontSize: 12, color: 'var(--color-text-secondary)' }}>
+              <div className="u-flex u-wrap u-gap-8 u-text-xs u-text-secondary">
                 {course.attendees_count != null && <span>{course.attendees_count} asistentes</span>}
                 {course.hours != null && <span>{course.hours} hs cátedra</span>}
                 {course.days != null && <span>{course.days} días</span>}

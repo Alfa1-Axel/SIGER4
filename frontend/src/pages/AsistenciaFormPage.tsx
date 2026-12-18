@@ -244,7 +244,7 @@ export function AsistenciaFormPage() {
         <div className="field">
           <span className="field-label">Período</span>
           {!isEditing && (
-            <div className="filter-bar" style={{ marginBottom: 8 }}>
+            <div className="filter-bar u-mb-8">
               <button type="button" className="chip" aria-pressed={periodStart === previousMonth()[0] && periodEnd === previousMonth()[1]} onClick={() => setPeriod(previousMonth())}>
                 Mes pasado
               </button>
@@ -253,8 +253,8 @@ export function AsistenciaFormPage() {
               </button>
             </div>
           )}
-          <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap' }}>
-            <div className="field" style={{ marginBottom: 0, flex: 1, minWidth: 140 }}>
+          <div className="u-flex u-gap-12 u-wrap">
+            <div className="field u-grow-140 u-mb-0">
               <label htmlFor="periodStart">Inicio</label>
               <input
                 id="periodStart"
@@ -272,7 +272,7 @@ export function AsistenciaFormPage() {
                 </p>
               )}
             </div>
-            <div className="field" style={{ marginBottom: 0, flex: 1, minWidth: 140 }}>
+            <div className="field u-grow-140 u-mb-0">
               <label htmlFor="periodEnd">Fin</label>
               <input
                 id="periodEnd"
@@ -356,7 +356,7 @@ export function AsistenciaFormPage() {
         </div>
 
         {error && (
-          <div className="alert alert-danger" role="alert" style={{ marginTop: 16 }}>
+          <div className="alert alert-danger u-mt-16" role="alert">
             {error}
           </div>
         )}
@@ -390,7 +390,7 @@ export function AsistenciaFormPage() {
         )}
 
 
-        <button type="submit" className="btn btn-primary btn-block" style={{ marginTop: 16 }} disabled={submitting}>
+        <button type="submit" className="btn btn-primary btn-block u-mt-16" disabled={submitting}>
           {submitting ? 'Guardando…' : 'Guardar resumen'}
         </button>
       </form>

@@ -11,6 +11,7 @@ import type { CalendarEvent, CalendarEventStatus, CalendarEventType, Region, Sta
 import { useAuth } from '../hooks/useAuth'
 import { describeSupabaseError } from '../lib/api/errors'
 import { EVENT_TYPE_LABEL, EVENT_STATUS_LABEL } from '../lib/labels'
+import { SkeletonList } from '../components/ui/SkeletonList'
 
 
 
@@ -136,9 +137,9 @@ export function CalendarioPage() {
 
   return (
     <AppShell title="Calendario">
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 4 }}>
+      <div className="u-flex u-justify-between u-items-center u-mb-4">
         <h1 className="page-title">Calendario</h1>
-        <div style={{ display: 'flex', gap: 6 }}>
+        <div className="u-flex u-gap-6">
           <button type="button" className="chip" aria-pressed={view === 'mes'} onClick={() => setView('mes')}>
             Mes
           </button>
@@ -157,8 +158,8 @@ export function CalendarioPage() {
         <div className="alert alert-danger" role="alert">{error}</div>
       )}
 
-      <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginBottom: 16 }}>
-        <select value={typeFilter} aria-label="Filtrar por tipo" onChange={(e) => setTypeFilter(e.target.value)} style={{ fontSize: 12 }}>
+      <div className="u-flex u-gap-8 u-wrap u-mb-16">
+        <select value={typeFilter} aria-label="Filtrar por tipo" onChange={(e) => setTypeFilter(e.target.value)} className="u-text-xs">
           <option value="">Todos los tipos</option>
           {Object.entries(EVENT_TYPE_LABEL)
             .filter(([value]) => !isDepartmentOnly || DEPARTMENT_EVENT_TYPES.includes(value as CalendarEventType))
@@ -168,7 +169,7 @@ export function CalendarioPage() {
               </option>
             ))}
         </select>
-        <select value={statusFilter} aria-label="Filtrar por estado" onChange={(e) => setStatusFilter(e.target.value)} style={{ fontSize: 12 }}>
+        <select value={statusFilter} aria-label="Filtrar por estado" onChange={(e) => setStatusFilter(e.target.value)} className="u-text-xs">
           <option value="">Todos los estados</option>
           {Object.entries(EVENT_STATUS_LABEL).map(([value, label]) => (
             <option key={value} value={value}>
@@ -179,7 +180,7 @@ export function CalendarioPage() {
         {/* En modo departamento el alcance es siempre el departamento: el
             selector solo aparece si tiene más de uno. */}
         {(!isDepartmentOnly || myDepartments.length > 1) && (
-          <select value={scopeFilter} onChange={(e) => setScopeFilter(e.target.value)} style={{ fontSize: 12 }} aria-label={isDepartmentOnly ? 'Departamento' : 'Alcance'}>
+          <select value={scopeFilter} onChange={(e) => setScopeFilter(e.target.value)} className="u-text-xs" aria-label={isDepartmentOnly ? 'Departamento' : 'Alcance'}>
             <option value="">{isDepartmentOnly ? 'Todos mis departamentos' : 'Todo el alcance'}</option>
             {!isDepartmentOnly && myStationId && <option value="mi_cuartel">Mi cuartel</option>}
             {!isDepartmentOnly && <option value="escuela">Escuela</option>}
@@ -193,11 +194,11 @@ export function CalendarioPage() {
         )}
       </div>
 
-      {loading && <div className="loading-state" role="status">Cargando calendario…</div>}
+      {loading && <SkeletonList label="Cargando calendario…" />}
 
       {!loading && view === 'mes' && (
         <>
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 10 }}>
+          <div className="u-flex u-justify-between u-items-center u-mb-10">
             <button
               type="button"
               className="btn btn-outlined btn-icon"
@@ -206,7 +207,7 @@ export function CalendarioPage() {
             >
               ‹
             </button>
-            <strong style={{ fontSize: 14 }}>
+            <strong className="u-text-md">
               {MONTH_LABELS[cursor.getMonth()]} {cursor.getFullYear()}
             </strong>
             <button
@@ -219,10 +220,10 @@ export function CalendarioPage() {
             </button>
           </div>
 
-          <div className="card" style={{ padding: 8, marginBottom: 16 }}>
+          <div className="card u-mb-16" style={{ padding: 8 }}>
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(7, 1fr)', gap: 2, marginBottom: 4 }}>
               {WEEKDAY_LABELS.map((label) => (
-                <div key={label} style={{ textAlign: 'center', fontSize: 12, fontWeight: 600, color: 'var(--color-text-secondary)', padding: 4 }}>
+                <div key={label} className="u-text-center u-text-xs u-fw-600 u-text-secondary" style={{ padding: 4 }}>
                   {label}
                 </div>
               ))}
@@ -280,7 +281,7 @@ export function CalendarioPage() {
                   {selectedDay.toLocaleDateString('es-AR', { weekday: 'long', day: 'numeric', month: 'long' })}
                 </h2>
               </div>
-              <div className="card row-list" style={{ marginBottom: 20 }}>
+              <div className="card row-list u-mb-20">
                 {selectedDayEvents.length === 0 && <div className="empty-state">Sin eventos este día.</div>}
                 {selectedDayEvents.map((event) => (
                   <Link
@@ -288,9 +289,9 @@ export function CalendarioPage() {
                     to={`/calendario/${event.id}`}
                     className="row-item"
                   >
-                    <div style={{ minWidth: 0 }}>
-                      <div style={{ fontWeight: 600, fontSize: 13, overflowWrap: 'anywhere' }}>{event.title}</div>
-                      <div style={{ fontSize: 12, color: 'var(--color-text-secondary)' }}>
+                    <div className="u-min-w-0">
+                      <div className="u-fw-600 u-text-sm u-wrap-anywhere">{event.title}</div>
+                      <div className="u-text-xs u-text-secondary">
                         {event.all_day ? 'Todo el día' : new Date(event.starts_at).toLocaleTimeString('es-AR', { hour: '2-digit', minute: '2-digit' })}
                         {' · '}
                         {EVENT_TYPE_LABEL[event.event_type]} · {scopeLabel(event)}
@@ -308,7 +309,7 @@ export function CalendarioPage() {
       )}
 
       {!loading && view === 'lista' && (
-        <div className="card row-list" style={{ marginBottom: 20 }}>
+        <div className="card row-list u-mb-20">
           {filteredEvents.length === 0 && (
             <div className="empty-state empty-state-action">
               <span>No hay eventos para mostrar con este filtro.</span>
@@ -326,9 +327,9 @@ export function CalendarioPage() {
               to={`/calendario/${event.id}`}
               className="row-item"
             >
-              <div style={{ minWidth: 0 }}>
-                <div style={{ fontWeight: 600, fontSize: 13 }}>{event.title}</div>
-                <div style={{ fontSize: 12, color: 'var(--color-text-secondary)' }}>
+              <div className="u-min-w-0">
+                <div className="u-fw-600 u-text-sm">{event.title}</div>
+                <div className="u-text-xs u-text-secondary">
                   {new Date(event.starts_at).toLocaleDateString('es-AR', { dateStyle: 'medium' })}
                   {!event.all_day && ` · ${new Date(event.starts_at).toLocaleTimeString('es-AR', { hour: '2-digit', minute: '2-digit' })}`}
                   {' · '}

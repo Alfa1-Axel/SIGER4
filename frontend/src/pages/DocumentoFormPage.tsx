@@ -395,7 +395,7 @@ export function DocumentoFormPage() {
         disabled={submitting}
       />
       {isEditing && !selectedFile && existing?.storage_path && existing.storage_path !== 'pending' && (
-        <p className="field-help" style={{ marginTop: -8, marginBottom: 16 }}>
+        <p className="field-help u-mt-n8 u-mb-16">
           Ya tiene un archivo. Elegí uno nuevo solo si querés reemplazarlo: el actual queda en el historial de versiones.
         </p>
       )}
@@ -451,11 +451,11 @@ export function DocumentoFormPage() {
           <div className="field">
             <label>¿Dónde va?</label>
             {scopeOptions.length <= 1 && scopeTarget === 'station' ? (
-              <p style={{ fontSize: 13, color: 'var(--color-text-secondary)' }}>Este documento va a quedar dentro de tu propio cuartel.</p>
+              <p className="u-text-sm u-text-secondary">Este documento va a quedar dentro de tu propio cuartel.</p>
             ) : (
               <>
                 {scopeOptions.length > 1 && (
-                  <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginBottom: 10 }}>
+                  <div className="u-flex u-gap-8 u-wrap u-mb-10">
                     {scopeOptions.map((option) => (
                       <button
                         key={option}
@@ -503,7 +503,7 @@ export function DocumentoFormPage() {
                   </select>
                 )}
                 {scopeTarget === 'station' && stationLocked && (
-                  <p style={{ fontSize: 13, color: 'var(--color-text-secondary)' }}>Este documento va a quedar dentro de tu propio cuartel.</p>
+                  <p className="u-text-sm u-text-secondary">Este documento va a quedar dentro de tu propio cuartel.</p>
                 )}
 
                 {scopeTarget === 'department' && (
@@ -604,7 +604,7 @@ export function DocumentoFormPage() {
                 Versiones anteriores
               </div>
               {versions.map((v) => (
-                <div key={v.id} style={{ fontSize: 12, color: 'var(--color-text-secondary)', padding: '4px 0' }}>
+                <div key={v.id} className="u-text-xs u-text-secondary" style={{ padding: '4px 0' }}>
                   {new Date(v.created_at).toLocaleString('es-AR', { dateStyle: 'medium', timeStyle: 'short' })}
                 </div>
               ))}

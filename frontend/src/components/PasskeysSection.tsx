@@ -70,15 +70,15 @@ export function PasskeysSection() {
       <div className="section-header">
         <h2 className="section-title">Ingreso con huella o rostro</h2>
       </div>
-      <div className="card-solid" style={{ marginBottom: 20 }}>
-        <p className="field-help" style={{ marginBottom: 12 }}>
+      <div className="card-solid u-mb-20">
+        <p className="field-help u-mb-12">
           Registrá este celular o computadora para entrar sin escribir la contraseña. La verificación la hace el
           dispositivo: SIGER4 nunca recibe tu huella ni tu rostro.
         </p>
         {loading ? (
           <div className="loading-state" role="status">Cargando…</div>
         ) : items.length > 0 ? (
-          <ul className="attachment-list" style={{ marginBottom: 12 }}>
+          <ul className="attachment-list u-mb-12">
             {items.map((item) => (
               <li key={item.id} className="attachment-item">
                 <span className="list-item-icon">
@@ -98,7 +98,7 @@ export function PasskeysSection() {
             ))}
           </ul>
         ) : (
-          <p style={{ margin: '0 0 12px', fontSize: 14 }}>Todavía no registraste ningún dispositivo.</p>
+          <p className="u-text-md" style={{ margin: '0 0 12px' }}>Todavía no registraste ningún dispositivo.</p>
         )}
         {notice && (
           <div className="alert alert-success" role="status">{notice}</div>

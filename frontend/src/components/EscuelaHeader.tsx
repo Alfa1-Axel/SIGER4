@@ -21,7 +21,7 @@ export function EscuelaHeader() {
     <div className="module-header">
       <div className="module-identity">
         <img src={logoEscuela} alt="Logo Escuela" className="module-identity-logo" width={56} height={56} decoding="async" />
-        <div style={{ minWidth: 0 }}>
+        <div className="u-min-w-0">
           <div className="module-identity-name">Escuela Regional de Bomberos</div>
           <div className="module-identity-meta">Regional 4 · Escuela de Capacitación</div>
         </div>

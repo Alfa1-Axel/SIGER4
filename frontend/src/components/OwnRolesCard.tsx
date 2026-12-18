@@ -14,7 +14,7 @@ export function OwnRolesCard() {
   const loading = roles.length > 0 && assignments.length === 0
 
   return (
-    <section className="card-solid own-roles" aria-labelledby="own-roles-title" style={{ marginBottom: 20 }}>
+    <section className="card-solid own-roles u-mb-20" aria-labelledby="own-roles-title">
       <h2 id="own-roles-title" className="section-title">
         Tu rol en SIGER4
       </h2>

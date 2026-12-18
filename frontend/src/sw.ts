@@ -139,6 +139,8 @@ interface SigerPushPayload {
   alert_kind?: string
   alert_id?: string
   alert_station_id?: string | null
+  level?: string | null
+  drill?: boolean
   renotify?: boolean
   require_interaction?: boolean
   silent?: boolean
@@ -175,11 +177,22 @@ async function acknowledgeAlertPush(payload: SigerPushPayload): Promise<void> {
   }
 }
 
-// Le dice a las ventanas abiertas que llegó un aviso, para que consulten de inmediato en vez de esperar a la próxima consulta.
+// Le dice a las ventanas abiertas que llegó un aviso, para que consulten de inmediato en vez de esperar a la próxima consulta (la
+// aplicación abre sola la pantalla operativa: RegionalAlertGate). Solo identificadores y el tipo: nada de texto ni datos de personas.
+// Esto NO reemplaza a la notificación del sistema: ésta se muestra siempre, esté la aplicación a la vista o no.
 async function notifyOpenWindows(payload: SigerPushPayload): Promise<void> {
   try {
     const windows = await self.clients.matchAll({ type: 'window', includeUncontrolled: true })
-    for (const client of windows) client.postMessage({ type: 'regional-alert-push', alert_id: payload.alert_id ?? null, alert_kind: payload.alert_kind ?? null })
+    for (const client of windows) {
+      client.postMessage({
+        type: 'regional-alert-push',
+        alert_id: payload.alert_id ?? null,
+        alert_station_id: payload.alert_station_id ?? null,
+        alert_kind: payload.alert_kind ?? null,
+        level: payload.level ?? null,
+        drill: payload.drill === true,
+      })
+    }
   } catch {
     // ignorar
   }
@@ -292,13 +305,17 @@ self.addEventListener('push', (event) => {
   // Un aviso de Alertas Regionales pide atención: no se cierra solo, vuelve a sonar cuando reemplaza a otro del mismo cuartel
   // (renotify, que exige un tag) y vibra con su propio patrón. Un aviso silencioso (la confirmación) no puede llevar vibración:
   // el navegador rechaza la combinación y no muestra nada, por eso se arma una u otra, nunca las dos.
+  // Los demás avisos de alerta llevan silent:false de forma EXPLÍCITA: se respeta el sonido y la vibración que el aparato le asigna al
+  // canal de notificaciones (SIGER4 no los elige ni puede saltear el silencio o "No molestar"), y nunca se suprimen porque la
+  // aplicación esté a la vista.
   const alertOptions: ExtendedNotificationOptions = {}
   if (isRegionalAlert) {
     alertOptions.requireInteraction = payload.require_interaction === true
     if (payload.silent === true) {
       alertOptions.silent = true
-    } else if (Array.isArray(payload.vibrate) && payload.vibrate.every((n) => typeof n === 'number')) {
-      alertOptions.vibrate = payload.vibrate.slice(0, 20)
+    } else {
+      alertOptions.silent = false
+      if (Array.isArray(payload.vibrate) && payload.vibrate.every((n) => typeof n === 'number')) alertOptions.vibrate = payload.vibrate.slice(0, 20)
     }
     if (payload.renotify === true && typeof tag === 'string' && tag) alertOptions.renotify = true
   }

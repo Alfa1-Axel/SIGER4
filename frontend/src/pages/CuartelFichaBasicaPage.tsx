@@ -39,7 +39,7 @@ export function CuartelFichaBasicaPage() {
 
   return (
     <AppShell title="Cuartel">
-      <div style={{ marginBottom: 16 }}>
+      <div className="u-mb-16">
         <Link to="/cuarteles" className="link-muted" style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}>
           ← Volver a Cuarteles
         </Link>
@@ -74,7 +74,7 @@ export function CuartelFichaBasicaPage() {
               marginBottom: 16,
             }}
           >
-            <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+            <div className="u-flex u-items-center u-gap-10">
               {station.logo_url && (
                 <ZoomableImage
                   src={station.logo_url}
@@ -82,7 +82,7 @@ export function CuartelFichaBasicaPage() {
                   style={{ height: 40, width: 40, borderRadius: 'var(--radius-lg)', border: '2px solid var(--color-surface)', overflow: 'hidden' }}
                 />
               )}
-              <h1 style={{ margin: 0, fontSize: 20, overflowWrap: 'anywhere' }}>{station.name}</h1>
+              <h1 className="u-m-0 u-wrap-anywhere" style={{ fontSize: 20 }}>{station.name}</h1>
             </div>
             {station.address ? (
               <ContactLink
@@ -96,16 +96,16 @@ export function CuartelFichaBasicaPage() {
             )}
           </div>
 
-          <div className="card-grid" style={{ marginBottom: 20 }}>
-            <div className="kpi-card" style={{ textAlign: 'center' }}>
+          <div className="card-grid u-mb-20">
+            <div className="kpi-card u-text-center">
               <div className="kpi-value">{station.founded_year ?? '—'}</div>
               <div className="kpi-label">Fundación</div>
             </div>
-            <div className="kpi-card" style={{ textAlign: 'center' }}>
+            <div className="kpi-card u-text-center">
               <div className="kpi-value" style={{ fontSize: 16 }}>{station.subsede_name ?? 'Sin subsede'}</div>
               <div className="kpi-label">Subsede</div>
             </div>
-            <div className="kpi-card" style={{ textAlign: 'center' }}>
+            <div className="kpi-card u-text-center">
               <div style={{ marginBottom: 6 }}>
                 <span className={`badge ${station.status === 'operativo' ? 'badge-success' : 'badge-danger'}`}>
                   {station.status === 'operativo' ? 'Operativo' : 'No operativo'}
@@ -118,15 +118,15 @@ export function CuartelFichaBasicaPage() {
           <div className="section-header">
             <h2 className="section-title">Autoridades y Contacto</h2>
           </div>
-          <div className="card" style={{ marginBottom: 20 }}>
+          <div className="card u-mb-20">
             {authorities.length === 0 ? (
               <div className="empty-state">Todavía no hay autoridades cargadas para este cuartel.</div>
             ) : (
               <div style={{ display: 'flex', flexDirection: 'column', gap: 10, marginBottom: hasContact ? 12 : 0 }}>
                 {authorities.map((authority) => (
-                  <div key={`${authority.full_name}-${authority.role}`} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8 }}>
-                    <span style={{ fontSize: 13, fontWeight: 600, minWidth: 0, overflowWrap: 'anywhere' }}>{authority.full_name}</span>
-                    <span className="badge badge-info" style={{ flexShrink: 0 }}>
+                  <div key={`${authority.full_name}-${authority.role}`} className="u-flex u-justify-between u-items-center u-gap-8">
+                    <span className="u-text-sm u-fw-600 u-min-w-0 u-wrap-anywhere">{authority.full_name}</span>
+                    <span className="badge badge-info u-shrink-0">
                       {ROLE_DEFINITIONS.find((r) => r.key === authority.role)?.label ?? authority.role}
                     </span>
                   </div>
@@ -144,10 +144,10 @@ export function CuartelFichaBasicaPage() {
               </div>
             )}
 
-            {station.description && <p style={{ marginTop: 12, fontSize: 13, color: 'var(--color-text-secondary)' }}>{station.description}</p>}
+            {station.description && <p className="u-mt-12 u-text-sm u-text-secondary">{station.description}</p>}
           </div>
 
-          <p className="field-help" style={{ marginBottom: 20 }}>
+          <p className="field-help u-mb-20">
             Esta es la ficha institucional del cuartel, que ve cualquier usuario de SIGER4. Sus datos internos (efectivos, móviles, personal, asistencia,
             intervenciones y documentos) los ven solo quienes trabajan en el cuartel o en la Regional.
           </p>

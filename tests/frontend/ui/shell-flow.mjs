@@ -562,6 +562,38 @@ async function detailPanelFlow(browser) {
   }
 }
 
+// ---- Estados de error: un fallo de red no se confunde con «vacío» ni deja la pantalla cargando para siempre ----
+async function loadErrorFlow(browser) {
+  const tag = 'error de carga'
+  const stationPath = ROUTES.find(([name]) => name === 'cuartel-otro')[1]
+  for (const [name, path, pattern, calm] of [
+    ['escuela', '/escuela', /\/rest\/v1\/courses/, 'Todavía no hay cursos cargados'],
+    ['ficha de cuartel', stationPath, /\/rest\/v1\/vehicles/, 'No encontramos ese cuartel'],
+  ]) {
+    const { context, page } = await open(browser, 'informatica', { width: 390, height: 844 })
+    try {
+      let failing = true
+      await context.route(pattern, (route) => (failing ? route.abort('failed') : route.fallback()))
+      await page.goto(BASE + path, { timeout: 30000 })
+      const alert = page.locator('.app-content [role=alert]', { hasText: 'No hay conexión' })
+      await alert.waitFor({ timeout: 15000 })
+      const body = await page.locator('.app-content').innerText()
+      check(!body.includes(calm), tag + ' (' + name + '): el fallo se muestra como si no hubiera datos («' + calm + '»)')
+      check(!/Cargando/.test(body), tag + ' (' + name + '): sigue diciendo «Cargando» después del fallo')
+      check((await alert.getByRole('button', { name: 'Reintentar' }).count()) === 1, tag + ' (' + name + '): falta el botón Reintentar')
+      failing = false
+      await alert.getByRole('button', { name: 'Reintentar' }).click()
+      await page.waitForFunction(() => !document.querySelector('.app-content [role=alert]'), null, { timeout: 15000 })
+      const after = await page.locator('.app-content').innerText()
+      check(!after.includes('No hay conexión') && after.trim().length > 40, tag + ' (' + name + '): al reintentar con red debe mostrar el contenido (' + after.slice(0, 80).replace(/\s+/g, ' ') + ')')
+    } catch (error) {
+      failures.push(tag + ' (' + name + '): ' + String(error.message).split('\n')[0].slice(0, 200))
+    } finally {
+      await context.close()
+    }
+  }
+}
+
 const only = (process.env.SHELL_ONLY ?? '').split(',').filter(Boolean)
 const wanted = (part) => only.length === 0 || only.includes(part)
 
@@ -591,6 +623,10 @@ try {
   if (wanted('detalle')) {
     console.log('  panel lateral de detalle')
     await detailPanelFlow(browser)
+  }
+  if (wanted('errores')) {
+    console.log('  estados de error de carga')
+    await loadErrorFlow(browser)
   }
   if (wanted('esqueleto')) {
     for (const [width, theme] of [[360, 'light'], [360, 'dark'], [1366, 'light'], [1366, 'dark']]) {

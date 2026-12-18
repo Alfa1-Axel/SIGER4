@@ -7,22 +7,27 @@ import { fetchCourses } from '../lib/api/courses'
 import type { Course } from '../types/database'
 import { useAuth } from '../hooks/useAuth'
 import { SkeletonList } from '../components/ui/SkeletonList'
+import { describeSupabaseError } from '../lib/api/errors'
 
 export function EscuelaPage() {
   const { isAdmin, hasRole } = useAuth()
   const canEdit = isAdmin || hasRole('director_escuela', 'instructor')
   const [courses, setCourses] = useState<Course[]>([])
   const [loading, setLoading] = useState(true)
+  // Un fallo de red no es «no hay cursos»: se dice y se puede reintentar.
+  const [loadError, setLoadError] = useState<string | null>(null)
+  const [attempt, setAttempt] = useState(0)
 
   useEffect(() => {
     let active = true
     fetchCourses()
       .then((data) => active && setCourses(data))
+      .catch((err) => active && setLoadError(describeSupabaseError(err, 'No pudimos cargar los cursos. Reintentá en unos segundos.')))
       .finally(() => active && setLoading(false))
     return () => {
       active = false
     }
-  }, [])
+  }, [attempt])
 
   return (
     <AppShell title="Escuela">
@@ -31,7 +36,23 @@ export function EscuelaPage() {
       <p className="page-subtitle">Cursos y capacitaciones de la Escuela Regional.</p>
 
       {loading && <SkeletonList label="Cargando cursos…" />}
-      {!loading && courses.length === 0 && (
+      {!loading && loadError && (
+        <div className="empty-state" role="alert">
+          <p className="field-error u-mb-12">{loadError}</p>
+          <button
+            type="button"
+            className="btn btn-outlined"
+            onClick={() => {
+              setLoadError(null)
+              setLoading(true)
+              setAttempt((n) => n + 1)
+            }}
+          >
+            Reintentar
+          </button>
+        </div>
+      )}
+      {!loading && !loadError && courses.length === 0 && (
         <div className="empty-state empty-state-action">
           <span>Todavía no hay cursos cargados.</span>
           {canEdit && (

@@ -43,13 +43,15 @@ conectado a la base real. Termina con código 1 si hay alguna falla, y lista cad
 
 Variantes de rol: `informatica`, `integrante`, `sec_regional`, `presidente_cd`, `jefe_cuerpo`, `usuario_carga`,
 `sec_comision`, `invitado`, `director_escuela`, `instructor`, `coord_escuela`, `sec_escuela`, `coord_depto`,
-`miembro_depto`, `varios_roles`, `sin_rol` y, de Alertas Regionales, `coordinador_regional`, `receptor_alerta` y `receptor_roja` (ver `personas.mjs`; estas tres solo recorren las pantallas donde el módulo cambia lo que ven). Anchos: 320, 360, 390, 768, 1366, 1920.
+`miembro_depto`, `varios_roles`, `sin_rol` y, de Alertas Regionales, `coordinador_regional`, `receptor_alerta` y `receptor_roja` (ver `personas.mjs`; estas tres solo recorren las pantallas donde el módulo cambia lo que ven). Anchos: 320, 360, 390, 768, 1366, 1920. Además de estas variantes, cada ancho y tema recorre las **pantallas de acceso**: el ingreso sin sesión y el cambio de contraseña con una cuenta marcada para cambiarla (con sesión, `/login` lleva al Inicio, y sin la marca `/cambiar-password` también).
 
 ## Qué hay adentro
 
 - `check.mjs`: el recorrido y los controles.
 - `personas.mjs`: las variantes de rol y las pantallas (con ids reales del simulado).
 - `alerts-flow.mjs` (`npm run test:alerts`): recorridos de Alertas Regionales paso a paso (aviso amarillo y rojo a pantalla completa, ficha, salida y retorno, consola con llamada, WhatsApp y contacto, formulario de convocatoria a pantalla completa con teclado abierto, simulacro rápido, tarjeta del Inicio, dos convocatorias a la vez, ingreso que vuelve a la convocatoria, descarga del informe en PDF y CSV y rol sin acceso) en 320×568, 360×800, 390×844 y escritorio, claro y oscuro. Con `ALERTS_DEBUG=1` agrega lo que la pantalla mostraba al fallar, con `ALERTS_SHOTS=<carpeta>` guarda una captura de cada falla y con `ALERTS_VIEWS="320:light,390:dark"` repite solo esas vistas.
+- `shell-flow.mjs` (`npm run test:shell`): el armazón cuando el contenido llega después de montarse. Título del encabezado que nunca se corta (320, 360 y 390 px, dos pasadas cada una para ver que la decisión no alterna), ítem activo del menú lateral a la vista (1366×768, 1366×600 y 1920×1080), esqueletos de carga en las listas (con demora controlada de las respuestas), clases `u-*` con su regla y barra de estado del teléfono (`theme-color`) que acompaña al tema. `SHELL_ONLY=encabezado,menu,esqueleto,utilidades,barra` corre solo esas partes.
+- `motion-flow.mjs` (`npm run test:motion`): las reglas de `styles/motion.css` medidas en el navegador con las animaciones vivas (`document.getAnimations()`): bucles solo en alertas y cargas, animaciones finitas de 420 ms o menos con solo `transform` y `opacity`, respuesta al presionar un botón, sacudida única de un campo con error y "reducir movimiento".
 - `mock-supabase/`: el Supabase simulado. `fixtures.mjs` son los datos ficticios; `mock.mjs`, `mock70.mjs`, `mock71.mjs` y `mock80.mjs` (Alertas Regionales: convocatorias, cuarteles, ficha, informes) contestan
   REST, RPC, Auth y Storage con las reglas de visibilidad de cada rol que necesitan las pantallas.
 

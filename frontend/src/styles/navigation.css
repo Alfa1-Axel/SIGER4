@@ -1,0 +1,250 @@
+/* ============================================================
+   SIGER4 - Navegación
+   ============================================================
+   Escritorio (≥ 900 px): columna de íconos de 64 px que se expande SOBRE el contenido (no lo desplaza). Celular (< 900 px): cajón
+   que se desliza y barra inferior de acceso rápido. Las reglas de comportamiento (tiempos, Escape, foco, toque) están en
+   components/layout/Sidebar.tsx y lib/sidebarMenu.ts; los tiempos, en tokens.css (--dur-menu-open, --dur-menu-close). Se carga
+   después de styles.css y gana a sus reglas del menú. */
+
+/* Indicador de la ruta activa: una barra celeste que crece al activarse (la animación se repite cada vez que cambia la ruta). */
+.sidebar-link {
+  position: relative;
+}
+
+.sidebar-link-label {
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.sidebar-link.active::before {
+  content: '';
+  position: absolute;
+  left: -12px;
+  top: 8px;
+  bottom: 8px;
+  width: 3px;
+  border-radius: 0 3px 3px 0;
+  background: var(--color-sky);
+  transform-origin: center;
+  animation: nav-indicator var(--dur-fast) var(--ease-out) backwards;
+}
+
+@keyframes nav-indicator {
+  from {
+    opacity: 0;
+    transform: scaleY(0.2);
+  }
+  to {
+    opacity: 1;
+    transform: scaleY(1);
+  }
+}
+
+/* Contador real (alertas que esperan una acción o convocatorias abiertas): solo aparece si hay algo. */
+.sidebar-badge {
+  margin-left: auto;
+  min-width: 18px;
+  padding: 0 5px;
+  border-radius: var(--radius-full);
+  background: var(--alert-red);
+  color: var(--alert-on-red);
+  font-size: var(--text-2xs);
+  font-weight: 700;
+  line-height: 18px;
+  text-align: center;
+}
+
+.sidebar-brand-text,
+.sidebar-signout-text {
+  white-space: nowrap;
+}
+
+.sidebar-signout {
+  justify-content: flex-start;
+}
+
+.sidebar-rail-toggle {
+  align-self: flex-start;
+  margin-bottom: var(--space-2);
+}
+
+@media (min-width: 900px) {
+  .app-sidebar {
+    position: fixed;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    height: auto;
+    z-index: var(--z-sidebar);
+    width: var(--sidebar-rail);
+    overflow: hidden;
+    transition:
+      width var(--dur-menu-close) var(--ease-standard),
+      box-shadow var(--dur-menu-close) var(--ease-standard);
+  }
+
+  .app-sidebar.is-expanded {
+    width: var(--sidebar-width);
+    box-shadow: var(--shadow-lg);
+    transition-duration: var(--dur-menu-open);
+  }
+
+  .app-main-column {
+    margin-left: var(--sidebar-rail);
+  }
+
+  /* En la columna angosta solo se ven los íconos: el texto, los títulos de sección y el nombre quedan fuera de vista y fuera del
+     lector de pantalla (cada opción lleva su nombre accesible en aria-label). */
+  .app-sidebar:not(.is-expanded) .sidebar-link-label,
+  .app-sidebar:not(.is-expanded) .sidebar-section-title,
+  .app-sidebar:not(.is-expanded) .sidebar-brand-text,
+  .app-sidebar:not(.is-expanded) .sidebar-user-name,
+  .app-sidebar:not(.is-expanded) .sidebar-signout-text {
+    opacity: 0;
+    visibility: hidden;
+  }
+
+  .app-sidebar.is-expanded .sidebar-link-label,
+  .app-sidebar.is-expanded .sidebar-section-title,
+  .app-sidebar.is-expanded .sidebar-brand-text,
+  .app-sidebar.is-expanded .sidebar-user-name,
+  .app-sidebar.is-expanded .sidebar-signout-text {
+    opacity: 1;
+    transition: opacity var(--dur-menu-open) var(--ease-out) 40ms;
+  }
+
+  /* Contador sobre el ícono mientras la columna está angosta. */
+  .app-sidebar:not(.is-expanded) .sidebar-badge {
+    position: absolute;
+    top: 2px;
+    left: 24px;
+    margin: 0;
+    min-width: 16px;
+    line-height: 16px;
+    padding: 0 4px;
+  }
+
+  .sidebar-brand-row {
+    padding-left: 0;
+  }
+}
+
+/* ---------- Barra inferior del celular ---------- */
+.bottom-nav {
+  display: none;
+}
+
+@media (max-width: 899px) {
+  .bottom-nav {
+    flex-shrink: 0;
+    display: flex;
+    align-items: stretch;
+    height: calc(var(--bottom-nav-height) + env(safe-area-inset-bottom));
+    padding-bottom: env(safe-area-inset-bottom);
+    border-top: 1px solid var(--color-border);
+    background: var(--color-surface);
+  }
+
+  .bottom-nav.is-hidden {
+    display: none;
+  }
+
+  .bottom-nav-link {
+    position: relative;
+    flex: 1;
+    min-width: 0;
+    min-height: 44px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+    padding: 4px 2px;
+    border: 0;
+    background: transparent;
+    color: var(--color-text-secondary);
+    font: inherit;
+    font-size: var(--text-2xs);
+    font-weight: 600;
+    text-decoration: none;
+    cursor: pointer;
+    transition: color var(--dur-fast) var(--ease-out);
+  }
+
+  .bottom-nav-link.active {
+    color: var(--color-link);
+  }
+
+  .bottom-nav-link.active::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 22%;
+    right: 22%;
+    height: 3px;
+    border-radius: 0 0 3px 3px;
+    background: var(--color-sky);
+    animation: nav-indicator-top var(--dur-fast) var(--ease-out) backwards;
+  }
+
+  .bottom-nav-link:focus-visible {
+    outline: 2px solid var(--color-focus-ring);
+    outline-offset: -4px;
+  }
+
+  .bottom-nav-link:active {
+    transform: scale(var(--motion-press));
+  }
+
+  .bottom-nav-icon {
+    position: relative;
+    display: inline-flex;
+  }
+
+  .bottom-nav-label {
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .bottom-nav-badge {
+    position: absolute;
+    top: -5px;
+    left: 12px;
+    min-width: 16px;
+    padding: 0 4px;
+    border-radius: var(--radius-full);
+    background: var(--alert-red);
+    color: var(--alert-on-red);
+    font-size: var(--text-2xs);
+    font-weight: 700;
+    line-height: 16px;
+    text-align: center;
+  }
+
+  /* La barra lleva el área segura del teléfono: el pie ya no la repite. */
+  .app-main-column:has(.bottom-nav) .app-footer {
+    padding-bottom: 8px;
+  }
+
+  /* Los botones flotantes quedan por encima de la barra. */
+  .fab,
+  .fab-menu {
+    bottom: calc(var(--bottom-nav-height) + 52px + env(safe-area-inset-bottom));
+  }
+
+}
+
+@keyframes nav-indicator-top {
+  from {
+    opacity: 0;
+    transform: scaleX(0.3);
+  }
+  to {
+    opacity: 1;
+    transform: scaleX(1);
+  }
+}

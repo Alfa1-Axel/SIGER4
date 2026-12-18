@@ -10,6 +10,7 @@ import { passkeysAvailable } from '../lib/auth/loginHelpers'
 import { useAuth } from '../hooks/useAuth'
 import { usePushNotifications } from '../hooks/usePushNotifications'
 import { AlertReceptionCard } from '../components/regionalAlerts/AlertReceptionCard'
+import { MotionSwitch } from '../components/ui/MotionSwitch'
 import { OwnRolesCard } from '../components/OwnRolesCard'
 import { SupportContact } from '../components/SupportContact'
 import { updateProfile } from '../lib/api/users'
@@ -507,6 +508,13 @@ export function AjustesPage() {
       </form>
 
       {passkeysAvailable() && <PasskeysSection />}
+
+      <div className="section-header">
+        <h2 className="section-title">Apariencia</h2>
+      </div>
+      <section className="card-solid" aria-label="Apariencia de SIGER4 en este aparato">
+        <MotionSwitch id="motion-switch-ajustes" />
+      </section>
 
       <AlertReceptionCard />
 

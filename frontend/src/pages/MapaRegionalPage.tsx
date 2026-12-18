@@ -1,3 +1,4 @@
+import { motionActive } from '../lib/motionPref'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import type { FormEvent } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
@@ -273,7 +274,7 @@ export function MapaRegionalPage() {
     const form = formRef.current
     if (!form) return
     pendingScroll.current = false
-    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    const reduceMotion = !motionActive()
     form.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'start' })
     // El teclado del celular taparía el formulario recién abierto: el foco al
     // primer campo es solo para quien usa mouse; sin saltos extra.

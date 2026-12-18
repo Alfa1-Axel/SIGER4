@@ -44,13 +44,13 @@ export function setAlertSoundEnabled(enabled: boolean): void {
   }
 }
 
+// La vibración repetida sigue la misma regla que el movimiento: se apaga con el interruptor «Animaciones» o con «reducir movimiento»
+// del sistema (el sonido y la primera vibración de una alerta no se apagan nunca por esto).
 function prefersReducedMotion(): boolean {
-  try {
-    return typeof window !== 'undefined' && typeof window.matchMedia === 'function' && window.matchMedia('(prefers-reduced-motion: reduce)').matches
-  } catch {
-    return false
-  }
+  return !motionActive()
 }
+
+import { motionActive } from './motionPref'
 
 let context: AudioContext | null = null
 let timer: number | null = null

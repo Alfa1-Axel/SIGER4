@@ -5,15 +5,18 @@ import { registerSW } from 'virtual:pwa-register'
 import App from './App'
 import './styles/tokens.css'
 import './styles.css'
+import './styles/navigation.css'
 import './styles/motion.css'
 import './styles/utilities.css'
 import { reportSwUpdateAvailable, setSwRegistration, watchForSwUpdates } from './lib/swUpdate'
 import { ErrorBoundary } from './components/ErrorBoundary'
 import { installGlobalErrorHandlers } from './lib/clientErrors'
 import { applyStoredTheme } from './hooks/useTheme'
+import { applyStoredMotion } from './lib/motionPref'
 
 installGlobalErrorHandlers()
 applyStoredTheme()
+applyStoredMotion()
 
 // Registro manual del service worker (ver vite.config.ts, injectRegister:
 // false) — a diferencia del <script> que el plugin inyectaría solo, esto

@@ -5,6 +5,8 @@ import { useAuth } from '../hooks/useAuth'
 import { Footer } from '../components/layout/Footer'
 import { SupportContact } from '../components/SupportContact'
 import { Icon } from '../components/ui/Icon'
+import { MotionSwitch } from '../components/ui/MotionSwitch'
+import { requestLoginSplash } from '../lib/loginSplash'
 import { internalPath } from '../lib/pushOpen'
 import { consumeSignedOutFlag } from '../lib/sessionNotice'
 import {
@@ -59,6 +61,8 @@ export function LoginPage() {
         setError(describeSignInError(result))
         return
       }
+      // Ingreso nuevo: el logo aparece una vez (salvo que la persona venga de una notificación u otra pantalla).
+      requestLoginSplash(returnPath !== null)
       saveRememberedEmail(rememberEmail ? cleanEmail : null)
       void offerToSaveCredential(cleanEmail, password)
     } catch (err) {
@@ -73,6 +77,7 @@ export function LoginPage() {
     setPasskeyBusy(true)
     try {
       await signInWithPasskey()
+      requestLoginSplash(returnPath !== null)
     } catch (err) {
       setError(describePasskeyError(err))
       setPasskeyBusy(false)
@@ -194,6 +199,7 @@ export function LoginPage() {
           ¿Olvidaste la contraseña o no tenés cuenta? Consultá a Informática y Estadística.
         </p>
         <SupportContact variant="inline" />
+        <MotionSwitch id="motion-switch-login" />
       </div>
       <Footer />
     </main>

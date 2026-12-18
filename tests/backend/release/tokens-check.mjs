@@ -203,6 +203,20 @@ check('los componentes no usan colores sueltos (hex/rgb): todo sale de un token'
   check('las capas (z-index) salen de la escala --z-* y no de números sueltos', literalZ.length === 0, [...new Set(literalZ)].join(', '))
 }
 
+// Texto sobre el fondo de la alerta: sin opacidad parcial. El blanco sobre el rojo de alerta del tema oscuro da 5,0:1; al 92 % de opacidad
+// baja a 4,47:1 y deja de cumplir AA, algo que el contraste entre tokens no ve (lo encontró axe en la línea de estado de la pantalla
+// operativa).
+{
+  const faded = []
+  for (const match of components.matchAll(/([^{}]+)\{([^{}]*)\}/g)) {
+    const selector = match[1].trim()
+    if (!/\.ra-ov-/.test(selector) || /::(?:before|after)/.test(selector)) continue
+    const opacity = match[2].match(/(?:^|[;\s])opacity:\s*([\d.]+)/)
+    if (opacity && Number(opacity[1]) < 1) faded.push(`${selector.replace(/\s+/g, ' ')} (${opacity[1]})`)
+  }
+  check('el texto de la pantalla operativa (.ra-ov-*) no usa opacidad parcial (rompe el contraste AA sobre el rojo)', faded.length === 0, faded.join(' | '))
+}
+
 // Foco de los campos: el borde enfocado sale del token del anillo de foco (el contraste de ese token con cada superficie ya se exige
 // arriba, 3:1 en claro y en oscuro). Con el azul del botón principal el foco quedaba por debajo de 3:1 en el tema oscuro.
 {

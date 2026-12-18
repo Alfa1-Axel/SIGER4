@@ -4775,14 +4775,12 @@ p.ra-muted {
   line-height: 1.3;
   white-space: nowrap;
   text-overflow: ellipsis;
-  opacity: 0.92;
 }
 
 .ra-ov-status.is-warn {
   font-weight: 800;
   text-decoration: underline;
   text-underline-offset: 2px;
-  opacity: 1;
 }
 
 /* Sin red: aviso completo arriba del cuerpo (el botón de confirmar sigue a la vista). */

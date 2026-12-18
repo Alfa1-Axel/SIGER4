@@ -3,7 +3,7 @@
 **Estado: informe para decidir. No se implementó nada de esto.** Alertas Regionales funciona hoy como PWA (la aplicación
 instalada desde el navegador). Este documento explica qué límites de la PWA no se pueden resolver desde SIGER4 y qué
 costaría una aplicación Android aparte que solo reciba alertas, para que la Regional decida con datos después de la prueba
-física de la versión 1.23.0.
+física de la versión 1.24.0 (lista en la sección 15.4 de `alertas-regionales.md`).
 
 ## 1. Qué no puede hacer una PWA (y por eso se plantea esto)
 
@@ -71,7 +71,7 @@ los permisos de Android concedidos. No se puede asegurar el comportamiento sin p
 
 ## 6. Cómo decidir
 
-La aplicación nativa tiene sentido si la prueba física de la versión 1.23.0 muestra, en los teléfonos reales, que la notificación
+La aplicación nativa tiene sentido si la prueba física de la versión 1.24.0 muestra, en los teléfonos reales, que la notificación
 de la PWA no alcanza (no suena lo suficiente, se pierde con el teléfono bloqueado o en suspensión) **y** la Regional acepta:
 
 1. instalar y mantener una aplicación más (una cuenta de desarrollador si va a la tienda, o la instalación privada y sus

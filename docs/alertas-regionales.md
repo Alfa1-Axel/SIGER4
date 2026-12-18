@@ -1,7 +1,7 @@
 # Alertas Regionales (Alerta y Movilización Regional)
 
-Documento funcional y técnico del módulo, versión 1.23.0 (migraciones 0123 a 0129; ni la 1.22.0 ni la 1.23.0 agregan ninguna). Cómo se despliega, qué correr y en qué
-orden está en las secciones 78 y 80 de `DEPLOYMENT.md`. Este archivo explica **qué hace el módulo, quién puede qué, cómo funcionan los
+Documento funcional y técnico del módulo, versión 1.24.0 (migraciones 0123 a 0129; ni la 1.22.0, ni la 1.23.0 ni la 1.24.0 agregan ninguna). Cómo se despliega, qué correr y en qué
+orden está en las secciones 78, 80 y 81 de `DEPLOYMENT.md`. Este archivo explica **qué hace el módulo, quién puede qué, cómo funcionan los
 avisos y dónde están sus límites**.
 
 ## 1. Qué es y qué no es
@@ -381,11 +381,11 @@ Cerrada, solo existe **una notificación del sistema** (Web Push). SIGER4 no pue
 | Qué | Comando | Qué cubre |
 |---|---|---|
 | Base de datos local (PostgreSQL 16) | `npm run test:db` | Migraciones desde cero, **227 comprobaciones del módulo** (permisos, estados, reglas, informes, reaplicación; incluye el simulacro rápido sin coordenadas ni enlace, la roja directa que sigue exigiendo la ficha rápida, la ubicación tomada del enlace y las coordenadas a medias rechazadas), auditoría de seguridad y **51 comprobaciones de concurrencia** (dos personas a la vez). |
-| Avisos, contrato y lógica del navegador | `npm run test:release` | Cuatro archivos: coincidencia de módulos con la base (122), contrato del push y despachador contra un Web Push y un Supabase simulados (88), **`alerts-app-check.mjs` (103)** y **`tokens-check.mjs` (23)**. `alerts-app-check.mjs`: la puerta global (reglas, orden, independencia de la campanita), el diagnóstico de recepción, lectura de enlaces de ubicación (Google, Apple, Waze, cortos, rechazos), escenario y datos del simulacro rápido, apertura desde la notificación con ventanas simuladas (enfocar, navegar, abrir, fallas, otro origen) y forma de la notificación en el service worker. `tokens-check.mjs`: contraste AA de cada par de colores en los dos temas, foco de los campos, escalas y tokens, y que no vuelvan a aparecer colores, tamaños, huecos, capas ni duraciones escritos a mano. |
+| Avisos, contrato y lógica del navegador | `npm run test:release` | Cuatro archivos: coincidencia de módulos con la base (122), contrato del push y despachador contra un Web Push y un Supabase simulados (88), **`alerts-app-check.mjs` (130)** y **`tokens-check.mjs` (48)**. `alerts-app-check.mjs`: la puerta global (reglas, orden, independencia de la campanita), el diagnóstico de recepción, lectura de enlaces de ubicación (Google, Apple, Waze, cortos, rechazos), escenario y datos del simulacro rápido, apertura desde la notificación con ventanas simuladas (enfocar, navegar, abrir, fallas, otro origen) y forma de la notificación en el service worker. `tokens-check.mjs`: contraste AA de cada par de colores en los dos temas, foco de los campos, escalas y tokens, y que no vuelvan a aparecer colores, tamaños, huecos, capas ni duraciones escritos a mano. |
 | Pantallas | `npm run test:ui` | Todas las pantallas del módulo (incluido el simulacro rápido) y las variantes de rol, en los seis anchos (320 a 1920), claro y oscuro, más el ingreso sin sesión y el cambio de contraseña: sin desborde, accesibilidad, un `<h1>`, controles táctiles de 40 px. |
-| Recorridos del módulo | `npm run test:alerts` | **1025 comprobaciones en 8 vistas** (320×568, 360×800, 390×844 y escritorio, claro y oscuro): aviso amarillo y rojo (sin "no puedo", pantalla de atrás bloqueada, ficha incompleta no se envía, no se posterga la roja, salida sin ficha rechazada, retorno), consola (llamada, WhatsApp, contacto), simulacro con leyenda, descarga real del informe en PDF y CSV, rol sin acceso, **formulario de convocatoria a pantalla completa** (encabezado y acciones fijas, teclado abierto, sin coordenadas, enlace con avisos de error, salida con confirmación), **simulacro rápido** (amarillo y rojo, alcance obligatorio, datos plegados), **tarjeta del Inicio** (con y sin convocatorias, números reales), **aviso con acción siempre a mano**, sonido y vibración que fallan, **dos convocatorias a la vez**, levantamiento, "reducir movimiento" ingreso que vuelve a la convocatoria y la **puerta global** (la pantalla aparece sola al abrir, al volver del segundo plano y con el mensaje del service worker; al tocar el aviso del sistema; con una consulta colgada; sin conexión; con el teléfono de lado; diagnóstico de recepción y sonido interno). |
-| Armazón | `npm run test:shell` | **167 comprobaciones**: título del encabezado que no se corta, ítem activo del menú a la vista, esqueletos de carga, clases de utilidad con su regla y barra de estado que acompaña al tema. |
-| Movimiento | `npm run test:motion` | **61 comprobaciones**: bucles solo en alertas y cargas, animaciones de 420 ms o menos con solo `transform` y `opacity`, respuesta al presionar y "reducir movimiento". |
+| Recorridos del módulo | `npm run test:alerts` | **1043 comprobaciones en 8 vistas** (320×568, 360×800, 390×844 y escritorio, claro y oscuro): aviso amarillo y rojo (sin "no puedo", pantalla de atrás bloqueada, ficha incompleta no se envía, no se posterga la roja, salida sin ficha rechazada, retorno), consola (llamada, WhatsApp, contacto), simulacro con leyenda, descarga real del informe en PDF y CSV, rol sin acceso, **formulario de convocatoria a pantalla completa** (encabezado y acciones fijas, teclado abierto, sin coordenadas, enlace con avisos de error, salida con confirmación), **simulacro rápido** (amarillo y rojo, alcance obligatorio, datos plegados), **tarjeta del Inicio** (con y sin convocatorias, números reales), **aviso con acción siempre a mano**, sonido y vibración que fallan, **dos convocatorias a la vez**, levantamiento, "reducir movimiento" ingreso que vuelve a la convocatoria y la **puerta global** (la pantalla aparece sola al abrir, al volver del segundo plano y con el mensaje del service worker; al tocar el aviso del sistema; con una consulta colgada; sin conexión; con el teléfono de lado; diagnóstico de recepción y sonido interno). |
+| Armazón | `npm run test:shell` | **243 comprobaciones**: título del encabezado que no se corta, ítem activo del menú a la vista, esqueletos de carga, clases de utilidad con su regla, barra de estado que acompaña al tema, menú de escritorio (tiempos, cancelación, foco, Escape, toque), barra inferior por perfil, panel lateral de detalle y errores de carga que se dicen. |
+| Movimiento | `npm run test:motion` | **92 comprobaciones**: bucles solo en alertas y cargas, animaciones de 420 ms o menos con solo `transform` y `opacity`, respuesta al presionar y al apuntar con mouse, interruptor «Animaciones», ingreso (válido, inválido, doble envío, pantalla del logo) y "reducir movimiento". |
 | Seguridad del repositorio | `npm run security:check` | Controles estáticos de la base, funciones y secretos, y `npm audit --audit-level=high`. |
 
 Los servidores simulados (`tests/frontend/ui/mock-supabase`) son **evidencia de pantalla**, no de seguridad: la seguridad real se
@@ -436,6 +436,8 @@ del módulo en una emergencia. Anotar en cada punto el modelo, la versión del s
 - [ ] *Mi perfil y ajustes → Recepción de alertas*: que cada estado coincide con lo que pasa; apagar el sonido interno y comprobar que la
       alerta funciona igual. Anotar con qué volumen suena el sonido interno (es el **multimedia**, no el de notificaciones).
 - [ ] **Barra de estado**: con el tema oscuro toma el color del encabezado oscuro; durante la alerta, rojo o amarillo, y después vuelve.
+
+**Android (Chrome, aplicación instalada): lo nuevo de la 1.24.0**: ver la lista de la sección 15.4 (actualización de la PWA, diagnóstico técnico, animaciones apagadas e ingreso con una alerta activa).
 
 **iPhone (aplicación instalada en la pantalla de inicio, iOS 16.4 o posterior)**
 
@@ -566,3 +568,50 @@ Siguen sin poder garantizarse desde una PWA: una pantalla propia sobre el bloque
 molestar, o abrirse sola con la aplicación cerrada. Lo que sí puede lograr una aplicación Android receptora y a qué costo está en
 [`alertas-regionales-app-android.md`](alertas-regionales-app-android.md); **no se implementó**: la recomendación es decidirlo con los
 resultados de la prueba física de la sección 11.
+
+## 15. Qué cambia en la v1.24.0 (la pantalla no depende de nada más que de la consulta)
+
+La 1.23.0 ya hacía aparecer sola la pantalla operativa. La 1.24.0 corrige tres causas que podían dejarla sin aparecer en un teléfono
+real y agrega un diagnóstico para saber cuál es. Sin migraciones ni Edge Functions.
+
+### 15.1 Qué se encontró
+
+| Causa | Efecto | Qué se hizo |
+|---|---|---|
+| Las consultas de lectura no tenían **tiempo límite** | Con una conexión muerta tras el segundo plano, la consulta quedaba colgada y la pantalla no se actualizaba | Las tres lecturas (`regional_alert_access`, `regional_alert_my_active`, la lista) se cortan a los **15 s** (`ALERT_READ_TIMEOUT_MS`) y se reintentan; las escrituras no se tocan |
+| Un solo error transitorio de "módulo no disponible" (`PGRST202`/`42883`, por ejemplo durante un despliegue) desactivaba **para siempre** la consulta periódica, los disparadores de segundo plano y el mensaje del service worker | La pantalla no volvía a aparecer hasta cerrar la aplicación | Ya no es permanente: se reintenta cada 60 s (cada 5 s ante un disparador urgente) y el primer éxito lo reactiva |
+| Modelo de actualización de la PWA (`registerType: 'prompt'`) | Un teléfono seguía con la versión **anterior** de la aplicación (sin puerta global) hasta tocar "Actualizar ahora" | Se busca una versión nueva al volver a primer plano, al recuperar el foco y la conexión (como máximo cada 60 s) y, **solo en el arranque en frío y sin que la persona haya tocado nada**, se aplica sola (con un freno de 2 minutos contra bucles). Nunca recarga una aplicación en uso ni con una alerta a la vista |
+
+**Límite honesto:** el caso exacto de un teléfono concreto no se pudo reproducir en laboratorio; lo anterior son las causas
+demostrables en el código y con el servidor simulado. La prueba física de 15.4 es la que lo confirma.
+
+### 15.2 Diagnóstico técnico
+
+En *Mi perfil y ajustes → Recepción de alertas*, solo para Informática y Coordinación (quien puede controlar el módulo), un bloque
+plegable «Detalle técnico» muestra 14 datos de este aparato, sin ningún secreto ni dato personal: versión de la aplicación contra la
+publicada (`/version.json`), service worker (activo / esperando), permiso de notificaciones, suscripción de avisos, perfil y alcance,
+si es receptor de alguna estación, última consulta (hora y duración), consultas hechas y descartadas, consulta pendiente, último
+mensaje del service worker, estado de Realtime, estado del módulo, último error (texto corto) y **la decisión de la puerta** (por
+qué muestra o no muestra la pantalla). Tiene los botones «Buscar versión nueva» y «Actualizar ahora». Código: `lib/alertDiagnostics.ts`
+(almacén en memoria, no persiste) y `AlertReceptionTechnical.tsx`.
+
+### 15.3 Qué puede y qué no puede hacer una PWA (sin cambios)
+
+No se promete que se abra sola con la aplicación cerrada, ni saltar el silencio o No molestar, ni mostrar HTML sobre la pantalla de
+bloqueo, ni reproducir un sonido propio por el canal de la notificación (ver sección 9). Con la aplicación abierta o en segundo plano
+la pantalla aparece sola; cerrada, es la notificación del sistema.
+
+### 15.4 Lista física para la 1.24.0 (con un simulacro rápido, un solo cuartel de prueba)
+
+Anotar modelo, versión del sistema y demora en segundos.
+
+- [ ] **Actualización**: con la 1.23.0 instalada, publicar la 1.24.0 y abrir la PWA: que el aviso de actualización aparece o que, tras
+      cerrar y abrir, queda la versión nueva (*Detalle técnico → Versión de la aplicación* debe coincidir con la publicada).
+- [ ] Aplicación **abierta** en una pantalla común: que la pantalla operativa aparece sola; anotar la demora.
+- [ ] Aplicación en **segundo plano** y luego **cerrada**: notificación, y al tocarla, pantalla operativa y confirmación de un toque.
+- [ ] Rojo y amarillo, y simulacro con su leyenda; varias alertas a la vez (primero la roja).
+- [ ] Sin conexión (modo avión) con la alerta a la vista y al volver la red.
+- [ ] *Detalle técnico*: que cada dato coincide con lo que pasa (permiso, suscripción, Realtime, última consulta, decisión).
+- [ ] Con **Animaciones apagadas** (ingreso o ajustes): que la pantalla de la alerta aparece igual y el sonido y la confirmación no
+      cambian.
+- [ ] Ingreso con clave estando una alerta activa: que **no** se ve la pantalla del logo y se llega a la alerta.

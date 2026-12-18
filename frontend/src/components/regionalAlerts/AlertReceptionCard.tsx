@@ -7,6 +7,7 @@ import { readLastPushDiagnostic } from '../../lib/pushDiagnosticLocal'
 import type { PushDiagnosticRecord } from '../../lib/pushDiagnosticLocal'
 import { ALERT_SOUND_OPTION_EVENT, isAlertAudioReady, isAlertSoundEnabled, setAlertSoundEnabled, startAlertSound, stopAlertSound, unlockAlertAudio } from '../../lib/alertSound'
 import { formatElapsed } from '../../lib/regionalAlerts'
+import { AlertReceptionTechnical } from './AlertReceptionTechnical'
 
 // Diagnóstico simple de la recepción de alertas en ESTE aparato (Mi perfil y ajustes). Responde, sin términos técnicos, a "¿me va a
 // llegar una alerta?": permiso de notificaciones, si el aparato está registrado para recibir avisos con la aplicación cerrada, qué
@@ -97,6 +98,10 @@ export function AlertReceptionCard() {
     tone: soundOn ? 'ok' : 'warn',
   })
 
+  const permissionText = rows[0].value
+  const pushText = rows[1].value
+  const showTechnical = access.is_informatica || access.can_control
+
   function toggleSound(next: boolean) {
     unlockAlertAudio()
     setAlertSoundEnabled(next)
@@ -166,6 +171,7 @@ export function AlertReceptionCard() {
             </li>
           </ul>
         </details>
+        {showTechnical && <AlertReceptionTechnical permissionLabel={permissionText === 'Concedido.' ? 'Concedido' : permissionText} pushLabel={push.diagnostic === 'active' ? 'Registrada: este aparato recibe avisos con la aplicación cerrada.' : pushText} />}
       </section>
     </>
   )

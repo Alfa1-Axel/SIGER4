@@ -13,6 +13,7 @@ import { SNOOZE_MS, buildGateQueue, isOnOwnAlertRoute, pickCurrent, soundLevelOf
 import type { GateTone } from '../../lib/alertGate'
 import { ALERT_SOUND_OPTION_EVENT, isAlertAudioReady, isAlertSoundEnabled, playDoneTone, startAlertSound, stopAlertSound, unlockAlertAudio } from '../../lib/alertSound'
 import { closeStaleAlertNotifications } from '../../lib/alertNotifications'
+import { describeGateDecision, diag } from '../../lib/alertDiagnostics'
 
 // Puerta global de Alertas Regionales. Es la ÚNICA capa que decide si hay que atravesar una alerta antes de seguir usando SIGER4:
 // se monta una sola vez, en la raíz de la aplicación autenticada (App.tsx), por encima de todas las pantallas, y no depende de
@@ -173,6 +174,12 @@ export function RegionalAlertGate() {
   useEffect(() => {
     setError(null)
   }, [currentStation])
+
+  // Motivo de lo que la puerta decidió, para el diagnóstico de Recepción de alertas (por qué se mostró, o por qué no, una alerta).
+  useEffect(() => {
+    if (!signedIn) return
+    diag.decision(describeGateDecision({ attention, queue, current, snoozed, confirmed: confirmedHere, opened, now }))
+  }, [signedIn, attention, queue, current, snoozed, confirmedHere, opened, now])
 
   if (!current) return null
   const item = current

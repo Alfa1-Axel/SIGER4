@@ -5099,6 +5099,27 @@ p.ra-muted {
   color: var(--color-text-secondary);
 }
 
+/* Detalle técnico de la recepción (Informática y Coordinación): filas más compactas que las comprobaciones principales. */
+.ra-tech-row {
+  padding: 8px 12px;
+  border: 1px solid var(--color-border);
+  border-left-width: 4px;
+  border-radius: var(--radius-md);
+  background: var(--color-surface-subtle);
+}
+
+.ra-tech-row.is-ok {
+  border-left-color: var(--color-success);
+}
+
+.ra-tech-row.is-warn {
+  border-left-color: var(--color-warning);
+}
+
+.ra-reception-tech {
+  margin-top: var(--space-3);
+}
+
 .ra-reception-actions {
   display: flex;
   flex-wrap: wrap;

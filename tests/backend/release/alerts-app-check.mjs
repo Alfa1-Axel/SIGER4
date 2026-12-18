@@ -205,6 +205,71 @@ check('Mi perfil y ajustes: diagnóstico de recepción (permiso, suscripción, �
   && ['Permiso de notificaciones', 'Avisos con la aplicación cerrada', 'Estado de las alertas en esta pantalla', 'Última notificación recibida', 'Sonido dentro de la aplicación'].every((label) => receptionSource.includes(label)))
 check('Mi perfil y ajustes: explica lo que depende del teléfono y no promete cambiar el volumen ni saltear "No molestar"', /SIGER4 no puede<\/strong> cambiar el volumen, saltear el modo silencio o «No molestar»/.test(receptionSource) && !/(subimos|cambiamos|ajustamos) el volumen/i.test(receptionSource))
 
+// ------------------------------------------------------------------ 8. Diagnóstico de recepción, consultas con tiempo límite y versión del aparato (v1.24.0)
+const dg = await lib('alertDiagnostics')
+const swu = await lib('swUpdate')
+const item = (over = {}) => ({ level: 'roja', needs_confirmation: true, needs_return: false, alert_id: 'a1', alert_station_id: 's1', ...over })
+const decide = (over = {}) => dg.describeGateDecision({ attention: [], queue: [], current: null, snoozed: {}, confirmed: new Set(), opened: null, now: 1_000_000, ...over })
+check('motivo: sin alertas pendientes lo dice', /Sin alertas pendientes/.test(decide()))
+check('motivo: una roja sin confirmar se muestra y lo dice', /^Mostrada: roja sin confirmar$/.test(decide({ attention: [item()], queue: [item()], current: item() })))
+check('motivo: con varias en espera dice cuántas', /\(3 en espera\)/.test(decide({ attention: [item(), item({ alert_station_id: 's2' }), item({ alert_station_id: 's3' })], queue: [item(), item({ alert_station_id: 's2' }), item({ alert_station_id: 's3' })], current: item() })))
+check('motivo: un retorno por confirmar se distingue de una alerta', /retorno por confirmar/.test(decide({ attention: [item({ needs_confirmation: false, needs_return: true })], queue: [item({ needs_confirmation: false, needs_return: true })], current: item({ needs_confirmation: false, needs_return: true }) })))
+check('motivo: una amarilla pospuesta se descarta con su razón (y sin segundos que cambien cada vez)', decide({ attention: [item({ level: 'amarilla' })], snoozed: { s1: 1_030_000 } }) === decide({ attention: [item({ level: 'amarilla' })], snoozed: { s1: 1_059_000 } }) && /No mostrada: pospuesta por un minuto/.test(decide({ attention: [item({ level: 'amarilla' })], snoozed: { s1: 1_030_000 } })))
+check('motivo: lo confirmado desde la pantalla y la convocatoria abierta desde la alerta se explican', /ya confirmada desde esta pantalla/.test(decide({ attention: [item()], confirmed: new Set(['s1']) })) && /convocatoria abierta desde la pantalla de alerta/.test(decide({ attention: [item()], opened: 'a1' })))
+check('el texto de un error no lleva más de 80 caracteres de mensaje ni datos del objeto', dg.shortErrorText({ code: 'PGRST202', message: 'x'.repeat(500), secret: 'no-debe-salir' }).length <= 'PGRST202: '.length + 80 && !/no-debe-salir/.test(dg.shortErrorText({ code: 'PGRST202', message: 'm', secret: 'no-debe-salir' })) && dg.shortErrorText(null) === 'Error')
+dg.resetDiagnostics()
+dg.diag.queryStarted()
+dg.diag.querySucceeded({ reason: 'sw-push', ms: 312.6, pending: 2, at: 5000 })
+dg.diag.queryFailed({ name: 'AlertRequestTimeout', message: 'La consulta tardó demasiado y se cortó.' }, true, 6000)
+dg.diag.querySuperseded()
+dg.diag.swMessage('regional-alert-push', 7000)
+dg.diag.decision('Mostrada: roja sin confirmar', 8000)
+dg.diag.decision('Mostrada: roja sin confirmar', 9000)
+const snap = dg.getDiagnostics()
+check('diagnóstico: cuenta consultas, fallas, cortes por tiempo y descartes, y guarda la última', snap.queries === 1 && snap.failures === 1 && snap.timeouts === 1 && snap.superseded === 1 && snap.lastQueryAt === 5000 && snap.lastQueryReason === 'sw-push' && snap.lastQueryMs === 313 && snap.pendingCount === 2 && snap.lastSwMessage?.type === 'regional-alert-push')
+check('diagnóstico: repetir el mismo motivo no lo reescribe (la puerta se evalúa cada segundo)', snap.lastDecision?.at === 8000)
+let notified = 0
+const stop = dg.subscribeDiagnostics(() => { notified += 1 })
+dg.diag.swMessage('siger-open-url', 9500)
+stop()
+dg.diag.swMessage('siger-open-url', 9600)
+check('diagnóstico: avisa a quien lo mira y deja de avisar al soltarse', notified === 1)
+dg.resetDiagnostics()
+check('diagnóstico: se reinicia al abrir SIGER4', dg.getDiagnostics().queries === 0 && dg.getDiagnostics().lastError === null)
+check('versión: igual a la publicada → ok; distinta → pide actualizar; sin respuesta no alarma', dg.describeVersion('1.24.0', { version: '1.24.0', commit: 'abc' }).ok && !dg.describeVersion('1.23.0', { version: '1.24.0', commit: 'abc' }).ok && /actualizalo/.test(dg.describeVersion('1.23.0', { version: '1.24.0', commit: 'abc' }).text) && dg.describeVersion('1.24.0', 'error').ok && dg.describeVersion('1.24.0', null).ok)
+check('service worker: sin soporte, sin activar, sin controlar, con versión esperando y en orden se distinguen', !dg.describeWorker({ supported: false, controlled: false, active: false, waiting: false, installing: false }).ok
+  && !dg.describeWorker({ supported: true, controlled: false, active: false, waiting: false, installing: true }).ok && !dg.describeWorker({ supported: true, controlled: false, active: true, waiting: false, installing: false }).ok
+  && /Actualizar ahora/.test(dg.describeWorker({ supported: true, controlled: true, active: true, waiting: true, installing: false }).text) && dg.describeWorker({ supported: true, controlled: true, active: true, waiting: false, installing: false }).ok)
+
+// Versión nueva del service worker: cuándo se activa sola y cuándo se revisa
+const NOW = 1_800_000_000_000
+check('actualización: una versión que ya esperaba al abrir SIGER4, sin que se haya tocado nada, se activa en el arranque', swu.shouldAutoApplyUpdate({ uptimeMs: 1500, interacted: false, lastAutoApplyAt: 0, now: NOW }))
+check('actualización: nunca se activa sola después del arranque (con SIGER4 en uso, al volver de segundo plano)', !swu.shouldAutoApplyUpdate({ uptimeMs: swu.COLD_START_MS + 1, interacted: false, lastAutoApplyAt: 0, now: NOW }) && !swu.shouldAutoApplyUpdate({ uptimeMs: 3_600_000, interacted: false, lastAutoApplyAt: 0, now: NOW }))
+check('actualización: si la persona ya tocó o tecleó algo, no se recarga (puede haber algo a medio escribir)', !swu.shouldAutoApplyUpdate({ uptimeMs: 800, interacted: true, lastAutoApplyAt: 0, now: NOW }))
+check('actualización: no entra en bucle (no se repite antes de dos minutos) y se permite pasado ese tiempo', !swu.shouldAutoApplyUpdate({ uptimeMs: 500, interacted: false, lastAutoApplyAt: NOW - 30_000, now: NOW }) && swu.shouldAutoApplyUpdate({ uptimeMs: 500, interacted: false, lastAutoApplyAt: NOW - swu.AUTO_APPLY_GAP_MS - 1, now: NOW }))
+check('revisión de versión: al volver a la aplicación, una vez por minuto, y nunca sin red o con la pantalla oculta', swu.shouldCheckForUpdate({ now: NOW, lastCheckAt: 0, visible: true, online: true }) && !swu.shouldCheckForUpdate({ now: NOW, lastCheckAt: NOW - 20_000, visible: true, online: true })
+  && swu.shouldCheckForUpdate({ now: NOW, lastCheckAt: NOW - swu.UPDATE_CHECK_GAP_MS, visible: true, online: true }) && !swu.shouldCheckForUpdate({ now: NOW, lastCheckAt: 0, visible: false, online: true }) && !swu.shouldCheckForUpdate({ now: NOW, lastCheckAt: 0, visible: true, online: false }))
+let updates = 0
+swu.setSwRegistration({ update: async () => { updates += 1 } })
+await swu.checkForSwUpdate()
+await swu.checkForSwUpdate()
+check('revisión de versión: pide la actualización al navegador una sola vez dentro del minuto, y siempre si se fuerza', updates === 1)
+await swu.checkForSwUpdate(true)
+check('revisión de versión: «Buscar versión nueva» fuerza la revisión', updates === 2)
+swu.setSwRegistration({ update: async () => { throw new Error('sin red') } })
+let checkFailed = false
+try { await swu.checkForSwUpdate(true) } catch { checkFailed = true }
+check('revisión de versión: sin red o con el servidor caído no rompe nada', !checkFailed)
+swu.setSwRegistration(undefined)
+
+const apiSource = readFileSync(new URL('../../../frontend/src/lib/api/regionalAlerts.ts', import.meta.url), 'utf8')
+check('lecturas de alertas: tienen tiempo límite (se cortan) y las escrituras no (una escritura cortada a mitad no se sabría si llegó)', /ALERT_READ_TIMEOUT_MS = 15_000/.test(apiSource) && /\.abortSignal\(controller\.signal\)/.test(apiSource)
+  && /fetchMyActiveAlerts = async \(\) => \(await callRead/.test(apiSource) && /fetchAlertAccess = \(\) => callRead/.test(apiSource) && /regional_alert_list', \{ p_kind: kind, p_history: history, p_limit: limit \}/.test(apiSource) && /acknowledgeAlert = [^\n]*\n\s*call</.test(apiSource.replace(/\r\n/g, '\n')))
+check('proveedor: que la base diga "el módulo no existe" no apaga la consulta para siempre (se vuelve a probar de a poco y al volver a la aplicación)', /UNAVAILABLE_POLL_MS/.test(providerSource) && /UNAVAILABLE_URGENT_GAP_MS/.test(providerSource) && !/if \(!profileId \|\| !availableRef\.current\) return/.test(providerSource) && /if \(!availableRef\.current\) setAvailable\(true\)/.test(providerSource))
+const mainSource = readFileSync(new URL('../../../frontend/src/main.tsx', import.meta.url), 'utf8')
+check('arranque: se revisa si hay versión nueva al volver a la aplicación y el registro del service worker se guarda para eso', /watchForSwUpdates\(\)/.test(mainSource) && /onRegisteredSW/.test(mainSource) && /setSwRegistration/.test(mainSource))
+check('diagnóstico técnico: lo ven Informática y quien opera las alertas, no un receptor común, y no muestra secretos', /showTechnical = access\.is_informatica \|\| access\.can_control/.test(receptionSource) && !/endpoint|p256dh|auth_key|service_role|token/i.test(readFileSync(new URL('../../../frontend/src/components/regionalAlerts/AlertReceptionTechnical.tsx', import.meta.url), 'utf8')))
+
 console.log(results.join('\n'))
 const failed = results.filter((line) => line.startsWith('FAIL')).length
 console.log(`\n${results.length - failed} PASS, ${failed} FAIL`)

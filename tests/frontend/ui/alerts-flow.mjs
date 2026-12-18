@@ -811,7 +811,7 @@ async function receptionCardFlow(browser) {
       check((await card.locator('.ra-reception-row').count()) === 5, tag + ': el diagnóstico no muestra las cinco comprobaciones')
       const text = (await card.innerText()).replace(/\s+/g, ' ')
       check(/Permiso de notificaciones/.test(text) && /Avisos con la aplicación cerrada/.test(text) && /Última notificación recibida/.test(text) && /Sonido dentro de la aplicación/.test(text), tag + ': faltan comprobaciones (' + text.slice(0, 200) + ')')
-      await card.locator('summary').click()
+      await card.locator('.ra-reception-help:not(.ra-reception-tech) summary').click()
       check(/SIGER4 no puede/.test(await card.innerText()) && /No molestar/.test(await card.innerText()), tag + ': no explica lo que depende del teléfono')
       await card.getByRole('checkbox').uncheck()
       check((await page.evaluate(() => localStorage.getItem('siger4-alert-sound'))) === 'off', tag + ': apagar el sonido no se guardó')
@@ -836,11 +836,82 @@ async function receptionCardFlow(browser) {
   }
 }
 
+// El servidor responde "ese módulo no existe" un instante (recarga de su esquema, migraciones en curso): la pantalla de alerta no se
+// apaga hasta cerrar y abrir SIGER4. Antes, un solo aviso así dejaba al proveedor sin consultar nunca más.
+async function moduleUnavailableFlow(browser) {
+  const tag = 'módulo no disponible un instante'
+  const { context, page, calls } = await open(browser, 'receptor_roja', { width: 360 })
+  try {
+    const S = context.mock80.state
+    S.lifted = true
+    let broken = true
+    let unavailableAnswers = 0
+    await context.route('**/rpc/regional_alert_my_active*', async (route) => {
+      if (broken) {
+        unavailableAnswers += 1
+        await route.fulfill({ status: 404, contentType: 'application/json', body: JSON.stringify({ code: 'PGRST202', message: 'Could not find the function public.regional_alert_my_active', details: null, hint: null }) })
+        return
+      }
+      await route.fallback().catch(() => undefined)
+    })
+    await page.goto(BASE + '/calendario', { timeout: 30000 })
+    await page.waitForTimeout(1500)
+    check(unavailableAnswers >= 1, tag + ': la prueba no llegó a simular el error')
+    // El servidor se recupera y hay una alerta roja esperando. La persona vuelve a la aplicación.
+    broken = false
+    S.lifted = false
+    await page.waitForTimeout(5200)
+    const t0 = Date.now()
+    await page.evaluate(() => { window.dispatchEvent(new Event('focus')); document.dispatchEvent(new Event('visibilitychange')) })
+    await overlay(page).waitFor({ timeout: 9000 })
+    check(Date.now() - t0 < 6000, tag + ': la alerta tardó ' + (Date.now() - t0) + ' ms en aparecer tras recuperarse el servidor')
+    check(calls().filter((fn) => fn === 'regional_alert_my_active').length >= 1, tag + ': no volvió a consultar')
+  } catch (error) {
+    await fail(page, tag, error)
+  } finally {
+    await context.close()
+  }
+}
+
+// Detalle técnico de la recepción: lo ven Informática y quien opera las alertas; un receptor común no. Compara la versión del aparato
+// con la publicada y no muestra nada secreto.
+async function technicalDiagnosticFlow(browser) {
+  for (const [personaId, expected] of [['informatica', true], ['receptor_alerta', false]]) {
+    const tag = 'diagnóstico técnico (' + personaId + ')'
+    const { context, page } = await open(browser, personaId, { width: 360 })
+    try {
+      await context.route('**/version.json*', (route) => route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ version: '9.9.9', commit: 'abcdef0' }) }))
+      await page.goto(BASE + '/ajustes', { timeout: 30000 })
+      await page.locator('.ra-reception').waitFor({ timeout: 10000 })
+      const tech = page.locator('.ra-reception-tech')
+      if (!expected) {
+        check((await tech.count()) === 0, tag + ': un receptor común ve el detalle técnico')
+        continue
+      }
+      await tech.locator('summary').click()
+      await page.waitForTimeout(600)
+      const text = (await tech.innerText()).replace(/\s+/g, ' ')
+      for (const label of ['Versión de SIGER4 en este aparato', 'Service worker', 'Permiso de notificaciones', 'Suscripción para avisos', 'Perfil y alcance', 'Última consulta de alertas', 'Alertas pendientes de acción', 'Último mensaje del service worker', 'Cambios en vivo', 'Último error', 'Motivo de presentación o descarte']) {
+        check(text.includes(label), tag + ': falta «' + label + '»')
+      }
+      check(/publicada: 9\.9\.9/.test(text) && /actualizalo/.test(text), tag + ': no avisa que el aparato tiene una versión distinta de la publicada (' + text.slice(0, 160) + ')')
+      check(!/eyJ|sb-mock|fake-anon|Bearer|p256dh|endpoint/i.test(text), tag + ': el detalle muestra algo que parece un secreto')
+      check(await noHorizontalScroll(page), tag + ': desborde horizontal')
+    } catch (error) {
+      await fail(page, tag, error)
+    } finally {
+      await context.close()
+    }
+  }
+}
+
 const app = await startApp()
 const browser = await chromium.launch(process.env.CHROME_PATH ? { executablePath: process.env.CHROME_PATH } : { channel: 'chrome' })
 try {
   // ALERTS_VIEWS="320:light,390:dark" limita las vistas (para repetir solo la que falló).
   const only = process.env.ALERTS_VIEWS ? process.env.ALERTS_VIEWS.split(',') : null
+  // ALERTS_SINGLES="moduleUnavailableFlow,technicalDiagnosticFlow" corre solo esos recorridos sueltos (sin las vistas).
+  const singles = process.env.ALERTS_SINGLES ? process.env.ALERTS_SINGLES.split(',') : null
   const views = [
     { width: 360, theme: 'light' },
     { width: 320, theme: 'dark' },
@@ -850,7 +921,7 @@ try {
     { width: 390, theme: 'dark' },
     { width: 1366, theme: 'dark' },
     { width: 1366, theme: 'light' },
-  ].filter((v) => !only || only.includes(`${v.width}:${v.theme}`))
+  ].filter((v) => !singles && (!only || only.includes(`${v.width}:${v.theme}`)))
   for (const view of views) {
     await yellowFlow(browser, view)
     await redFlow(browser, view)
@@ -865,17 +936,19 @@ try {
     await gateFirstTapFlow(browser, view)
     process.stdout.write(`  ${view.width}px · ${view.theme}: recorridos completos\n`)
   }
-  await noAccessFlow(browser)
-  await quickDrillDeniedFlow(browser)
-  await reducedMotionFlow(browser)
-  await returnAfterLoginFlow(browser)
-  await returnFromBackgroundFlow(browser)
-  await openedFromPushFlow(browser)
-  await hungRequestFlow(browser)
-  await offlineFlow(browser)
-  await landscapeFlow(browser)
-  await soundOptionFlow(browser)
-  await receptionCardFlow(browser)
+  if (!singles || singles.includes('noAccessFlow')) await noAccessFlow(browser)
+  if (!singles || singles.includes('quickDrillDeniedFlow')) await quickDrillDeniedFlow(browser)
+  if (!singles || singles.includes('reducedMotionFlow')) await reducedMotionFlow(browser)
+  if (!singles || singles.includes('returnAfterLoginFlow')) await returnAfterLoginFlow(browser)
+  if (!singles || singles.includes('returnFromBackgroundFlow')) await returnFromBackgroundFlow(browser)
+  if (!singles || singles.includes('openedFromPushFlow')) await openedFromPushFlow(browser)
+  if (!singles || singles.includes('hungRequestFlow')) await hungRequestFlow(browser)
+  if (!singles || singles.includes('moduleUnavailableFlow')) await moduleUnavailableFlow(browser)
+  if (!singles || singles.includes('offlineFlow')) await offlineFlow(browser)
+  if (!singles || singles.includes('landscapeFlow')) await landscapeFlow(browser)
+  if (!singles || singles.includes('soundOptionFlow')) await soundOptionFlow(browser)
+  if (!singles || singles.includes('receptionCardFlow')) await receptionCardFlow(browser)
+  if (!singles || singles.includes('technicalDiagnosticFlow')) await technicalDiagnosticFlow(browser)
 } finally {
   await browser.close()
   app?.kill()

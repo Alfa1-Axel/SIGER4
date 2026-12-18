@@ -14,6 +14,7 @@ import type { GateTone } from '../../lib/alertGate'
 import { ALERT_SOUND_OPTION_EVENT, isAlertAudioReady, isAlertSoundEnabled, playDoneTone, startAlertSound, stopAlertSound, unlockAlertAudio } from '../../lib/alertSound'
 import { closeStaleAlertNotifications } from '../../lib/alertNotifications'
 import { describeGateDecision, diag } from '../../lib/alertDiagnostics'
+import { holdSwAutoApply } from '../../lib/swUpdate'
 
 // Puerta global de Alertas Regionales. Es la ÚNICA capa que decide si hay que atravesar una alerta antes de seguir usando SIGER4:
 // se monta una sola vez, en la raíz de la aplicación autenticada (App.tsx), por encima de todas las pantallas, y no depende de
@@ -174,6 +175,13 @@ export function RegionalAlertGate() {
   useEffect(() => {
     setError(null)
   }, [currentStation])
+
+  // Con una alerta que atender a la vista no se activa sola una versión nueva (recargaría la pantalla en pleno aviso).
+  const hasAttention = attention.length > 0
+  useEffect(() => {
+    holdSwAutoApply(hasAttention)
+    return () => holdSwAutoApply(false)
+  }, [hasAttention])
 
   // Motivo de lo que la puerta decidió, para el diagnóstico de Recepción de alertas (por qué se mostró, o por qué no, una alerta).
   useEffect(() => {

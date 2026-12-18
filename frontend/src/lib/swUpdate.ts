@@ -9,6 +9,8 @@
 //     todavía no se tocó nada, se activa sola en ese mismo arranque.
 //   - Lo que NO se hace es activarla en cualquier momento: una recarga en medio de una tarea (al volver de WhatsApp, con un
 //     formulario a medio llenar) es peor que una versión vieja. Fuera del arranque, la persona decide con el banner.
+//   - Tampoco con una alerta a la vista: antes de activarla sola se espera un instante (a que llegue la primera consulta de alertas)
+//     y, si hay una alerta que atender, no se recarga y queda el banner.
 
 type UpdateListener = () => void
 
@@ -17,12 +19,15 @@ let applyUpdateFn: (() => void) | null = null
 let registration: { update: () => Promise<unknown> } | null = null
 let lastCheckAt = 0
 let interacted = false
+let autoApplyHeld = false
 const listeners = new Set<UpdateListener>()
 
 // Cuánto después de abrir la página sigue siendo "el arranque": pasado ese tiempo, nunca se recarga sola.
 export const COLD_START_MS = 10_000
 // Entre dos activaciones automáticas tiene que pasar al menos esto (frena cualquier bucle de recargas).
 export const AUTO_APPLY_GAP_MS = 120_000
+// Espera antes de activar sola, para que llegue la primera consulta de alertas y se vea si hay una a la vista.
+export const AUTO_APPLY_GRACE_MS = 2_500
 // Revisión de versión nueva: como máximo una por minuto aunque la persona vaya y venga.
 export const UPDATE_CHECK_GAP_MS = 60_000
 const AUTO_APPLY_KEY = 'siger4-sw-auto-apply'
@@ -35,11 +40,13 @@ export interface AutoApplyInput {
   // Última vez (ms) que se activó una versión nueva automáticamente en este aparato; 0 si nunca.
   lastAutoApplyAt: number
   now: number
+  // Hay una alerta que atender a la vista: no se recarga.
+  held?: boolean
 }
 
 // ¿Corresponde activar sola la versión nueva? Solo en el arranque, sin que la persona haya empezado nada y sin haberlo hecho recién.
 export function shouldAutoApplyUpdate(input: AutoApplyInput): boolean {
-  if (input.interacted) return false
+  if (input.interacted || input.held) return false
   if (input.uptimeMs > COLD_START_MS) return false
   if (input.lastAutoApplyAt > 0 && input.now - input.lastAutoApplyAt < AUTO_APPLY_GAP_MS) return false
   return true
@@ -67,18 +74,33 @@ function markAutoApplied() {
   }
 }
 
+// La puerta de alertas avisa si hay una alerta que atender a la vista (frena la activación automática).
+export function holdSwAutoApply(held: boolean) {
+  autoApplyHeld = held
+}
+
 export function reportSwUpdateAvailable(applyUpdate: () => void) {
   updateAvailable = true
   applyUpdateFn = applyUpdate
-  if (typeof window !== 'undefined' && typeof window.performance !== 'undefined') {
-    if (shouldAutoApplyUpdate({ uptimeMs: window.performance.now(), interacted, lastAutoApplyAt: readLastAutoApply(), now: Date.now() })) {
+  const notify = () => listeners.forEach((listener) => listener())
+  const mayApply = () =>
+    typeof window !== 'undefined' &&
+    typeof window.performance !== 'undefined' &&
+    shouldAutoApplyUpdate({ uptimeMs: window.performance.now(), interacted, lastAutoApplyAt: readLastAutoApply(), now: Date.now(), held: autoApplyHeld })
+  if (!mayApply()) {
+    notify()
+    return
+  }
+  // Una breve espera, y se decide de nuevo: si mientras tanto llegó una alerta, la persona tocó algo o terminó el arranque, queda el banner.
+  window.setTimeout(() => {
+    if (mayApply()) {
       // La marca va ANTES: si la recarga volviera a encontrar una versión esperando, no entra en bucle.
       markAutoApplied()
       applyUpdate()
-      return
+    } else {
+      notify()
     }
-  }
-  listeners.forEach((listener) => listener())
+  }, AUTO_APPLY_GRACE_MS)
 }
 
 export function isSwUpdateAvailable(): boolean {

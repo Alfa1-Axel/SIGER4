@@ -4,11 +4,12 @@ import { supabase } from '../../lib/supabaseClient'
 import { useAuth } from '../../hooks/useAuth'
 import { NO_CONTROL, RegionalAlertsContext } from '../../hooks/regionalAlertsContext'
 import type { ConnectionState, ControlSummary, OpenAlertSummary, RealtimeState, RefreshReason, RegionalAlertsContextValue } from '../../hooks/regionalAlertsContext'
-import { NO_ALERT_ACCESS, fetchAlertAccess, fetchAlerts, fetchMyActiveAlerts } from '../../lib/api/regionalAlerts'
+import { AlertRequestTimeout, NO_ALERT_ACCESS, fetchAlertAccess, fetchAlerts, fetchMyActiveAlerts } from '../../lib/api/regionalAlerts'
 import type { ActiveAlertItem, AlertListItem, AlertSummaryCounts, RegionalAlertAccess } from '../../lib/api/regionalAlerts'
 import { postgrestCode } from '../../lib/api/errors'
 import { closeStaleAlertNotifications } from '../../lib/alertNotifications'
 import { OPEN_URL_MESSAGE } from '../../lib/pushOpen'
+import { diag } from '../../lib/alertDiagnostics'
 
 // Estado de Alertas Regionales para toda la aplicación: qué puede hacer la persona (para el menú) y qué alertas tiene que
 // atender ahora (para la puerta de alertas, el indicador del encabezado y el bloque del Inicio).
@@ -68,6 +69,11 @@ const PUSH_RETRY_MS = [1_500, 4_000, 9_000]
 const REALTIME_BACKOFF_MS = [2_000, 5_000, 10_000, 20_000, 30_000]
 // El permiso (menú) cambia rara vez: se vuelve a preguntar cada tantas consultas, o apenas cambia lo activo.
 const ACCESS_EVERY = 6
+// Si la base dice que el módulo no existe (migraciones sin aplicar, o el servidor recargando su esquema un instante), no se insiste a
+// cada rato pero tampoco se abandona: se vuelve a probar de a poco y enseguida al volver a la aplicación. Antes un solo aviso así,
+// aunque fuera pasajero, dejaba la pantalla de alerta apagada hasta cerrar y abrir SIGER4.
+const UNAVAILABLE_POLL_MS = 60_000
+const UNAVAILABLE_URGENT_GAP_MS = 5_000
 
 const URGENT: ReadonlySet<RefreshReason> = new Set(['sw-push', 'sw-open', 'visible', 'focus', 'pageshow', 'resume', 'online', 'session'])
 
@@ -104,6 +110,7 @@ export function RegionalAlertsProvider({ children }: { children: ReactNode }) {
   const applied = useRef(0)
   const again = useRef(false)
   const counter = useRef(0)
+  const lastUnavailableTry = useRef(0)
   const lastSignature = useRef('')
   const availableRef = useRef(true)
   availableRef.current = available
@@ -114,7 +121,12 @@ export function RegionalAlertsProvider({ children }: { children: ReactNode }) {
 
   const refresh = useCallback(
     async (reason: RefreshReason = 'manual') => {
-      if (!profileId || !availableRef.current) return
+      if (!profileId) return
+      if (!availableRef.current) {
+        const gap = URGENT.has(reason) ? UNAVAILABLE_URGENT_GAP_MS : UNAVAILABLE_POLL_MS
+        if (Date.now() - lastUnavailableTry.current < gap) return
+        lastUnavailableTry.current = Date.now()
+      }
       const running = inFlight.current
       if (running) {
         // Si la consulta en curso es reciente, se repite una vez al terminar (así no se pierde el cambio). Si lleva demasiado (conexión
@@ -134,7 +146,9 @@ export function RegionalAlertsProvider({ children }: { children: ReactNode }) {
       }
       sequence.current += 1
       const id = sequence.current
-      inFlight.current = { id, startedAt: Date.now() }
+      const startedAt = Date.now()
+      inFlight.current = { id, startedAt }
+      diag.queryStarted()
       try {
         const askAccess = counter.current % ACCESS_EVERY === 0
         counter.current += 1
@@ -146,8 +160,13 @@ export function RegionalAlertsProvider({ children }: { children: ReactNode }) {
           nextControl = summarize([...real, ...drills])
         }
         // Una consulta más nueva ya se aplicó mientras ésta volvía: sus datos son más viejos, se descartan.
-        if (id < applied.current) return
+        if (id < applied.current) {
+          diag.querySuperseded()
+          return
+        }
         applied.current = id
+        diag.querySucceeded({ reason, ms: Date.now() - startedAt, pending: items.filter(needsAttention).length })
+        if (!availableRef.current) setAvailable(true)
         const signature = items.map((i) => `${i.alert_station_id}:${i.state}:${i.level}:${i.lifted_at ?? ''}:${i.sheet_status}`).join('|')
         setControl(nextControl)
         setActive(items)
@@ -166,8 +185,12 @@ export function RegionalAlertsProvider({ children }: { children: ReactNode }) {
         setLoaded(true)
       } catch (err) {
         const code = postgrestCode(err)
-        // La base todavía no tiene el módulo: no se insiste.
-        if (code === 'PGRST202' || code === '42883') setAvailable(false)
+        diag.queryFailed(err, err instanceof AlertRequestTimeout)
+        // La base dice que el módulo no existe: se espera más entre consultas, pero se sigue probando (ver UNAVAILABLE_POLL_MS).
+        if (code === 'PGRST202' || code === '42883') {
+          lastUnavailableTry.current = Date.now()
+          setAvailable(false)
+        }
         // Una consulta vieja que falla no pisa el estado de una más nueva que salió bien.
         if (id >= applied.current) setFailed(true)
         setLoaded(true)
@@ -227,10 +250,10 @@ export function RegionalAlertsProvider({ children }: { children: ReactNode }) {
   // Consulta periódica mientras la pantalla está a la vista: rápida si hay algo que atender, de seguridad si el tiempo real anda,
   // más seguida si el tiempo real está caído.
   useEffect(() => {
-    if (!profileId || !available) return
+    if (!profileId) return
     let stopped = false
     let handle: number | undefined
-    const every = hasAttention ? FAST_POLL_MS : realtimeOk ? SAFETY_POLL_MS : DEGRADED_POLL_MS
+    const every = !available ? UNAVAILABLE_POLL_MS : hasAttention ? FAST_POLL_MS : realtimeOk ? SAFETY_POLL_MS : DEGRADED_POLL_MS
     const schedule = () => {
       if (stopped) return
       handle = window.setTimeout(async () => {
@@ -248,7 +271,7 @@ export function RegionalAlertsProvider({ children }: { children: ReactNode }) {
 
   // Volver a la aplicación (de segundo plano, de otra pestaña, de una página restaurada) o recuperar la red: se consulta ya.
   useEffect(() => {
-    if (!profileId || !available) return
+    if (!profileId) return
     const wake = (reason: RefreshReason) => () => {
       if (document.visibilityState === 'visible') void refreshRef.current(reason)
     }
@@ -269,18 +292,18 @@ export function RegionalAlertsProvider({ children }: { children: ReactNode }) {
       document.removeEventListener('resume', onResume)
       window.removeEventListener('online', onOnline)
     }
-  }, [profileId, available])
+  }, [profileId])
 
   // Sesión recuperada o renovada (al volver de segundo plano la sesión se vuelve a validar): se consulta con la sesión nueva.
   useEffect(() => {
-    if (!profileId || !available) return
+    if (!profileId) return
     const { data } = supabase.auth.onAuthStateChange((event) => {
       if (event !== 'SIGNED_IN' && event !== 'TOKEN_REFRESHED') return
       // Dentro de este callback no se hacen pedidos a Supabase: se difiere.
       window.setTimeout(() => void refreshRef.current('session'), 0)
     })
     return () => data.subscription.unsubscribe()
-  }, [profileId, available])
+  }, [profileId])
 
   // Tiempo real: cualquier cambio en convocatorias, cuarteles convocados o receptores que la RLS le deje ver a esta persona. Si se
   // cae, se vuelve a suscribir con espera creciente; al reconectar se consulta, porque lo ocurrido mientras tanto no se reenvía.
@@ -329,7 +352,7 @@ export function RegionalAlertsProvider({ children }: { children: ReactNode }) {
   // Mensajes del service worker: llegó un aviso push (la aplicación está abierta) o la persona tocó un aviso del sistema. Se
   // consulta enseguida y, si el aviso anuncia una alerta que la consulta aún no trae, se reintenta unos segundos.
   useEffect(() => {
-    if (!profileId || !available || typeof navigator === 'undefined' || !('serviceWorker' in navigator)) return
+    if (!profileId || typeof navigator === 'undefined' || !('serviceWorker' in navigator)) return
     const timers = new Set<number>()
     const expect = (alertId: string | null | undefined) => {
       if (!alertId) return
@@ -344,6 +367,7 @@ export function RegionalAlertsProvider({ children }: { children: ReactNode }) {
     const onMessage = (event: { data?: PushMessage | null }) => {
       const data = event.data
       if (!data) return
+      if (data.type === 'regional-alert-push' || data.type === 'regional-alert-open' || data.type === OPEN_URL_MESSAGE) diag.swMessage(data.type)
       if (data.type === 'regional-alert-push') {
         void refreshRef.current('sw-push')
         expect(data.alert_id)
@@ -356,7 +380,7 @@ export function RegionalAlertsProvider({ children }: { children: ReactNode }) {
       navigator.serviceWorker.removeEventListener('message', onMessage)
       timers.forEach((handle) => window.clearTimeout(handle))
     }
-  }, [profileId, available])
+  }, [profileId])
 
   const connection: ConnectionState = !online ? 'offline' : failed ? 'degraded' : 'ok'
   const value = useMemo<RegionalAlertsContextValue>(

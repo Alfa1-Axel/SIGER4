@@ -5,15 +5,19 @@ import { registerSW } from 'virtual:pwa-register'
 import App from './App'
 import './styles/tokens.css'
 import './styles.css'
+import './styles/navigation.css'
+import './styles/detail-panel.css'
 import './styles/motion.css'
 import './styles/utilities.css'
-import { reportSwUpdateAvailable } from './lib/swUpdate'
+import { reportSwUpdateAvailable, setSwRegistration, watchForSwUpdates } from './lib/swUpdate'
 import { ErrorBoundary } from './components/ErrorBoundary'
 import { installGlobalErrorHandlers } from './lib/clientErrors'
 import { applyStoredTheme } from './hooks/useTheme'
+import { applyStoredMotion } from './lib/motionPref'
 
 installGlobalErrorHandlers()
 applyStoredTheme()
+applyStoredMotion()
 
 // Registro manual del service worker (ver vite.config.ts, injectRegister:
 // false) — a diferencia del <script> que el plugin inyectaría solo, esto
@@ -31,10 +35,17 @@ applyStoredTheme()
 // cargo del banner (SwUpdateBanner.tsx, montado en App.tsx) decidir cuándo
 // llamar a updateServiceWorker() — recién ahí se activa el SW nuevo y
 // recarga, con el usuario al tanto.
+// Se empieza a mirar al volver a la aplicación (y si la persona ya tocó algo) ANTES de registrar: ver lib/swUpdate.ts.
+watchForSwUpdates()
 const updateServiceWorker = registerSW({
   immediate: true,
   onNeedRefresh() {
     reportSwUpdateAvailable(() => updateServiceWorker(true))
+  },
+  // El registro permite pedirle al navegador que revise si hay versión nueva cada vez que la persona vuelve (un teléfono con la
+  // aplicación instalada no recarga la página al volver de segundo plano, y sin esta revisión seguiría con el código viejo).
+  onRegisteredSW(_url, registration) {
+    setSwRegistration(registration)
   },
 })
 

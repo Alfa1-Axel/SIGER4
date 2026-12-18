@@ -9,3 +9,9 @@ try {
     document.documentElement.setAttribute('data-theme', 'dark')
   }
 } catch {}
+// El interruptor «Animaciones» apagado también se aplica antes del primer dibujo (ver src/lib/motionPref.ts).
+try {
+  if (localStorage.getItem('siger4-motion') === 'off') {
+    document.documentElement.setAttribute('data-motion', 'off')
+  }
+} catch {}

@@ -4,6 +4,7 @@ import { createPortal } from 'react-dom'
 import { Sidebar } from './Sidebar'
 import { AppHeader } from './AppHeader'
 import { Footer } from './Footer'
+import { BottomNav } from './BottomNav'
 import { Icon } from '../ui/Icon'
 import { useOnlineStatus } from '../../hooks/useOnlineStatus'
 
@@ -126,6 +127,7 @@ export function AppShell({ title, children }: AppShellProps) {
           {children}
         </main>
         <Footer />
+        {isMobile && <BottomNav onOpenMenu={() => setDrawerOpen(true)} />}
       </div>
     </div>
   )

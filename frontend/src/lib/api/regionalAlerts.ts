@@ -373,12 +373,40 @@ async function call<T>(fn: string, args?: Record<string, unknown>): Promise<T> {
   return data as T
 }
 
+// Tiempo máximo de una consulta de lectura. Una consulta normal tarda décimas de segundo; si la conexión se cortó mientras la
+// aplicación estaba en segundo plano, el pedido puede quedar colgado sin error. Pasado este tiempo se corta y se cuenta como falla
+// (la consulta siguiente vale por sí sola). Solo para lecturas: una escritura cortada a mitad no se sabría si llegó o no.
+export const ALERT_READ_TIMEOUT_MS = 15_000
+
+export class AlertRequestTimeout extends Error {
+  constructor() {
+    super('La consulta tardó demasiado y se cortó.')
+    this.name = 'AlertRequestTimeout'
+  }
+}
+
+async function callRead<T>(fn: string, args?: Record<string, unknown>): Promise<T> {
+  const controller = new AbortController()
+  const timer = window.setTimeout(() => controller.abort(), ALERT_READ_TIMEOUT_MS)
+  try {
+    const { data, error } = await supabase.rpc(fn, args).abortSignal(controller.signal)
+    if (controller.signal.aborted) throw new AlertRequestTimeout()
+    if (error) throw error
+    return data as T
+  } catch (err) {
+    if (controller.signal.aborted && !(err instanceof AlertRequestTimeout)) throw new AlertRequestTimeout()
+    throw err
+  } finally {
+    window.clearTimeout(timer)
+  }
+}
+
 // ---- Qué ve cada persona ----
-export const fetchAlertAccess = () => call<RegionalAlertAccess>('regional_alert_my_access')
-export const fetchMyActiveAlerts = async () => (await call<ActiveAlertItem[] | null>('regional_alert_my_active')) ?? []
+export const fetchAlertAccess = () => callRead<RegionalAlertAccess>('regional_alert_my_access')
+export const fetchMyActiveAlerts = async () => (await callRead<ActiveAlertItem[] | null>('regional_alert_my_active')) ?? []
 export const markAlertSeen = (alertStationId: string) => call<{ ok: boolean; first_time: boolean }>('regional_alert_mark_seen', { p_alert_station: alertStationId })
 export const fetchAlerts = async (kind: AlertKind, history: boolean, limit = 50) =>
-  (await call<AlertListItem[] | null>('regional_alert_list', { p_kind: kind, p_history: history, p_limit: limit })) ?? []
+  (await callRead<AlertListItem[] | null>('regional_alert_list', { p_kind: kind, p_history: history, p_limit: limit })) ?? []
 export const fetchAlert = (alertId: string) => call<AlertDetail>('regional_alert_get', { p_alert: alertId })
 export const fetchAlertEvents = async (alertId: string) => (await call<AlertEvent[] | null>('regional_alert_events_list', { p_alert: alertId })) ?? []
 

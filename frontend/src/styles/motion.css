@@ -140,11 +140,11 @@
 /* Botones, chips y tarjetas tocables: respuesta inmediata al toque y, con mouse, un leve realce. */
 .btn {
   transition:
-    background-color var(--dur-fast) var(--ease-out),
-    border-color var(--dur-fast) var(--ease-out),
-    color var(--dur-fast) var(--ease-out),
-    box-shadow var(--dur-fast) var(--ease-out),
-    transform var(--dur-fast) var(--ease-out);
+    background-color var(--dur-hover) var(--ease-out),
+    border-color var(--dur-hover) var(--ease-out),
+    color var(--dur-hover) var(--ease-out),
+    box-shadow var(--dur-hover) var(--ease-out),
+    transform var(--dur-hover) var(--ease-out);
 }
 
 .btn:active:not(:disabled, [aria-disabled='true']),
@@ -167,9 +167,19 @@
   transform: scale(var(--motion-press));
 }
 
+/* Con mouse: el botón se eleva 2 px, crece como máximo a 1.035 y se ilumina el borde y el fondo en 140 ms. Es solo transform y sombra:
+   el área tocable y el diseño no se mueven. Los botones de ancho completo no crecen (se saldrían de su contenedor). Al presionar, el
+   0.97 de arriba gana (mayor especificidad). */
 @media (hover: hover) and (pointer: fine) {
+  :where(.btn:not(.btn-block, .btn-link, .btn-ghost)):hover:not(:disabled, [aria-disabled='true'], [aria-busy='true']) {
+    transform: translateY(calc(-1 * var(--motion-hover-lift))) scale(var(--motion-hover-scale));
+    border-color: var(--color-sky);
+    box-shadow: 0 4px 12px var(--color-hover-glow);
+  }
   .quick-action:hover {
-    transform: translateY(-2px);
+    transform: translateY(calc(-1 * var(--motion-hover-lift)));
+    border-color: var(--color-sky);
+    box-shadow: 0 4px 12px var(--color-hover-glow);
   }
 }
 
@@ -274,6 +284,13 @@ body.is-leaving .app-shell {
     --motion-shift-lg: 0px;
     --motion-scale-in: 1;
     --motion-press: 1;
+    --dur-hover: 0.01ms;
+    --dur-menu-open: 0.01ms;
+    --dur-menu-close: 0.01ms;
+    --delay-menu-close: 0ms;
+    --dur-splash: 0.01ms;
+    --motion-hover-scale: 1;
+    --motion-hover-lift: 0px;
   }
   *,
   *::before,
@@ -282,6 +299,7 @@ body.is-leaving .app-shell {
     animation-iteration-count: 1 !important;
     animation-delay: 0ms !important;
     transition-duration: 0.01ms !important;
+    transition-delay: 0ms !important;
     scroll-behavior: auto !important;
   }
   /* Un indicador de carga que no gira parece colgado: sigue girando, más despacio. */
@@ -308,4 +326,177 @@ body.is-leaving .app-shell {
   .quick-action:hover {
     transform: none;
   }
+}
+
+/* Interruptor «Animaciones» apagado (Ingreso y Mi perfil y ajustes): exactamente lo mismo que «reducir movimiento» del sistema. Lo aplica
+   public/theme-init.js antes del primer dibujo. Cualquier cambio a uno va al otro (lo comprueba tests/backend/release/tokens-check.mjs). */
+:root[data-motion='off'] {
+  --dur-instant: 0.01ms;
+  --dur-fast: 0.01ms;
+  --dur-normal: 0.01ms;
+  --dur-emphasis: 0.01ms;
+  --motion-fast: 0.01ms;
+  --motion-normal: 0.01ms;
+  --motion-slow: 0.01ms;
+  --motion-shift: 0px;
+  --motion-shift-lg: 0px;
+  --motion-scale-in: 1;
+  --motion-press: 1;
+--dur-hover: 0.01ms;
+--dur-menu-open: 0.01ms;
+--dur-menu-close: 0.01ms;
+--delay-menu-close: 0ms;
+--dur-splash: 0.01ms;
+--motion-hover-scale: 1;
+--motion-hover-lift: 0px;
+}
+:root[data-motion='off'] *,
+:root[data-motion='off'] *::before,
+:root[data-motion='off'] *::after {
+  animation-duration: 0.01ms !important;
+  animation-iteration-count: 1 !important;
+  animation-delay: 0ms !important;
+  transition-duration: 0.01ms !important;
+  transition-delay: 0ms !important;
+  scroll-behavior: auto !important;
+}
+/* Un indicador de carga que no gira parece colgado: sigue girando, más despacio. */
+:root[data-motion='off'] .spinner,
+:root[data-motion='off'] .loading-state::before,
+:root[data-motion='off'] .btn[aria-busy='true']::before {
+  animation-duration: 1.6s !important;
+  animation-iteration-count: infinite !important;
+}
+/* Sin pulsos: el borde grueso, el color y el ícono de la alerta siguen distinguiéndola. */
+:root[data-motion='off'] .ra-alert-card::before {
+  display: none;
+}
+/* El relleno de carga queda quieto, sin parpadear. */
+:root[data-motion='off'] .skeleton {
+  animation: none;
+  opacity: 0.8;
+}
+/* Una barra indeterminada quieta no se ve "colgada": queda a medio llenar. */
+:root[data-motion='off'] .activity-bar-fill {
+  width: 60%;
+  animation: none;
+}
+:root[data-motion='off'] .quick-action:hover {
+  transform: none;
+}
+
+/* Pantalla del logo tras un ingreso nuevo (hasta 480 ms). No recibe toques: nada espera a que termine. */
+.login-splash {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-splash);
+  display: grid;
+  place-items: center;
+  background: var(--color-bg-app);
+  pointer-events: none;
+  animation: splash-veil var(--dur-splash) var(--ease-standard) forwards;
+}
+
+.login-splash img {
+  width: 96px;
+  height: 96px;
+  object-fit: contain;
+  animation: splash-logo var(--dur-splash) var(--ease-out) forwards;
+}
+
+@keyframes splash-veil {
+  0%,
+  45% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+@keyframes splash-logo {
+  0% {
+    opacity: 0;
+    transform: scale(0.88);
+  }
+  45% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.18);
+  }
+}
+
+/* Interruptor «Animaciones»: botón de fila completa (44 px), pista de 40 × 22 px y estado escrito (no solo color). */
+.motion-switch {
+  margin-top: var(--space-4);
+}
+
+.motion-switch-button {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  width: 100%;
+  min-height: 44px;
+  padding: 0 var(--space-3);
+  border: 1px solid var(--color-input-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  color: var(--color-text-primary);
+  font: inherit;
+  font-size: var(--text-md);
+  text-align: left;
+  cursor: pointer;
+}
+
+.motion-switch-button:disabled {
+  cursor: default;
+  color: var(--color-text-secondary);
+}
+
+.motion-switch-label {
+  flex: 1;
+  font-weight: 600;
+}
+
+.motion-switch-state {
+  color: var(--color-text-secondary);
+  font-size: var(--text-sm);
+}
+
+.motion-switch-track {
+  position: relative;
+  flex-shrink: 0;
+  width: 40px;
+  height: 22px;
+  border-radius: var(--radius-full);
+  background: var(--color-input-border);
+  transition: background-color var(--dur-fast) var(--ease-out);
+}
+
+.motion-switch-thumb {
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: var(--color-on-primary);
+  transition: transform var(--dur-fast) var(--ease-out);
+}
+
+.motion-switch-button[aria-checked='true'] .motion-switch-track {
+  background: var(--color-primary);
+}
+
+.motion-switch-button[aria-checked='true'] .motion-switch-thumb {
+  transform: translateX(18px);
+}
+
+.motion-switch-hint {
+  margin: var(--space-2) 0 0;
+  color: var(--color-text-secondary);
+  font-size: var(--text-xs);
 }

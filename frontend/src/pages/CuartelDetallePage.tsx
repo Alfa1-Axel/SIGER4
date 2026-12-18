@@ -47,6 +47,7 @@ import { useAuth } from '../hooks/useAuth'
 import { useNavigationNotice } from '../hooks/useNavigationNotice'
 import { SuccessNotice } from '../components/ui/SuccessNotice'
 import { useConfirm } from '../hooks/useConfirm'
+import { describeSupabaseError } from '../lib/api/errors'
 
 const VEHICLE_STATUS_LABEL: Record<Vehicle['status'], string> = {
   operativo: 'Operativo',
@@ -160,6 +161,9 @@ export function CuartelDetallePage() {
   const [recentDocuments, setRecentDocuments] = useState<DocumentRecord[]>([])
   const [upcomingEvents, setUpcomingEvents] = useState<CalendarEvent[]>([])
   const [loading, setLoading] = useState(true)
+  // Un fallo de red no es «no existe»: se dice y se puede reintentar.
+  const [loadError, setLoadError] = useState<string | null>(null)
+  const [attempt, setAttempt] = useState(0)
   const [coverLightboxOpen, setCoverLightboxOpen] = useState(false)
 
   const [historyCategoryFilter, setHistoryCategoryFilter] = useState('')
@@ -287,11 +291,15 @@ export function CuartelDetallePage() {
           setLoading(false)
         }
       },
-    )
+    ).catch((err) => {
+      if (!active) return
+      setLoadError(describeSupabaseError(err, 'No pudimos cargar la ficha del cuartel. Reintentá en unos segundos.'))
+      setLoading(false)
+    })
     return () => {
       active = false
     }
-  }, [id])
+  }, [id, attempt])
 
   const personnelRanks = useMemo(
     () => Array.from(new Set(personnel.map((p) => p.rank).filter((r): r is string => Boolean(r)))).sort(),
@@ -445,7 +453,23 @@ export function CuartelDetallePage() {
 
       {notice && <SuccessNotice message={notice} tone={noticeTone} onClose={() => setNotice(null)} />}
       {loading && <div className="loading-state" role="status">Cargando información del cuartel…</div>}
-      {!loading && !station && <div className="empty-state">No encontramos ese cuartel. Puede que lo hayan dado de baja.</div>}
+      {!loading && loadError && (
+        <div className="empty-state" role="alert">
+          <p className="field-error u-mb-12">{loadError}</p>
+          <button
+            type="button"
+            className="btn btn-outlined"
+            onClick={() => {
+              setLoadError(null)
+              setLoading(true)
+              setAttempt((n) => n + 1)
+            }}
+          >
+            Reintentar
+          </button>
+        </div>
+      )}
+      {!loading && !station && !loadError && <div className="empty-state">No encontramos ese cuartel. Puede que lo hayan dado de baja.</div>}
 
       {station && (
         <>

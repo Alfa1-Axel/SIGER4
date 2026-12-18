@@ -265,6 +265,236 @@ async function invalidField(browser) {
   }
 }
 
+// ---- 6. Botones con mouse: realce de 140 ms, escala máxima 1.035, elevación de 2 px; al presionar 0.97; sin cambiar el tamaño real ----
+async function buttonHoverFlow(browser) {
+  const tag = 'botón con mouse'
+  const { context, page } = await open(browser, 'informatica', { width: 1366, height: 860 })
+  try {
+    await page.goto(BASE + route('cuarteles'), { timeout: 30000 })
+    const button = page.locator('main .btn:not(.btn-block):not(.btn-link):not(.btn-ghost):not(:disabled)').first()
+    await button.waitFor({ timeout: 10000 })
+    const read = () => button.evaluate((el) => ({ transform: getComputedStyle(el).transform, width: el.offsetWidth, height: el.offsetHeight, duration: getComputedStyle(el).transitionDuration }))
+    const rest = await read()
+    await button.hover()
+    await page.waitForTimeout(400)
+    const hover = await read()
+    const m = hover.transform.match(/matrix\(([^)]+)\)/)?.[1].split(',').map(Number)
+    check(Boolean(m) && m[0] > 1 && m[0] <= 1.0351 && Math.abs(m[5] + 2) < 0.01, tag + ': al apuntar debe subir 2 px y crecer como máximo 1.035 (' + hover.transform + ')')
+    check(hover.width === rest.width && hover.height === rest.height, tag + ': el tamaño real del botón cambió al apuntar (' + rest.width + 'x' + rest.height + ' → ' + hover.width + 'x' + hover.height + ')')
+    check(/0\.14s/.test(rest.duration), tag + ': el realce no dura 140 ms (' + rest.duration + ')')
+    await page.mouse.down()
+    await page.waitForTimeout(300)
+    const pressed = (await read()).transform.match(/matrix\(([^)]+)\)/)?.[1].split(',').map(Number)
+    check(Boolean(pressed) && Math.abs(pressed[0] - 0.97) < 0.002, tag + ': al presionar debe achicarse a 0.97 (' + pressed + ')')
+    await page.mouse.up()
+    await page.mouse.move(5, 5)
+  } catch (error) {
+    failures.push(tag + ': ' + String(error.message).split('\n')[0].slice(0, 160))
+  } finally {
+    await context.close()
+  }
+}
+
+// ---- 7. Interruptor «Animaciones» ----
+async function animationsSwitchFlow(browser) {
+  const tag = 'interruptor Animaciones'
+  const { context, page } = await open(browser, 'integrante', { width: 360 })
+  try {
+    await page.addInitScript(() => document.addEventListener('DOMContentLoaded', () => { window.__motionAtDcl = document.documentElement.getAttribute('data-motion') }))
+    await page.goto(BASE + route('ajustes'), { timeout: 30000 })
+    const toggle = page.locator('#motion-switch-ajustes')
+    await toggle.waitFor({ timeout: 10000 })
+    check((await toggle.getAttribute('aria-checked')) === 'true', tag + ': por defecto debe estar encendido')
+    check((await toggle.boundingBox()).height >= 43.5, tag + ': el control mide menos de 44 px')
+    await toggle.click()
+    check((await toggle.getAttribute('aria-checked')) === 'false' && (await page.evaluate(() => document.documentElement.getAttribute('data-motion'))) === 'off', tag + ': apagarlo no pone data-motion=off')
+    check((await page.evaluate(() => localStorage.getItem('siger4-motion'))) === 'off', tag + ': no se guardó en el aparato')
+    // Recargar: el atributo ya está antes de que cargue la aplicación (no hay un destello con movimiento).
+    await page.reload()
+    await toggle.waitFor({ timeout: 10000 })
+    check((await page.evaluate(() => window.__motionAtDcl)) === 'off', tag + ': el atributo no estaba puesto antes de dibujar (' + (await page.evaluate(() => window.__motionAtDcl)) + ')')
+    check((await toggle.getAttribute('aria-checked')) === 'false', tag + ': después de recargar no recuerda que estaba apagado')
+    // Apagado: nada se mueve y los botones no cambian de tamaño ni se mueven al apuntar o presionar; el color y el estado siguen cambiando.
+    await page.goto(BASE + route('cuarteles'), { timeout: 30000 })
+    await page.locator('main .btn').first().waitFor({ timeout: 10000 })
+    await page.waitForTimeout(600)
+    const moving = await page.evaluate(() => document.getAnimations().filter((a) => {
+      const t = a.effect?.getTiming?.() ?? {}
+      const target = a.effect?.target
+      const loader = target?.closest?.('.spinner, .skeleton, .loading-state, .activity-bar, [aria-busy="true"]')
+      return !loader && ((typeof t.duration === 'number' && t.duration > 5) || t.iterations === Infinity)
+    }).map((a) => a.animationName ?? a.transitionProperty))
+    check(moving.length === 0, tag + ': con animaciones apagadas siguen moviéndose: ' + moving.join(', '))
+    // Con apagado, el menú de escritorio y el botón responden sin retardo.
+    const first = page.locator('main .btn:not(.btn-block):not(.btn-link):not(.btn-ghost):not(:disabled)').first()
+    check((await first.count()) > 0, tag + ': no hay un botón común para comprobar el apuntado')
+    if (await first.count()) {
+      await first.hover().catch(() => undefined)
+      await page.waitForTimeout(200)
+      check((await first.evaluate((el) => getComputedStyle(el).transform)) === 'none' || /matrix\(1, 0, 0, 1, 0, 0\)/.test(await first.evaluate((el) => getComputedStyle(el).transform)), tag + ': el botón se mueve al apuntar con las animaciones apagadas')
+    }
+    await page.goto(BASE + route('ajustes'), { timeout: 30000 })
+    await toggle.waitFor({ timeout: 10000 })
+    await toggle.click()
+    check((await page.evaluate(() => document.documentElement.getAttribute('data-motion'))) === null && (await page.evaluate(() => localStorage.getItem('siger4-motion'))) === null, tag + ': encenderlo no quita data-motion ni la marca guardada')
+  } catch (error) {
+    failures.push(tag + ': ' + String(error.message).split('\n')[0].slice(0, 160))
+  } finally {
+    await context.close()
+  }
+  // Con «reducir movimiento» del sistema: el interruptor avisa, queda quieto y se respeta.
+  const system = await open(browser, 'integrante', { width: 360, reduced: true })
+  try {
+    await system.page.goto(BASE + route('ajustes'), { timeout: 30000 })
+    const toggle = system.page.locator('#motion-switch-ajustes')
+    await toggle.waitFor({ timeout: 10000 })
+    check((await toggle.isDisabled()) && (await toggle.getAttribute('aria-checked')) === 'false' && /pide reducir el movimiento/.test(await system.page.locator('.motion-switch-hint').innerText()), tag + ': con «reducir movimiento» del sistema el interruptor debe avisarlo')
+  } catch (error) {
+    failures.push(tag + ' (sistema): ' + String(error.message).split('\n')[0].slice(0, 160))
+  } finally {
+    await system.context.close()
+  }
+}
+
+// ---- 8. Ingreso: progreso, errores recuperables, una sola vez el logo ----
+async function loginFlow(browser) {
+  const tag = 'ingreso'
+  const credentials = (who) => ({ access_token: sessionFor(who).access_token, token_type: 'bearer', expires_in: 3600, expires_at: sessionFor(who).expires_at, refresh_token: 'r', user: sessionFor(who).user })
+  async function fresh({ who = 'integrante', animations = true, width = 360, valid = true, delayMs = 0, onToken } = {}) {
+    const persona = PERSONAS[who]
+    const context = await browser.newContext({ viewport: { width, height: 800 }, locale: 'es-AR' })
+    context.setDefaultTimeout(8000)
+    await installMock(context, { who: persona.who, mutate: persona.mutate, alerts: persona.alerts, v70: true, v71: true, v73: true, v80: true, mapRls: true })
+    if (!animations) await context.addInitScript(() => { try { localStorage.setItem('siger4-motion', 'off') } catch { /* sin almacenamiento */ } })
+    let tokenCalls = 0
+    await context.route('**/auth/v1/token*', async (route) => {
+      tokenCalls += 1
+      onToken?.()
+      if (delayMs) await new Promise((r) => setTimeout(r, delayMs))
+      if (!valid) return route.fulfill({ status: 400, contentType: 'application/json', body: JSON.stringify({ error: 'invalid_grant', error_description: 'Invalid login credentials', code: 'invalid_credentials' }) })
+      return route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(credentials(persona.who)) })
+    })
+    const page = await context.newPage()
+    return { context, page, tokenCalls: () => tokenCalls }
+  }
+  const submit = async (page) => {
+    await page.locator('#email').fill('integrante@example.org')
+    await page.locator('#password').fill('una-clave-cualquiera')
+    await page.locator('form button[type=submit]').click()
+  }
+
+  // a) Inválido: el formulario conserva lo escrito, explica el error y se puede volver a intentar.
+  {
+    const { context, page } = await fresh({ valid: false })
+    try {
+      await page.goto(BASE + '/login', { timeout: 30000 })
+      await submit(page)
+      await page.locator('[role=alert], .alert-error, .login-error').first().waitFor({ timeout: 8000 })
+      check((await page.locator('#email').inputValue()) === 'integrante@example.org', tag + ' inválido: se borró el correo escrito')
+      check(!(await page.locator('form button[type=submit]').isDisabled()), tag + ' inválido: el botón queda deshabilitado después del error')
+      check((await page.locator('.login-splash').count()) === 0, tag + ' inválido: apareció la pantalla del logo')
+    } catch (error) {
+      failures.push(tag + ' inválido: ' + String(error.message).split('\n')[0].slice(0, 160))
+    } finally {
+      await context.close()
+    }
+  }
+  // b) Válido: muestra progreso, no permite doble envío, y el logo aparece una vez y desaparece en ≤ 480 ms.
+  {
+    const { context, page, tokenCalls } = await fresh({ delayMs: 700 })
+    try {
+      await page.goto(BASE + '/login', { timeout: 30000 })
+      await page.locator('#email').fill('integrante@example.org')
+      await page.locator('#password').fill('una-clave-cualquiera')
+      const button = page.locator('form button[type=submit]')
+      await button.click()
+      await page.waitForTimeout(250)
+      check((await button.isDisabled()) || (await button.getAttribute('aria-busy')) === 'true', tag + ' válido: durante la petición el botón no muestra progreso ni se bloquea')
+      await button.click({ force: true, timeout: 500 }).catch(() => undefined)
+      await page.locator('.login-splash').waitFor({ timeout: 6000 })
+      const shownAt = Date.now()
+      await page.locator('.login-splash').waitFor({ state: 'detached', timeout: 3000 })
+      const took = Date.now() - shownAt
+      check(took <= 800, tag + ' válido: el logo tardó ' + took + ' ms en irse (≤ 480 ms de animación + margen)')
+      check(tokenCalls() === 1, tag + ' válido: se envió más de una vez (' + tokenCalls() + ')')
+      await page.waitForURL('**/panel', { timeout: 5000 })
+      await page.waitForTimeout(300)
+      check((await page.locator('.login-splash').count()) === 0, tag + ' válido: el logo volvió a aparecer')
+      const navigations = await page.evaluate(() => performance.getEntriesByType('navigation').length)
+      check(navigations === 1, tag + ' válido: el panel se montó con una recarga completa')
+      // Recargar con la sesión guardada: no repite el logo.
+      await page.reload()
+      const again = await page.locator('.login-splash').waitFor({ timeout: 1500 }).then(() => true).catch(() => false)
+      check(!again, tag + ': al restaurar la sesión apareció el logo')
+    } catch (error) {
+      failures.push(tag + ' válido: ' + String(error.message).split('\n')[0].slice(0, 160))
+    } finally {
+      await context.close()
+    }
+  }
+  // c) Sesión guardada desde el principio: nunca aparece.
+  {
+    const { context, page } = await open(browser, 'integrante', { width: 360 })
+    try {
+      await page.goto(BASE + '/panel', { timeout: 30000 })
+      const shown = await page.locator('.login-splash').waitFor({ timeout: 1500 }).then(() => true).catch(() => false)
+      check(!shown, tag + ' con sesión restaurada: apareció el logo')
+    } catch (error) {
+      failures.push(tag + ' sesión restaurada: ' + String(error.message).split('\n')[0].slice(0, 160))
+    } finally {
+      await context.close()
+    }
+  }
+  // d) Con las animaciones apagadas: no hay logo.
+  {
+    const { context, page } = await fresh({ animations: false })
+    try {
+      await page.goto(BASE + '/login', { timeout: 30000 })
+      await submit(page)
+      await page.waitForURL('**/panel', { timeout: 8000 })
+      const shown = await page.locator('.login-splash').waitFor({ timeout: 1200 }).then(() => true).catch(() => false)
+      check(!shown, tag + ' sin animaciones: apareció el logo')
+    } catch (error) {
+      failures.push(tag + ' sin animaciones: ' + String(error.message).split('\n')[0].slice(0, 160))
+    } finally {
+      await context.close()
+    }
+  }
+  // e) Desde una notificación (venía a una convocatoria): vuelve a ella y no hay logo.
+  {
+    const { context, page } = await fresh({ who: 'receptor_alerta' })
+    try {
+      await page.goto(BASE + route('alerta'), { timeout: 30000 })
+      await page.waitForURL('**/login', { timeout: 8000 })
+      await submit(page)
+      await page.waitForURL('**/alertas-regionales/**', { timeout: 8000 })
+      const shown = await page.locator('.login-splash').waitFor({ timeout: 1200 }).then(() => true).catch(() => false)
+      check(!shown, tag + ' desde una notificación: apareció el logo')
+    } catch (error) {
+      failures.push(tag + ' desde una notificación: ' + String(error.message).split('\n')[0].slice(0, 160))
+    } finally {
+      await context.close()
+    }
+  }
+  // f) Con una alerta roja que atender: la alerta va primero y el logo no la demora ni se queda debajo.
+  {
+    const { context, page } = await fresh({ who: 'receptor_roja' })
+    try {
+      await page.goto(BASE + '/login', { timeout: 30000 })
+      await submit(page)
+      const alert = page.locator('[role=alertdialog]')
+      await alert.waitFor({ timeout: 10000 })
+      await page.waitForTimeout(150)
+      check((await page.locator('.login-splash').count()) === 0, tag + ' con alerta roja: el logo sigue en pantalla cuando aparece la alerta')
+      check((await alert.locator('.ra-ov-primary').isVisible()), tag + ' con alerta roja: el botón principal no se ve')
+    } catch (error) {
+      failures.push(tag + ' con alerta roja: ' + String(error.message).split('\n')[0].slice(0, 160))
+    } finally {
+      await context.close()
+    }
+  }
+}
+
 const app = await startApp()
 const browser = await chromium.launch(process.env.CHROME_PATH ? { executablePath: process.env.CHROME_PATH } : { channel: 'chrome' })
 try {
@@ -298,6 +528,12 @@ try {
   await reducedMotion(browser, 'informatica', 'alertas', { width: 1366 })
   console.log('  campo con error')
   await invalidField(browser)
+  console.log('  botones con mouse')
+  await buttonHoverFlow(browser)
+  console.log('  interruptor Animaciones')
+  await animationsSwitchFlow(browser)
+  console.log('  ingreso y pantalla del logo')
+  await loginFlow(browser)
 } finally {
   await browser.close()
   app.kill()

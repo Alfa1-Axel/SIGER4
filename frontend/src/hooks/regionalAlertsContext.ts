@@ -46,7 +46,8 @@ export interface RegionalAlertsContextValue {
   // Lo que exige una acción ya: confirmar la recepción, o confirmar el retorno de una unidad en movimiento.
   attention: ActiveAlertItem[]
   loaded: boolean
-  // false si la base todavía no tiene el módulo (migraciones sin aplicar): no se sigue consultando.
+  // false si la base dice que el módulo no existe (migraciones sin aplicar, o el servidor recargando su esquema): se consulta de a
+  // poco y se recupera sola apenas responde.
   available: boolean
   // Sube cada vez que llegan datos nuevos: las pantallas lo usan para volver a cargarse.
   version: number

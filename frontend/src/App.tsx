@@ -3,6 +3,7 @@ import { Suspense, lazy, type ReactNode } from 'react'
 import { AuthProvider } from './hooks/useAuth'
 import { RegionalAlertsProvider } from './components/regionalAlerts/RegionalAlertsProvider'
 import { RegionalAlertGate } from './components/regionalAlerts/RegionalAlertGate'
+import { LoginSplash } from './components/LoginSplash'
 import { NotificationPushBridge } from './components/NotificationPushBridge'
 import { PushNavigationBridge } from './components/PushNavigationBridge'
 import { SwUpdateBanner } from './components/SwUpdateBanner'
@@ -107,6 +108,7 @@ export default function App() {
         <PushNavigationBridge />
         {/* Puerta global de alertas: la pantalla operativa aparece sola, por encima de todo, mientras haya una convocatoria sin confirmar. */}
         <RegionalAlertGate />
+        <LoginSplash />
       <RoutedErrorBoundary>
       <Suspense fallback={<RouteFallback />}>
       <Routes>

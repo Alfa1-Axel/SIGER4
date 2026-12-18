@@ -1,4 +1,5 @@
-import { useEffect, useMemo, useState } from 'react'
+import { Fragment, useEffect, useMemo, useState } from 'react'
+import type { ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 import { AppShell } from '../components/layout/AppShell'
 import { Icon } from '../components/ui/Icon'
@@ -9,6 +10,8 @@ import type { Station, StationBasic, StationCompliance, StationStatus, Subsede }
 import { useAuth } from '../hooks/useAuth'
 import { describeSupabaseError } from '../lib/api/errors'
 import { SkeletonList } from '../components/ui/SkeletonList'
+import { DetailPanel } from '../components/ui/DetailPanel'
+import { useListDetail } from '../hooks/useListDetail'
 
 const STATUS_LABEL: Record<StationStatus, string> = {
   operativo: 'Operativo',
@@ -18,6 +21,54 @@ const STATUS_LABEL: Record<StationStatus, string> = {
 const STATUS_BADGE: Record<StationStatus, string> = {
   operativo: 'badge-success',
   no_operativo: 'badge-danger',
+}
+
+// Vista rápida: solo lo que la lista ya cargó (la ficha completa tiene el resto y las acciones).
+function StationQuickView({ station, internal, compliance }: { station: StationBasic; internal: Station | undefined; compliance: StationCompliance | undefined }) {
+  const facts: Array<[string, ReactNode]> = []
+  if (station.address) facts.push(['Dirección', station.address])
+  if (station.zone) facts.push(['Zona', station.zone])
+  if (station.phone) facts.push(['Teléfono', <a key="tel" href={`tel:${station.phone}`}>{station.phone}</a>])
+  if (station.email) facts.push(['Correo', <a key="mail" href={`mailto:${station.email}`}>{station.email}</a>])
+  if (station.founded_year) facts.push(['Fundado', String(station.founded_year)])
+  return (
+    <>
+      <div className="u-flex u-gap-6 u-wrap">
+        <span className={`badge ${STATUS_BADGE[station.status]}`}>{STATUS_LABEL[station.status]}</span>
+        {internal && compliance && (
+          <span className={`badge ${COMPLIANCE_STATUS_BADGE[compliance.compliance_status]}`}>{COMPLIANCE_STATUS_LABEL[compliance.compliance_status]}</span>
+        )}
+      </div>
+      {facts.length > 0 ? (
+        <dl className="detail-facts">
+          {facts.map(([label, value]) => (
+            <Fragment key={label}>
+              <dt>{label}</dt>
+              <dd>{value}</dd>
+            </Fragment>
+          ))}
+        </dl>
+      ) : (
+        <p className="u-m-0 u-text-sm u-text-secondary">Este cuartel todavía no tiene datos de contacto cargados.</p>
+      )}
+      {internal && (
+        <div className="detail-stats">
+          <div>
+            <div className="u-fw-700">{String(internal.personnel_count).padStart(2, '0')}</div>
+            <div className="u-text-xs u-text-muted">EFECTIVOS</div>
+          </div>
+          <div>
+            <div className="u-fw-700">{String(internal.vehicles_count).padStart(2, '0')}</div>
+            <div className="u-text-xs u-text-muted">MÓVILES</div>
+          </div>
+          <div>
+            <div className="u-fw-700">{internal.response_time_minutes != null ? `${internal.response_time_minutes}min` : '—'}</div>
+            <div className="u-text-xs u-text-muted">RESPUESTA</div>
+          </div>
+        </div>
+      )}
+    </>
+  )
 }
 
 export function CuartelesPage() {
@@ -55,6 +106,9 @@ export function CuartelesPage() {
       active = false
     }
   }, [])
+
+  const detail = useListDetail('cuarteles', useMemo(() => directory.map((s) => s.id), [directory]), !loading)
+  const selectedStation = detail.selectedId ? directory.find((s) => s.id === detail.selectedId) : undefined
 
   const complianceByStationId = useMemo(() => new Map(compliance.map((c) => [c.station_id, c])), [compliance])
 
@@ -134,7 +188,8 @@ export function CuartelesPage() {
         <div className="empty-state">No encontramos cuarteles con esa búsqueda o filtro.</div>
       )}
 
-      <div className="u-flex u-flex-col u-gap-16">
+      <div className={`split-layout${selectedStation ? ' has-panel' : ''}`}>
+      <div className="u-flex u-flex-col u-gap-16 u-min-w-0">
         {filtered.map((station) => {
           const internal = accessible.get(station.id)
           const stationCompliance = complianceByStationId.get(station.id)
@@ -144,6 +199,7 @@ export function CuartelesPage() {
             to={`/cuarteles/${station.id}`}
             className="card-solid"
             style={{ textDecoration: 'none', color: 'inherit', display: 'block' }}
+            {...detail.rowProps(station.id)}
           >
             <div className="u-flex u-justify-between u-items-start u-gap-8">
               <div className="u-min-w-0">
@@ -196,6 +252,18 @@ export function CuartelesPage() {
           </Link>
           )
         })}
+      </div>
+      {selectedStation && (
+        <DetailPanel
+          title={selectedStation.name}
+          subtitle={selectedStation.subsede_name ?? 'Sin subsede'}
+          fullHref={`/cuarteles/${selectedStation.id}`}
+          fullLabel="Abrir la ficha del cuartel"
+          onClose={detail.close}
+        >
+          <StationQuickView station={selectedStation} internal={accessible.get(selectedStation.id)} compliance={complianceByStationId.get(selectedStation.id)} />
+        </DetailPanel>
+      )}
       </div>
 
       {isAdmin && (

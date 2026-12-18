@@ -45,7 +45,7 @@ Todos se corren desde la raíz.
 | `npm test` | Todas las pruebas: primero las del backend, después las de pantalla, los recorridos de Alertas Regionales, los del armazón y los de movimiento |
 | `npm run test:frontend` | Pruebas de pantalla por rol, ancho y tema, con Supabase simulado (es `test:ui`) |
 | `npm run test:alerts` | Recorridos de Alertas Regionales en el navegador (aviso, formulario móvil, simulacro rápido, Inicio, ficha, consola), con Supabase simulado |
-| `npm run test:shell` | Recorridos del armazón en el navegador: título del encabezado, menú lateral, esqueletos de carga, clases de utilidad y barra de estado del teléfono, con Supabase simulado |
+| `npm run test:shell` | Recorridos del armazón en el navegador: título del encabezado, menú lateral de escritorio y barra inferior del celular, panel lateral de detalle, estados de error de carga, esqueletos, clases de utilidad y barra de estado del teléfono, con Supabase simulado |
 | `npm run test:motion` | Reglas del movimiento en el navegador: bucles solo en alertas y cargas, animaciones de 420 ms o menos con solo `transform` y `opacity`, respuesta al presionar y "reducir movimiento" |
 | `npm run test:backend` | `test:release` y `test:db` |
 | `npm run test:release` | Contrato, Edge Function y comando de anuncio de versiones, lógica de Alertas Regionales y sistema visual (tokens y contraste), sin red ni base |

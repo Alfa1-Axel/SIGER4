@@ -195,8 +195,8 @@ check('los componentes no usan colores sueltos (hex/rgb): todo sale de un token'
   const motion = read('styles/motion.css').replace(/\/\*[\s\S]*?\*\//g, '')
   const motionTime = [...motion.matchAll(/(?:transition|animation)(?:-duration|-delay)?:[^;{}]*?\b\d*\.?\d+m?s\b/g)].map((m) => m[0].replace(/\s+/g, ' '))
   // Fuera de los tokens solo quedan los retardos escalonados de la entrada de pantalla (40 y 80 ms), la entrada del ingreso (80 ms),
-  // el ciclo de la barra de actividad (1,2 s) y el modo de reducir movimiento (0,01 ms y el giro lento de 1,6 s).
-  const allowed = /animation-delay: (?:40|80|0)ms|\) 80ms|activity-slide 1\.2s|0\.01ms|1\.6s/
+  // el ciclo de la barra de actividad (1,2 s) y el modo de reducir movimiento (0,01 ms, el retardo de transición en 0 y el giro lento de 1,6 s).
+  const allowed = /animation-delay: (?:40|80|0)ms|transition-delay: 0ms|\) 80ms|activity-slide 1\.2s|0\.01ms|1\.6s/
   const strayMotion = motionTime.filter((line) => !allowed.test(line))
   check('motion.css no fija duraciones propias fuera de los tokens (salvo los retardos escalonados y los bucles de carga)', strayMotion.length === 0, strayMotion.slice(0, 4).join(' | '))
   const literalZ = [...components.matchAll(/z-index:\s*(25|100|9000|9010|9800|10000|10010|10020|10030)\s*;/g)].map((m) => m[0])
@@ -260,6 +260,62 @@ check('los componentes no usan colores sueltos (hex/rgb): todo sale de un token'
   // un cambio necesita más, primero se busca la clase de utilidad o de componente que corresponda.
   const BUDGET = 200
   check(`los estilos en línea no superan el tope (${inlineStyles} de ${BUDGET}; eran 771 antes de v1.23.0)`, inlineStyles <= BUDGET, `hay ${inlineStyles}`)
+}
+
+// ---- v1.24.0: acento celeste, movimiento de botones y menú, interruptor «Animaciones»
+{
+  const lightOk = (name) => resolve(light, name)
+  const darkOk = (name) => resolve(dark, name)
+  // El celeste marca la ruta activa, el foco y los enlaces: es un indicador (3:1), nunca el color de un texto de alerta.
+  for (const [themeName, theme] of [['claro', light], ['oscuro', dark]]) {
+    const sky = parseColor(resolve(theme, '--color-sky'))
+    const worst = Math.min(...['--color-surface', '--color-bg-app', '--color-sidebar-bg'].map((bg) => ratio(sky, parseColor(resolve(theme, bg)))))
+    check('celeste (' + themeName + '): el indicador de ruta activa se distingue de las superficies (≥ 3:1) — ' + worst.toFixed(2), worst >= 3)
+  }
+  check('oscuro: el anillo de foco y el enlace son celestes y se leen sobre azul noche (≥ 4.5:1 el enlace, ≥ 3:1 el anillo)',
+    ratio(parseColor(darkOk('--color-link')), parseColor(darkOk('--color-surface'))) >= 4.5 && ratio(parseColor(darkOk('--color-focus-ring')), parseColor(darkOk('--color-surface'))) >= 3)
+  void lightOk
+  const ms = (name) => parseFloat(light[name])
+  check('botones con mouse: realce de 140 ms, escala máxima 1.035 y elevación de 2 px; al presionar 0.97', ms('--dur-hover') === 140 && parseFloat(light['--motion-hover-scale']) === 1.035 && parseFloat(light['--motion-hover-lift']) === 2 && parseFloat(light['--motion-press']) === 0.97)
+  check('menú lateral: abre en 200 ms, espera 90 ms para cerrar y cierra en 160 ms', ms('--dur-menu-open') === 200 && ms('--delay-menu-close') === 90 && ms('--dur-menu-close') === 160)
+  check('pantalla del logo: hasta 480 ms', ms('--dur-splash') > 0 && ms('--dur-splash') <= 480)
+
+  const motionCss = read('styles/motion.css').replace(/\r\n/g, '\n')
+  // El hover con mouse vive solo dentro de (hover: hover) and (pointer: fine): en una pantalla táctil nada depende de pasar el puntero.
+  const hoverBlock = motionCss.slice(motionCss.indexOf('@media (hover: hover) and (pointer: fine) {'))
+  check('el realce con mouse (elevación y escala) está dentro de (hover: hover) and (pointer: fine)', /\(hover: hover\) and \(pointer: fine\)/.test(motionCss) && /--motion-hover-scale/.test(hoverBlock.slice(0, hoverBlock.indexOf('\n}\n') + 3)) && !/--motion-hover-scale/.test(motionCss.slice(0, motionCss.indexOf('@media (hover: hover) and (pointer: fine) {'))))
+  check('el hover no cambia el tamaño real del botón: solo transform y sombra (ni width, ni height, ni padding, ni margin)', !/:hover[^{]*\{[^}]*(width|height|padding|margin)\s*:/.test(hoverBlock.slice(0, hoverBlock.indexOf('\n}\n') + 3)))
+
+  // «Animaciones» apagadas = «reducir movimiento»: mismas reglas, mismos valores.
+  const norm = (text) => text.replace(/:root\[data-motion='off'\]\s*\{/g, ':root {').replace(/:root\[data-motion='off'\]\s*/g, '').replace(/\s+/g, ' ').replace(/\s*([{}:;,])\s*/g, '$1').trim()
+  const reduceStart = motionCss.indexOf('@media (prefers-reduced-motion: reduce) {')
+  const reduceEnd = motionCss.indexOf('\n}\n', reduceStart) + 3
+  const reduceRules = norm(motionCss.slice(reduceStart + '@media (prefers-reduced-motion: reduce) {'.length, reduceEnd - 2))
+  const offStart = motionCss.indexOf("/* Interruptor «Animaciones» apagado")
+  const offEnd = motionCss.indexOf('/* Pantalla del logo')
+  const offRules = norm(motionCss.slice(motionCss.indexOf("\n", motionCss.indexOf('*/', offStart)), offEnd))
+  check('«Animaciones» apagadas aplica exactamente las mismas reglas que «reducir movimiento» del sistema', reduceStart > 0 && offStart > 0 && reduceRules.length > 200 && reduceRules.replace(/^:root\{/, ':root{') === offRules.replace(/^:root\{/, ':root{'), 'reduce=' + reduceRules.length + ' off=' + offRules.length)
+  // Los tiempos nuevos también se anulan en ambos bloques.
+  for (const token of ['--dur-hover', '--dur-menu-open', '--dur-menu-close', '--dur-splash', '--motion-hover-scale', '--motion-hover-lift']) {
+    check('sin animaciones, ' + token + ' vale cero o neutro (en los dos bloques)', (motionCss.match(new RegExp(token + ':\\s*(0\\.01ms|1|0px)', 'g')) ?? []).length === 2)
+  }
+  const themeInit = readFileSync(new URL('../../../frontend/public/theme-init.js', import.meta.url), 'utf8')
+  check('el interruptor «Animaciones» se aplica antes del primer dibujo (theme-init.js pone data-motion="off")', /siger4-motion/.test(themeInit) && /data-motion/.test(themeInit))
+  const sidebar = read('components/layout/Sidebar.tsx')
+  check('menú lateral: el hover abre solo con mouse (no con un toque) y en pantallas táctiles se abre con un botón', /pointerType !== 'mouse'/.test(sidebar) && /sidebar-rail-toggle/.test(sidebar) && /Escape/.test(sidebar) && /focus-visible/.test(sidebar))
+  check('menú lateral: cada opción lleva su nombre accesible aunque el texto no se vea', /aria-label=\{count > 0/.test(sidebar) && /title=\{label\}/.test(sidebar))
+  const nav = read('styles/navigation.css')
+  check('menú lateral: se expande sobre el contenido sin desplazarlo (el panel principal tiene un margen fijo igual a la columna)', /\.app-main-column \{\s*margin-left: var\(--sidebar-rail\)/.test(nav) && /\.app-sidebar\.is-expanded \{\s*width: var\(--sidebar-width\)/.test(nav))
+  check('barra inferior del celular: dentro de la columna (no flota), con área segura y sin tapar botones flotantes', /\.bottom-nav \{[^}]*env\(safe-area-inset-bottom\)/.test(nav) && !/\.bottom-nav \{[^}]*position:\s*fixed/.test(nav) && /\.fab,\s*\.fab-menu \{\s*bottom: calc\(var\(--bottom-nav-height\)/.test(nav))
+
+  // Vidrio: solo con soporte, sin "reducir transparencia" y solo en el menú expandido y los diálogos; el resto es sólido.
+  const glassStart = nav.indexOf('@supports (backdrop-filter')
+  const glassBlock = glassStart >= 0 ? nav.slice(glassStart) : ''
+  check('el vidrio existe solo dentro de @supports (backdrop-filter y color-mix) y respeta «reducir transparencia»', glassStart > 0 && /color-mix/.test(glassBlock.slice(0, 160)) && /prefers-reduced-transparency: no-preference/.test(glassBlock))
+  check('fuera de ese bloque ninguna regla usa backdrop-filter (el respaldo siempre es sólido)', !/backdrop-filter/.test(nav.slice(0, glassStart)))
+  const glassSelectors = [...glassBlock.matchAll(/([.\w:-][^{}]*)\{/g)].map((m) => m[1].trim()).filter((s) => s.startsWith('.'))
+  check('el vidrio solo se aplica al menú expandido y a los diálogos', glassSelectors.length === 3 && glassSelectors.every((s) => /^\.(app-sidebar\.is-expanded|modal-overlay|modal)$/.test(s)), glassSelectors.join(' | '))
+  check('los tokens del vidrio se calculan con color-mix de los colores del tema (sin colores sueltos)', /--glass-surface: color-mix\(in srgb, var\(--color-surface\)/.test(readFileSync(new URL('../../../frontend/src/styles/tokens.css', import.meta.url), 'utf8')))
 }
 
 console.log(results.join('\n'))

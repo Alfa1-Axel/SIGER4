@@ -248,3 +248,29 @@
     transform: scaleX(1);
   }
 }
+
+/* Vidrio (translucidez con desenfoque): solo donde algo flota sobre el contenido, es decir, el menú lateral expandido y los diálogos.
+   El respaldo es la superficie sólida de siempre: sin soporte de desenfoque, con "reducir transparencia" del sistema o sin color-mix,
+   nada cambia. Nunca en la pantalla de una alerta ni en el ingreso (no hay contenido detrás) ni en las filas y tarjetas. */
+@supports (backdrop-filter: blur(1px)) and (background: color-mix(in srgb, red 50%, transparent)) {
+  @media (prefers-reduced-transparency: no-preference) {
+    @media (min-width: 900px) {
+      .app-sidebar.is-expanded {
+        background: var(--glass-sidebar);
+        -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(1.1);
+        backdrop-filter: blur(var(--glass-blur)) saturate(1.1);
+      }
+    }
+
+    .modal-overlay {
+      -webkit-backdrop-filter: blur(4px);
+      backdrop-filter: blur(4px);
+    }
+
+    .modal {
+      background: var(--glass-surface);
+      -webkit-backdrop-filter: blur(var(--glass-blur));
+      backdrop-filter: blur(var(--glass-blur));
+    }
+  }
+}

@@ -91,6 +91,10 @@
   --delay-loading: 150ms;
   /* Botones y fichas tocables con mouse: realce de 140 ms, escala máxima 1.035 y elevación de 2 px; al presionar, 0.97. */
   --dur-hover: 140ms;
+  /* Vidrio: solo en la navegación expandida y en los diálogos, siempre sobre un fondo sólido de respaldo (ver navigation.css). */
+  --glass-blur: 14px;
+  --glass-surface: color-mix(in srgb, var(--color-surface) 92%, transparent);
+  --glass-sidebar: color-mix(in srgb, var(--color-sidebar-bg) 94%, transparent);
   --motion-hover-scale: 1.035;
   --motion-hover-lift: 2px;
   /* Menú lateral de escritorio: abre en 200 ms, espera 90 ms antes de cerrar (si el puntero vuelve se cancela) y cierra en 160 ms. */

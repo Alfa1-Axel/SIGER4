@@ -282,6 +282,187 @@ async function statusBarFlow(browser) {
 }
 
 // SHELL_ONLY=encabezado,menu,esqueleto,utilidades,barra corre solo esas partes (por defecto, todas).
+// ---- Menú lateral de escritorio: columna de íconos que se expande sobre el contenido (mouse, teclado y toque) ----
+async function railMenuFlow(browser) {
+  const tag = 'menú de escritorio'
+  const { context, page } = await open(browser, 'coordinador_regional', { width: 1366, height: 800 })
+  try {
+    await page.goto(BASE + '/panel', { timeout: 30000 })
+    const aside = page.locator('.app-sidebar')
+    await aside.waitFor({ timeout: 10000 })
+    await page.locator('.sidebar-link').first().waitFor({ timeout: 10000 })
+    await page.waitForTimeout(500)
+    const widthOf = () => aside.evaluate((el) => Math.round(el.getBoundingClientRect().width))
+    const contentLeft = () => page.locator('.app-content').evaluate((el) => Math.round(el.getBoundingClientRect().left))
+    const expanded = () => aside.getAttribute('data-expanded')
+    check((await widthOf()) === 64 && (await expanded()) === 'false', tag + ': en reposo debe ser una columna de 64 px (' + (await widthOf()) + ')')
+    check((await page.locator('.sidebar-link-label').first().evaluate((el) => getComputedStyle(el).visibility)) === 'hidden', tag + ': en reposo el texto de las opciones debe estar oculto')
+    const left0 = await contentLeft()
+    // Nombre accesible y tooltip aunque el texto no se vea.
+    const links = await page.locator('.sidebar-link').evaluateAll((els) => els.map((el) => ({ name: el.getAttribute('aria-label'), title: el.getAttribute('title') })))
+    check(links.length >= 6 && links.every((l) => l.name && l.title), tag + ': cada opción debe tener nombre accesible y tooltip (' + JSON.stringify(links.slice(0, 2)) + ')')
+    // Contador real: la persona tiene convocatorias abiertas; el número sale de los datos.
+    const badge = await page.locator('.sidebar-link[href="/alertas-regionales"] .sidebar-badge').first().innerText().catch(() => null)
+    check(badge !== null && Number(badge) > 0, tag + ': Alertas Regionales no muestra el contador real (' + badge + ')')
+    // Abre al entrar el puntero, sin desplazar el panel principal.
+    await page.mouse.move(20, 300)
+    await page.waitForTimeout(350)
+    check((await expanded()) === 'true' && (await widthOf()) === 240, tag + ': al entrar el puntero debe abrirse a 240 px (' + (await widthOf()) + ')')
+    check((await contentLeft()) === left0, tag + ': el panel principal se desplazó al abrir el menú (' + left0 + ' → ' + (await contentLeft()) + ')')
+    check((await page.locator('.sidebar-link-label').first().evaluate((el) => getComputedStyle(el).visibility)) === 'visible', tag + ': abierto, el texto debe verse')
+    // Pasar entre opciones no lo cierra.
+    for (const y of [160, 240, 330, 410]) {
+      await page.mouse.move(120, y)
+      await page.waitForTimeout(60)
+    }
+    await page.waitForTimeout(300)
+    check((await expanded()) === 'true', tag + ': pasar entre opciones lo cerró')
+    // Cerrar: espera 90 ms y cierra; si el puntero vuelve antes, no cierra.
+    await page.mouse.move(900, 400)
+    await page.waitForTimeout(30)
+    await page.mouse.move(120, 300)
+    await page.waitForTimeout(450)
+    check((await expanded()) === 'true', tag + ': volver el puntero en 30 ms no canceló el cierre')
+    await page.mouse.move(900, 400)
+    const t0 = Date.now()
+    let closedAfter = null
+    while (Date.now() - t0 < 1000) {
+      if ((await expanded()) === 'false') {
+        closedAfter = Date.now() - t0
+        break
+      }
+      await page.waitForTimeout(10)
+    }
+    check(closedAfter !== null && closedAfter >= 80 && closedAfter <= 450, tag + ': el cierre debe esperar ~90 ms y terminar pronto (' + closedAfter + ' ms)')
+    await page.waitForTimeout(350)
+    check((await widthOf()) === 64, tag + ': cerrado debe volver a 64 px (' + (await widthOf()) + ')')
+    // Teclado: con el foco adentro se abre y se mantiene; Escape cierra.
+    await page.mouse.move(900, 600)
+    await page.focus('.sidebar-brand')
+    await page.keyboard.press('Tab')
+    await page.waitForTimeout(350)
+    check((await expanded()) === 'true', tag + ': con el foco del teclado adentro debe abrirse')
+    await page.mouse.move(900, 600)
+    await page.waitForTimeout(400)
+    check((await expanded()) === 'true', tag + ': mientras el foco del teclado esté adentro debe seguir abierto')
+    await page.keyboard.press('Escape')
+    await page.waitForTimeout(350)
+    check((await expanded()) === 'false', tag + ': Escape debe cerrarlo')
+    // Indicador de la ruta activa.
+    const indicator = await page.locator('.sidebar-link.active').first().evaluate((el) => {
+      const s = getComputedStyle(el, '::before')
+      return { width: s.width, background: s.backgroundColor, animation: s.animationName }
+    })
+    check(indicator.width === '3px' && /nav-indicator/.test(indicator.animation), tag + ': la ruta activa debe tener su indicador animado (' + JSON.stringify(indicator) + ')')
+  } catch (error) {
+    failures.push(tag + ': ' + String(error.message).split('\n')[0].slice(0, 200))
+  } finally {
+    await context.close()
+  }
+  // Sin contador cuando no hay nada real que contar; con las animaciones apagadas el cambio es inmediato.
+  const quiet = await open(browser, 'integrante', { width: 1366, height: 800 })
+  try {
+    await quiet.context.addInitScript(() => { try { localStorage.setItem('siger4-motion', 'off') } catch { /* sin almacenamiento */ } })
+    await quiet.page.goto(BASE + '/panel', { timeout: 30000 })
+    await quiet.page.locator('.sidebar-link').first().waitFor({ timeout: 10000 })
+    check((await quiet.page.locator('.sidebar-badge').count()) === 0, tag + ': una persona sin pendientes no debe ver contadores')
+    await quiet.page.mouse.move(20, 300)
+    await quiet.page.waitForTimeout(80)
+    const w = await quiet.page.locator('.app-sidebar').evaluate((el) => Math.round(el.getBoundingClientRect().width))
+    check(w === 240, tag + ' sin animaciones: debe abrir de inmediato (' + w + ')')
+  } catch (error) {
+    failures.push(tag + ' (sin contador/sin animaciones): ' + String(error.message).split('\n')[0].slice(0, 200))
+  } finally {
+    await quiet.context.close()
+  }
+  // Pantalla táctil ancha (tableta): se abre con un toque y se cierra al tocar afuera; no depende del hover.
+  const tablet = await browser.newContext({ viewport: { width: 1024, height: 768 }, isMobile: true, hasTouch: true, userAgent: ANDROID, locale: 'es-AR' })
+  tablet.setDefaultTimeout(8000)
+  const persona = PERSONAS.integrante
+  await installMock(tablet, { who: persona.who, mutate: persona.mutate, alerts: persona.alerts, v70: true, v71: true, v73: true, v80: true, mapRls: true })
+  await tablet.addInitScript(({ s }) => { try { localStorage.setItem('sb-mock-auth-token', JSON.stringify(s)) } catch { /* sin almacenamiento */ } }, { s: sessionFor(persona.who) })
+  const tpage = await tablet.newPage()
+  try {
+    await tpage.goto(BASE + '/panel', { timeout: 30000 })
+    const toggle = tpage.locator('.sidebar-rail-toggle')
+    await toggle.waitFor({ timeout: 10000 })
+    check((await tpage.locator('.app-sidebar').getAttribute('data-expanded')) === 'false', tag + ' táctil: debe empezar angosto')
+    await toggle.tap()
+    await tpage.waitForTimeout(400)
+    check((await tpage.locator('.app-sidebar').getAttribute('data-expanded')) === 'true', tag + ' táctil: un toque debe abrirlo')
+    await tpage.touchscreen.tap(700, 400)
+    await tpage.waitForTimeout(400)
+    check((await tpage.locator('.app-sidebar').getAttribute('data-expanded')) === 'false', tag + ' táctil: tocar afuera debe cerrarlo')
+  } catch (error) {
+    failures.push(tag + ' táctil: ' + String(error.message).split('\n')[0].slice(0, 200))
+  } finally {
+    await tablet.close()
+  }
+}
+
+// ---- Barra inferior del celular ----
+async function bottomNavFlow(browser) {
+  const tag = 'barra inferior'
+  // Lo que cada perfil ve, en el orden de prioridad (lib/sidebarMenu.ts): Alertas solo con acceso al módulo; en el modo departamento
+  // pasan al frente Agenda y Archivos.
+  const EXPECTED = {
+    integrante: ['Inicio', 'Deptos.', 'Cuarteles', 'Mapa', 'Más'],
+    coordinador_regional: ['Inicio', 'Alertas', 'Deptos.', 'Cuarteles', 'Más'],
+    miembro_depto: ['Inicio', 'Deptos.', 'Agenda', 'Archivos', 'Más'],
+  }
+  for (const personaId of Object.keys(EXPECTED)) {
+    const { context, page } = await open(browser, personaId, { width: 390, height: 844 })
+    try {
+      await page.goto(BASE + '/panel', { timeout: 30000 })
+      const bar = page.locator('.bottom-nav')
+      await bar.waitFor({ timeout: 10000 })
+      await page.locator('.bottom-nav-link').nth(2).waitFor({ timeout: 10000 })
+      await page.waitForTimeout(600)
+      const links = await page.locator('.bottom-nav-link').evaluateAll((els) => els.map((el) => ({ label: el.querySelector('.bottom-nav-label')?.textContent, active: el.classList.contains('active'), h: Math.round(el.getBoundingClientRect().height), name: el.getAttribute('aria-label') })))
+      check(links.length === 5 && links[4].label === 'Más', tag + ' (' + personaId + '): debe tener cuatro destinos y «Más» (' + JSON.stringify(links.map((l) => l.label)) + ')')
+      check(links.every((l) => l.h >= 44 && l.name), tag + ' (' + personaId + '): cada destino debe medir 44 px o más y tener nombre accesible')
+      check(links[0].active && links.filter((l) => l.active).length === 1, tag + ' (' + personaId + '): en Inicio debe estar marcado solo Inicio')
+      check(links.map((l) => l.label).join('|') === EXPECTED[personaId].join('|'), tag + ' (' + personaId + '): destinos esperados ' + EXPECTED[personaId].join(', ') + ' y se ven ' + links.map((l) => l.label).join(', '))
+      // No tapa el contenido ni se sale de la pantalla; respeta el área segura (está dentro de la columna).
+      const geo = await page.evaluate(() => {
+        const nav = document.querySelector('.bottom-nav').getBoundingClientRect()
+        const content = document.querySelector('.app-content').getBoundingClientRect()
+        const footer = document.querySelector('.app-footer').getBoundingClientRect()
+        return { navTop: nav.top, navBottom: nav.bottom, contentBottom: content.bottom, footerBottom: footer.bottom, vh: window.innerHeight }
+      })
+      check(geo.contentBottom <= geo.navTop + 0.5 && geo.footerBottom <= geo.navTop + 0.5 && geo.navBottom <= geo.vh + 0.5, tag + ' (' + personaId + '): la barra tapa el contenido o se sale (' + JSON.stringify(geo) + ')')
+      if (personaId !== 'integrante') continue
+      // Destino activo al navegar; «Más» marcado en una pantalla que no está entre los cuatro.
+      await page.locator('.bottom-nav-link', { hasText: 'Cuarteles' }).tap()
+      await page.waitForURL('**/cuarteles', { timeout: 8000 })
+      const marked = await page.waitForFunction(() => document.querySelector('.bottom-nav-link.active .bottom-nav-label')?.textContent === 'Cuarteles', null, { timeout: 4000 }).then(() => true, () => false)
+      check(marked, tag + ': Cuarteles debe quedar marcado al entrar')
+      await page.goto(BASE + '/escuela', { timeout: 30000 })
+      await page.locator('.bottom-nav-link').nth(2).waitFor({ timeout: 10000 })
+      check((await page.locator('.bottom-nav-link.active .bottom-nav-label').allInnerTexts()).join() === 'Más', tag + ': en Escuela debe quedar marcado «Más»')
+      await page.locator('.bottom-nav-link', { hasText: 'Más' }).tap()
+      await page.locator('.app-sidebar.open').waitFor({ timeout: 4000 })
+      check(await page.locator('.app-sidebar.open').count() === 1, tag + ': «Más» debe abrir el menú completo')
+      await page.locator('.sidebar-close-button').tap()
+      // Con el teclado: al escribir en un campo la barra se oculta y vuelve al salir.
+      await page.goto(BASE + '/cuarteles', { timeout: 30000 })
+      const input = page.locator('main .search-input input').first()
+      await input.waitFor({ timeout: 10000 })
+      await input.tap()
+      await page.waitForTimeout(300)
+      check((await bar.evaluate((el) => getComputedStyle(el).display)) === 'none', tag + ': al escribir con el teclado del celular la barra debe ocultarse')
+      await page.locator('main h1, main .page-title').first().tap().catch(() => undefined)
+      await page.evaluate(() => document.activeElement?.blur())
+      await page.waitForTimeout(300)
+      check((await bar.evaluate((el) => getComputedStyle(el).display)) !== 'none', tag + ': al dejar el campo la barra debe volver')
+    } catch (error) {
+      failures.push(tag + ' (' + personaId + '): ' + String(error.message).split('\n')[0].slice(0, 200))
+    } finally {
+      await context.close()
+    }
+  }
+}
+
 const only = (process.env.SHELL_ONLY ?? '').split(',').filter(Boolean)
 const wanted = (part) => only.length === 0 || only.includes(part)
 
@@ -299,6 +480,14 @@ try {
       console.log(`  menú lateral ${w}×${h}`)
       await sidebarFlow(browser, w, h)
     }
+  }
+  if (wanted('rail')) {
+    console.log('  menú de escritorio (columna de íconos)')
+    await railMenuFlow(browser)
+  }
+  if (wanted('bottom')) {
+    console.log('  barra inferior del celular')
+    await bottomNavFlow(browser)
   }
   if (wanted('esqueleto')) {
     for (const [width, theme] of [[360, 'light'], [360, 'dark'], [1366, 'light'], [1366, 'dark']]) {
